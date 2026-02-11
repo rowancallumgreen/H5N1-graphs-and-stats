@@ -22,6 +22,7 @@ library(gridExtra)
 library(nlme)
 library(betareg)
 library(car)
+library(cowplot)
 theme_set(theme_bw(base_family="mono",
                    base_size=18))
 pnw_palette("Shuksan2",5)->C1
@@ -66,7 +67,7 @@ for(i in 1:nrow(DVGness)){
 cbind(report2,DVGness)->report3
 
 read_csv("H5N1_base_reference.csv")->RefLengths
-
+RefLengths$Segment[3]<-"NA"
 #Filtering for coverage > read length (~150) requires more reads than the length of the segment
 #~2000 fail this
 report3%<>%mutate(Coverage100=(`ReadCounts:HA`/RefLengths$Length[1])>1&
@@ -121,7 +122,7 @@ Virus2%>%subset(!HostGroup%in%singletons$HostGroup)->Virus2_nosingles
 test_logit2.2 <- betareg(DVGness ~ (VirusGenotype)*(HostGroup), 
                       data = Virus2_nosingles,link="logit")
 (cooks.distance(test_logit2.2)>1)%>%table()#No problems
-png("H5N1_diagnosticplots.png", width = 6, height = 6, units = 'in', res = 300) 
+png("H5N1_diagnosticplots.png", width = 10, height = 6, units = 'in', res = 300) 
 par(mfrow=c(2,3))
 plot(test_logit2.2,which=1:6)
 dev.off()
@@ -270,7 +271,8 @@ ggsave("H5_betafigure_rotate.png",modelFigure,width=15.5,height=19)
 ```
 
 ```{r}
-#| label: plotting the betareg distribution over the real histograms
+#| label: plotting the betareg distribution over the real data histograms
+#This will show goodness of fit of model predictions
 
 emm_betareg <-  emmeans(test_logit2.2, pairwise ~ HostGroup | VirusGenotype,adjust="none",type="response")
 emm_betareg$emmeans%>%as.data.frame()->meanDVGness
@@ -291,4 +293,176 @@ ggplot(Virus2_nosingles,aes(DVGness*100))+geom_histogram(binwidth = 3)+
   ylab("Count")+xlab("DVG Abundance (%)")->fit_to_data
 
 ggsave("Beta_fit.png",fit_to_data,units="in",width=22,height=12)
+```
+
+```{r}
+#| label: abundance plot figure 2 - data prep
+
+#Colour scheme for 8 segments
+pnw_palette("Bay",5)->Pcols
+pnw_palette("Lake",8)->Othercols
+Colours<-c(Othercols[3:7],Pcols[3:5])
+
+
+report3%>%subset(!is.na(DVGs_max))->report3.2#Get rid of any sample with any NA values for dvgness as max fails
+report3.2%<>%pivot_longer(cols=starts_with("DVGs_"),
+                        names_to="DVG_segment",
+                        values_to="DVGness")
+
+report3.2 %<>% arrange(DVG_segment, desc(DVGness)) %>%
+  group_by(DVG_segment) %>% 
+  mutate(rank = rank(dplyr::desc(DVGness)))
+RefLengths$Length%<>%as.numeric()
+RefLengths%<>%arrange(Length)
+
+report3.2%>%
+  mutate(SegmentLabel=gsub("DVGs_","",DVG_segment))->plot1df
+
+plot1df%>%dplyr::ungroup()%>%subset(SegmentLabel=="max"&DVGness==50)%>%
+  dplyr::select(rank,DVGness)->CrossPoint
+
+```
+
+```{r}
+#| label: figure 2 - main figure, all data
+
+plot1df%>%subset(SegmentLabel=="max"&DVGness>50)%>%nrow()->NdvgDom
+c()->boot_NdvgDom
+
+plot1df%>%subset(SegmentLabel=="max")->maxDF
+for(i in 1:1e4){
+  sample(maxDF$DVGness,nrow(maxDF),replace=T)->resample
+  c(boot_NdvgDom,length(resample[resample>50]))->boot_NdvgDom}
+
+quantile(boot_NdvgDom, probs = c(0.025, 0.975))->bootstrapCI.90
+
+ggplot(plot1df,
+       aes(DVGness,rank))+
+  annotate(geom="rect",
+           xmin = 0, xmax = 50, ymin = bootstrapCI.90[1], ymax = bootstrapCI.90[2],
+           fill = "darkgrey", alpha = 0.3, color = NA)+
+  geom_point(aes(col=SegmentLabel) )+
+  scale_y_reverse(breaks=c(1,seq(2505.625,max(plot1df$rank),length=4)),
+                  labels=c(paste0(seq(100,25,length=4),"th"),"1st"))+
+  ylab("Sample percentile")+
+  xlab("DVG abundance (%)")+
+  scale_colour_manual(values=c(Colours,'darkgrey'),name="Segment",
+                    breaks=c(RefLengths$Segment,
+                             "max"),
+                    labels=c(RefLengths$Segment,
+                             "All Segments"))+
+  theme(
+    axis.title = element_text(face = "bold"),
+    axis.text = element_text(face = "bold"),
+    legend.title = element_text(face = "bold"),
+    legend.text = element_text(face = "bold"),
+    strip.text = element_text(face = "bold") # For facet labels
+  )+geom_vline(xintercept=50,lty=2)+
+  annotate(geom="segment",
+           x=0,xend=50,
+           y=NdvgDom,yend=NdvgDom,lty=2)+
+  annotate(geom="text",label=paste0((100*NdvgDom/nrow(maxDF))%>%signif(3),
+                                    "% DVG dominated",
+                                    "\n 95% CI = ",
+                                    100*(bootstrapCI.90[1]/nrow(maxDF))%>%signif(3),
+                                    "% - ",
+                                    100*(bootstrapCI.90[2]/nrow(maxDF))%>%signif(3),
+                                    "%\nN = ",
+                                    formatC(nrow(maxDF),
+                                            format="d", big.mark=",")),
+           x=80,y=6000,family="mono",fontface="bold",size=5.75)+
+  coord_flip()->Fig2A
+
+```
+
+```{r}
+#| label: figure 2 broken up by genotype & host
+
+#Arrange by DVGness within each group and give ranks
+report3.2 %<>% arrange(HostGroup,VirusGenotype,DVG_segment, desc(DVGness)) %>%
+  group_by(HostGroup,VirusGenotype,DVG_segment) %>% 
+  mutate(rank = rank(dplyr::desc(DVGness)))
+#Find those groups with many samples for plotting
+report3.2%>%dplyr::ungroup()%>%group_by(HostGroup,VirusGenotype)%>%tally()%>%
+  subset(n>2000)->BigGroup
+#Take groups with many samples 
+report3.2%>%subset(HostGroup%in%BigGroup$HostGroup&
+                   VirusGenotype%in%BigGroup$VirusGenotype)%>%
+  merge(BigGroup,by=c("HostGroup","VirusGenotype"))%>%
+  mutate(SamplesDvgPercAboveX=9*rank/n)%>%#N counts everything 9 times for all groups
+  mutate(SegmentLabel=gsub("DVGs_","",DVG_segment))->plot2df
+
+plot2df%<>%mutate(Facet=paste0(HostGroup," ",VirusGenotype))
+plot2df$Facet%<>%as.factor()
+plot2df%<>%mutate(Facet=fct_reorder(Facet,dplyr::desc(n)))
+
+#N samples dominated
+plot2df%>%subset(SegmentLabel=="max"&DVGness>50)%>%
+  dplyr::group_by(Facet)%>%
+  dplyr::summarise(Ndom=max(SamplesDvgPercAboveX))%>%
+  dplyr::group_by(Facet)->dom
+
+merge(plot2df,dom,by="Facet")->plot2df
+plot2df%>%dplyr::select(Ndom,Facet,n)%>%distinct()->text
+text$lower_CI<-NA
+text$upper_CI<-NA
+
+for(j in 1:nrow(text)){
+  
+  c()->boot_NdvgDom
+  
+  plot2df%>%subset(Facet==text$Facet[j]&SegmentLabel=="max")->maxDF
+  for(i in 1:1e4){
+    sample(maxDF$DVGness,nrow(maxDF),replace=T)->resample
+    c(boot_NdvgDom,length(resample[resample>50]))->boot_NdvgDom}
+  
+  quantile(boot_NdvgDom, probs = c(0.025, 0.975))->bootstrapCI.90
+  9*bootstrapCI.90/text$n[j]->bootstrapCI.90
+  bootstrapCI.90[1]->text$lower_CI[j]
+  bootstrapCI.90[2]->text$upper_CI[j]
+  
+}
+plot2df%>%dplyr::group_by(Facet)%>%subset(SegmentLabel=="max"&DVGness>50)%>%tally()%>%
+  dplyr::rename(N.row.dom=n)%>%merge(text,by="Facet")%>%mutate(PercDom=9*N.row.dom/n)->text
+plot2df%<>%mutate(Facet = fct_relevel(Facet, levels(Facet)[c(2,1,3:6)])) 
+
+plot2df%>%subset(SegmentLabel!="max")%>%
+  arrange(SegmentLabel)%>%
+  ggplot(aes(9*rank/n,DVGness))+
+  geom_rect(data=text,ymin = 0, ymax = 50, aes(xmin = lower_CI, xmax = upper_CI),
+           fill = "darkgrey", alpha = 0.3, inherit.aes=F,color = NA)+
+  facet_wrap(~Facet,ncol=2)+
+  geom_point(aes(col=SegmentLabel))+
+  geom_point(aes(col=SegmentLabel),
+            data=plot2df%>%subset(SegmentLabel=="max"))+
+  scale_colour_manual(values=c(Colours,'darkgrey'),name="Segment",
+                      breaks=c(RefLengths$Segment,
+                               "max")) +
+  ylab("DVG abundance (%)")+
+  xlab("Sample percentile")+
+  scale_x_reverse(breaks=c(0,25,50,75,100)/100,
+                     labels=c(paste0(seq(100,25,length=4),"th"),"1st"))+
+  scale_y_continuous(breaks=c(0,25,50,75,100),
+                     labels=paste0(c(0,25,50,75,100),"%"))+
+  theme(legend.position = "none")+
+  geom_segment(data=text,inherit.aes = F,
+               aes(x=0,xend=PercDom,
+                   y=50,yend=50),lty=2)+
+  geom_segment(data=text,inherit.aes = F,
+               aes(x=PercDom,xend=PercDom,
+                   y=0,yend=50),lty=2)+
+  theme(
+    axis.title = element_text(face = "bold"),
+    axis.text = element_text(face = "bold"),
+    strip.text = element_text(face = "bold",size=12),# For facet labels
+    strip.background = element_rect(fill = "white", color = "black")
+  )->Fig2B
+
+
+plot_grid(Fig2A,
+          Fig2B,ncol=2,
+          rel_widths = c(1, 1))->fig2
+ggsave("Figure2.png",
+       fig2,units="in",width=24,height=19*(1.2/2.5))
+
 ```
