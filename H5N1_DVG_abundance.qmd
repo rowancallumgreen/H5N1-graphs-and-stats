@@ -1,7 +1,8 @@
 ---
-title: "H5N1 beta modelling"
+title: "H5N1 beta modelling & abundance graphs"
 format: html
 editor: visual
+author: "Rowan Green"
 ---
 
 ```{r}
@@ -13,7 +14,7 @@ library(Matrix)
 library(emmeans)
 library(pcaMethods)
 library(broom)
-library("fields")
+library(fields)
 library(emdbook)
 library(PNWColors)
 library(ggrepel)
@@ -44,8 +45,6 @@ options(ggplot2.discrete.colour= list(c("red", "blue"),
 
 read_delim("FluDVG_Dataset_Report_22Sept25_HostGroups.tsv")->report2
 
-report2%>%dplyr::group_by(HOST_Tidied,HostGroup)%>%tally()%>%arrange(n,HostGroup)%>%write_csv("HostGroupingSummary_02Oct25.csv")
-
 #Need to make the DVGness columns numeric
 report2%>%dplyr::select(starts_with("DVGs:"))->DVGness
 names(DVGness)<-gsub(":","_",names(DVGness))
@@ -68,6 +67,8 @@ cbind(report2,DVGness)->report3
 
 read_csv("H5N1_base_reference.csv")->RefLengths
 
+#Filtering for coverage > read length (~150) requires more reads than the length of the segment
+#~2000 fail this
 report3%<>%mutate(Coverage100=(`ReadCounts:HA`/RefLengths$Length[1])>1&
                               (`ReadCounts:MP`/RefLengths$Length[2])>1&
                               (`ReadCounts:NA`/RefLengths$Length[3])>1&
@@ -76,29 +77,29 @@ report3%<>%mutate(Coverage100=(`ReadCounts:HA`/RefLengths$Length[1])>1&
                               (`ReadCounts:PA`/RefLengths$Length[6])>1&
                               (`ReadCounts:PB1`/RefLengths$Length[7])>1&
                               (`ReadCounts:PB2`/RefLengths$Length[8])>1)
-report3%>%subset(Coverage100==T&!grepl("assigned",VirusGenotype))->report4
-report4%<>%subset(!is.na(DVGs_max))#Get rid of any sample with any NA values for dvgness as max fails
+#Also require that viral genotype be assigned
+report3%>%subset(Coverage100==T
+                 &!grepl("assigned",VirusGenotype)
+                 )->report4
+#Filter out any samples with no DVG max calculated (checking with andrew on why some are NA)
+report4%<>%subset(!is.na(DVGs_max))
 report4%<>%pivot_longer(cols=starts_with("DVGs_"),
                         names_to="DVG_segment",
                         values_to="DVGness")
 
+#For modelling we need host group, virus genptype, DVG abundance (DVGness) & the segment identity -- only taking DVG max for each sample
+#Beta distribution requires that dependent variable be >0 & <100% -- this final filter step only removes 9 of 8974 data points
 report4%>%dplyr::select(HostGroup,VirusGenotype,
                 DVGness,DVG_segment)%>%
   subset(DVG_segment=="DVGs_max")%>%
   subset(DVGness>0&DVGness<100)->modDat
-modDat$DVGness<-modDat$DVGness/100
+modDat$DVGness<-modDat$DVGness/100#convert from percent to frequency
 ```
 
 ```{r}
 #| label: Selection of groups for full factorial experiment
 
 modDat%>%dplyr::group_by(HostGroup,VirusGenotype)%>%tally()->Combinations
-
-ggplot(Combinations,aes(VirusGenotype,HostGroup))+
-  geom_point(aes(col=HostGroup%in%c("Hoofed Ruminants (Bovidae)" ,"Waterfowl (Anseriformes)",  "Landfowl (Galliformes)","Hawks (Accipitriformes)")|
-                   VirusGenotype%in%c("D1.1","B3.13","B3.6")),size=3)+ 
-  theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust=1),legend.position = "none")+
-  geom_point(data=modDat%>%dplyr::group_by(HostGroup,VirusGenotype)%>%tally()%>%subset(n>1),shape=4,col="white")
 
 #Options are go for just B3.13 & D1.1 or to add B3.6, compare sample sizes with both options
 Combinations%>%subset(VirusGenotype%in%c("D1.1","B3.13","B3.6"))%>%dplyr::group_by(HostGroup)%>%dplyr::tally()%>%subset(n>2)->hosts_3
@@ -108,54 +109,13 @@ modDat%>%subset(VirusGenotype%in%c("D1.1","B3.13","B3.6")&
 Combinations%>%subset(VirusGenotype%in%c("D1.1","B3.13"))%>%dplyr::group_by(HostGroup)%>%dplyr::tally()%>%subset(n>1)->hosts_2
 modDat%>%subset(VirusGenotype%in%c("D1.1","B3.13")&
                    HostGroup%in%hosts_2$HostGroup)->Virus2
-nrow(hosts_2)*2
-nrow(hosts_3)*3
-
-set.seed(1)
-Virus2%>%
-  dplyr::group_by(HostGroup,VirusGenotype)%>%
-  tally()%>%
-  ggplot(aes(y=n,x="Virus2"))+
-  geom_boxplot()+scale_y_log10()+
-  geom_boxplot(aes(y=n,x="Virus3"),
-               data=Virus3%>%
-                 dplyr::group_by(HostGroup,VirusGenotype)%>%
-                 tally())+
-  geom_jitter(shape=21,col='black',fill='red',width=0.2,aes(y=n,x="Virus3"),
-              data=Virus3%>%
-                dplyr::group_by(HostGroup,VirusGenotype)%>%
-                tally())+
-  geom_jitter(shape=21,col='black',fill='blue',width=0.2)
-
-Virus2%>%dplyr::group_by(HostGroup,VirusGenotype)%>%tally()->t2
-Virus3%>%dplyr::group_by(HostGroup,VirusGenotype)%>%tally()->t3
-t.test(x=log10(t2$n),y=log10(t3$n))
-#t = -0.2147, df = 47.627, p-value = 0.8309 no difference in mean sample size
-#Both have 4 N=1 groups
-#VERY similar samples sizes and number of treatments for these 2 approaches -- probably do both and show 1 in main and 1 in supplement? 
-
 
 ```
 
 ```{r}
 #| label: Running of beta regression
 
-test_logit <- betareg(DVGness ~ (VirusGenotype)*(HostGroup), 
-                      data = Virus2,link="logit")
-
-png("H5N1_diagnosticplots.png", width = 6, height = 6, units = 'in', res = 300) 
-par(mfrow=c(2,3))
-plot(test_logit,which=1:6)
-dev.off()
-
-
-
-#Actually some quite high cooks
-cooks.distance(test_logit)->Virus2$cook
-ggplot(Virus2,aes(DVGness,cook))+facet_grid(HostGroup~VirusGenotype)+geom_point()
-(Virus2$cook>1)%>%table()#only 4>1
-
-#Try removing all groups of 1 as whole host groups
+#Try removing all groups of sample size 1 as whole host groups
 Virus2%>%dplyr::group_by(HostGroup,VirusGenotype)%>%tally()%>%subset(n==1)->singletons
 Virus2%>%subset(!HostGroup%in%singletons$HostGroup)->Virus2_nosingles
 test_logit2.2 <- betareg(DVGness ~ (VirusGenotype)*(HostGroup), 
@@ -166,21 +126,10 @@ par(mfrow=c(2,3))
 plot(test_logit2.2,which=1:6)
 dev.off()
 
+#Key stats for paper here
 Anova(test_logit2.2)
-coef(summary(test_logit))
-coef(summary(test_logit))%>%as.data.frame()->Virus2_coef
-rownames(Virus2_coef)->Virus2_coef$effect
-ggplot(Virus2_coef,aes(mean.Estimate,effect))+geom_point()+geom_errorbarh(aes(xmin=mean.Estimate-mean.Std..Error,xmax=mean.Estimate+mean.Std..Error),height=0)+facet_wrap(~grepl("D1.1",effect),scales="free")
 broom::glance(test_logit2.2)
 
-test_logit3 <- betareg(DVGness ~ (VirusGenotype)*(HostGroup), 
-                      data = Virus3,link="logit")
-cooks.distance(test_logit3)->Virus3$cook
-ggplot(Virus3,aes(DVGness,cook))+facet_grid(HostGroup~VirusGenotype)+geom_point()
-#problematic cooks are "Perching Birds (Passeriformes)B3.6" 
-Anova(test_logit3)
-coef(summary(test_logit3))
-broom::glance(test_logit3)
 Virus3%>%dplyr::group_by(HostGroup,VirusGenotype)%>%tally()%>%subset(n==1)->singletons
 Virus3%>%subset(!HostGroup%in%singletons$HostGroup)->Virus3_nosingles
 test_logit3.2 <- betareg(DVGness ~ (VirusGenotype)*(HostGroup), 
@@ -200,79 +149,7 @@ ggplot(meanDVGness,aes(emmean,VirusGenotype))+
 
 #Host example, cat V landfowl in B3.13? 
 p.adjust(compDVGness$p.value,"fdr")->compDVGness$p.value.fdr
-table(compDVGness$p.value.fdr<0.05)
 
-#Host_color = {"Perching Birds": "#17BECF",  # teal
-#                "Hoofed Ruminants": '#1F77B4', # blue (bold)
-#                "Landfowl": '#FF7F0E',  # orange (bold)
-#                "Cats": "#2CA02C",  # green
-#                "Waterfowl": "#D62728",  # red
-#                "Shorebirds": "#9467BD",  # purple
-#                "Owl": "#8C564B",  # brown
-#                "Hawks": "#E377C2",  # pink
-#                }
-#Genotype_colors = {'D1.3': '#56B4E9',
-#                   'B3.13': '#E69F00',
-#                    'D1.1': '#009E73',
-#                    'A1': '#F0E442',
-#                    'B1.1': '#0072B2',
-#                    'C2.1': '#D55E00',
-#                    'B2.1': '#CC79A7',
-#                    'other': '#999999'}  ##okabe_ito
-ggplot(meanDVGness%>%subset(HostGroup%in%c("Cats (Felidae)","Landfowl (Galliformes)")&VirusGenotype=="B3.13"),
-       aes(emmean*100,HostGroup,col=HostGroup))+
-  geom_jitter(width=0,height=0.2,data=Virus3%>%subset(HostGroup%in%c("Cats (Felidae)","Landfowl (Galliformes)")&VirusGenotype=="B3.13"),
-              aes(x=DVGness*100),alpha=0.1)+
-  facet_wrap(~VirusGenotype)+
-  geom_point(size=3,shape=21,col='black',aes(fill=HostGroup))+
-  scale_x_continuous(limits=c(0,100))+
-  geom_errorbar(orientation = "y",width=0.1,
-                aes(xmin=asymp.LCL*100,xmax=asymp.UCL*100),col='black')+
-  xlab("DVG abundance (%)")+
-  scale_colour_manual(values=c("#2CA02C",'#FF7F0E'))+
-  theme(legend.position = "none",
-         axis.title = element_text(face = "bold"),
-    axis.text = element_text(face = "bold"),
-    legend.title = element_text(face = "bold"),
-    legend.text = element_text(face = "bold"),
-    strip.text = element_text(face = "bold"))+
-  scale_fill_manual(values=c("#2CA02C",'#FF7F0E'))
-
-#Now choose a virus genotype effect
-emm_betareg2 <-  emmeans(test_logit3, pairwise ~ VirusGenotype | HostGroup,adjust="none",type="response")
-
-emm_betareg2$emmeans%>%as.data.frame()->meanDVGness2
-emm_betareg2$contrasts%>%as.data.frame()->compDVGness2
-
-#Host example, cat V landfowl in B3.13? 
-p.adjust(compDVGness2$p.value,"fdr")->compDVGness2$p.value.fdr
-table(compDVGness2$p.value.fdr<0.05)
-
-#B3.13 - D1.1
-#Landfowl (Galliformes)
-ggplot(meanDVGness%>%subset(HostGroup%in%c("Landfowl (Galliformes)")&VirusGenotype%in%c("B3.13","D1.1")),
-       aes(emmean*100,VirusGenotype,col=VirusGenotype))+
-  geom_jitter(width=0,height=0.2,data=Virus3%>%subset(HostGroup%in%c("Landfowl (Galliformes)")&VirusGenotype%in%c("B3.13","D1.1")),
-              aes(x=DVGness*100),alpha=0.1)+
-  facet_wrap(~HostGroup)+
-  geom_point(size=3,shape=21,col='black',aes(fill=VirusGenotype))+
-  scale_x_continuous(limits=c(0,100))+
-  geom_errorbar(orientation = "y",width=0.1,
-                aes(xmin=asymp.LCL*100,xmax=asymp.UCL*100),col='black')+
-  xlab("DVG abundance (%)")+
-  scale_colour_manual(values=c('#E69F00','#009E73'))+
-  theme(legend.position = "none",
-         axis.title = element_text(face = "bold"),
-    axis.text = element_text(face = "bold"),
-    legend.title = element_text(face = "bold"),
-    legend.text = element_text(face = "bold"),
-    strip.text = element_text(face = "bold"))+
-  scale_fill_manual(values=c('#E69F00','#009E73'))+
-  annotate(geom="text",x=75,y=1.5,label="")
-
-
-#Choosing a good interaction
-ggplot(meanDVGness,aes(emmean,HostGroup))+geom_jitter(width=0,height=0.2,data=Virus3,aes(x=DVGness),alpha=0.1)+facet_wrap(~VirusGenotype)+geom_point(size=3,col="blue")+scale_x_continuous(limits=c(0,1))+geom_errorbar(orientation = "y",width=0,aes(xmin=asymp.LCL,xmax=asymp.UCL))
 #See what the options are with Virus2
 emm_betaregv2 <-  emmeans(test_logit2.2, pairwise ~ HostGroup | VirusGenotype,adjust="none",type="response")
 
@@ -322,7 +199,6 @@ ggplot(compDVGnessv2.v,aes(estimate*100,as.numeric(as.factor(HostGroup))))+
     plot.tag = element_text(face = "bold"),
     strip.text = element_text(face = "bold") # For facet labels
   )->ContrastVirus
-ggsave("Supp_virusContrast.png",ContrastVirus,units="in",width=15,height=8)
 
 #Now plot for host contrasts - triangles
 emm_betaregv2.h <-  emmeans(test_logit2.2, pairwise ~  HostGroup|VirusGenotype ,adjust="none",type="response")
@@ -367,7 +243,6 @@ ggplot(compDVGnessv2.h.p%>%subset(!is.na(estimate)),aes(B,A))+
     plot.tag = element_text(face = "bold"),
     axis.text.x = element_text(angle = 45, hjust =1)) +
   guides(color = "none")->ContrastHost
-ggsave("Supp_hostContrast.png",ContrastHost,units="in",width=17,height=12)
 
 ggplot(meanDVGnessv2,aes(emmean,VirusGenotype))+
   geom_jitter(width=0,height=0.2,data=Virus2_nosingles,aes(x=DVGness),alpha=0.2,
@@ -388,94 +263,10 @@ ggplot(meanDVGnessv2,aes(emmean,VirusGenotype))+
   )->model_fA
 grid.arrange(model_fA+labs(tag="A"),ContrastVirus+labs(tag="B"),ContrastHost+labs(tag="C"),
        heights=c(1,0.6,0.8))->modelFigure
+
+#This is the published beta regression figure
 ggsave("H5_betafigure_rotate.png",modelFigure,width=15.5,height=19)
-#Hoofed Ruminants (Bovidae) - Landfowl (Galliformes)
-#B3.13
-#0.0561348298
-#0.01041371
-#Inf
-#5.390476081
-#7.027127e-08
-#129
-#Hoofed Ruminants (Bovidae) - Landfowl (Galliformes)
-#D1.1
-#-0.1460700583
-#0.03829520
-#Inf
-#-3.814317491
-#1.365598e-04
 
-ggplot(meanDVGnessv2%>%subset(HostGroup%in%c("Hoofed Ruminants (Bovidae)" , "Landfowl (Galliformes)")
-                                ),
-       aes(emmean*100,VirusGenotype))+
-  geom_jitter(width=0,height=0.2,data=Virus2%>%subset(HostGroup%in%c("Hoofed Ruminants (Bovidae)" , "Landfowl (Galliformes)")
-                                ),aes(x=DVGness*100,col=HostGroup),alpha=0.5)+
-  geom_point(size=7,col="black",aes(fill=HostGroup),shape=21)+
-  scale_x_continuous(limits=c(0,100))+
-  geom_errorbar(orientation = "y",width=0,aes(xmin=asymp.LCL*100,xmax=asymp.UCL*100),lwd=1.5)+
-  scale_colour_manual(values=c('#1F77B4','#FF7F0E'),
-                      name="")+
-  scale_fill_manual(values=c('#1F77B4','#FF7F0E'),
-                      name="")+
-  theme(legend.position = "bottom",
-        axis.title = element_text(face = "bold"),
-    axis.text = element_text(face = "bold"),
-    legend.title = element_text(face = "bold"),
-    legend.text = element_text(face = "bold"),
-    strip.text = element_text(face = "bold"),
-    plot.tag = element_text(face = "bold"))+ xlab("DVG abundance (%)")+
-  ylab("Virus Genotype")->InteractionEffect
-
-#B3.13 - D1.1
-#Landfowl (Galliformes)
-ggplot(meanDVGnessv2%>%subset(HostGroup%in%c("Landfowl (Galliformes)")&VirusGenotype%in%c("B3.13","D1.1")),
-       aes(emmean*100,VirusGenotype,col=VirusGenotype))+
-  geom_jitter(width=0,height=0.2,data=Virus2%>%subset(HostGroup%in%c("Landfowl (Galliformes)")&VirusGenotype%in%c("B3.13","D1.1")),
-              aes(x=DVGness*100),alpha=0.5)+
-  facet_wrap(~paste0("Host Group: ",HostGroup))+
-  geom_point(size=7,shape=21,col='black',aes(fill=VirusGenotype))+
-  scale_x_continuous(limits=c(0,100))+
-  geom_errorbar(orientation = "y",width=0,lwd=1.5,
-                aes(xmin=asymp.LCL*100,xmax=asymp.UCL*100),col='black')+
-  xlab("DVG abundance (%)")+
-  scale_colour_manual(values=c('#E69F00','#009E73'))+
-  theme(legend.position = "none",
-         axis.title = element_text(face = "bold"),
-    axis.text = element_text(face = "bold"),
-    legend.title = element_text(face = "bold"),
-    legend.text = element_text(face = "bold"),
-    strip.text = element_text(face = "bold"),
-    plot.tag = element_text(face = "bold"))+
-  scale_fill_manual(values=c('#E69F00','#009E73'))+
-  annotate(geom="text",x=75,y=1.5,label="")+
-  ylab("Virus Genotype")->VirusEffect
-
-ggplot(meanDVGnessv2%>%subset(HostGroup%in%c("Cats (Felidae)","Landfowl (Galliformes)")&VirusGenotype=="B3.13"),
-       aes(emmean*100,HostGroup,col=HostGroup))+
-  geom_jitter(width=0,height=0.2,data=Virus2%>%subset(HostGroup%in%c("Cats (Felidae)","Landfowl (Galliformes)")&VirusGenotype=="B3.13"),
-              aes(x=DVGness*100),alpha=0.5)+
-  facet_wrap(~paste0("Virus Genotype: ",VirusGenotype))+
-  geom_point(size=7,shape=21,col='black',aes(fill=HostGroup))+
-  scale_x_continuous(limits=c(0,100))+
-  geom_errorbar(orientation = "y",width=0,lwd=1.5,
-                aes(xmin=asymp.LCL*100,xmax=asymp.UCL*100),col='black')+
-  xlab("DVG abundance (%)")+
-  scale_colour_manual(values=c("#2CA02C",'#FF7F0E'),
-                      name="Host Group")+
-  theme(legend.position = "none",
-         axis.title = element_text(face = "bold"),
-    axis.text = element_text(face = "bold"),
-    legend.title = element_text(face = "bold"),
-    legend.text = element_text(face = "bold"),
-    strip.text = element_text(face = "bold"),
-    plot.tag = element_text(face = "bold"))+
-  scale_fill_manual(values=c("#2CA02C",'#FF7F0E'),
-                    name="Host Group")+
-  ylab("Host Group")->HostEffect
-
-grid.arrange(HostEffect+labs(tag="A"),VirusEffect+labs(tag="B"),InteractionEffect+labs(tag="C"),ncol=3,nrow=2,widths=c(1.2,1,1),
-             layout_matrix=rbind(c(1,2,3),c(NA,NA,3)),heights=c(1,0.1))->Figure4
-ggsave("H5_fig4.png",Figure4,units="in",width=27,height=7)
 ```
 
 ```{r}
