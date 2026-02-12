@@ -462,6 +462,7 @@ plot2df%>%subset(SegmentLabel!="max")%>%
 plot_grid(Fig2A,
           Fig2B,ncol=2,
           rel_widths = c(1, 1))->fig2
+#gh
 ggsave("Figure2.png",
        fig2,units="in",width=24,height=19*(1.2/2.5))
 
