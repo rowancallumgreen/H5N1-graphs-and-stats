@@ -1,5 +1,5 @@
 ---
-title: "H5N1 beta modelling & abundance graphs"
+title: "H5N1 beta modelling & abundance graphs & coverage by segment"
 format: html
 editor: visual
 author: "Rowan Green"
@@ -95,6 +95,12 @@ report4%>%dplyr::select(HostGroup,VirusGenotype,
   subset(DVG_segment=="DVGs_max")%>%
   subset(DVGness>0&DVGness<100)->modDat
 modDat$DVGness<-modDat$DVGness/100#convert from percent to frequency
+
+#Get the overall mean DVG abundance
+test_logit_null <- betareg(DVGness ~ 1, 
+                      data = modDat,link="logit")
+
+
 ```
 
 ```{r}
@@ -465,5 +471,29 @@ plot_grid(Fig2A,
 #gh
 ggsave("Figure2.png",
        fig2,units="in",width=24,height=19*(1.2/2.5))
+
+```
+
+```{r}
+#| average coverage by segment length
+
+report3%>%
+  dplyr::select(Run,starts_with("ReadCounts:"))%>%
+  pivot_longer(cols=starts_with("ReadCounts:"),
+               names_to="Segment",
+               values_to = "ReadCount")%>%
+  mutate(Segment=str_split_i(Segment,":",2))%>%
+  full_join(RefLengths,by=join_by(Segment))%>%
+  mutate(AvgCov=ReadCount*150/Length)->CoverageEstimates
+RefLengths%<>%arrange(Length)
+ggplot(CoverageEstimates,aes(Length,AvgCov))+
+  geom_boxplot(aes(group=Segment,col=Segment))+
+  scale_y_log10()+
+  geom_smooth(method="lm",col='black')+
+  scale_colour_manual(values=c(Colours),name="Segment",
+                    breaks=c(RefLengths$Segment),
+                    labels=c(RefLengths$Segment))+
+  xlab("Reference Segment Length")+
+  ylab("Average Depth\n(150 x Read Count/Segment Length)")
 
 ```

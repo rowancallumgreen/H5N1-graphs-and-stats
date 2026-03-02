@@ -1,0 +1,25 @@
+---
+title: "Big data graphs and analysis H5N1"
+format: html
+editor: visual
+---
+
+```{r}
+#| label: libraries
+
+#This script makes a barplot and heatmap of all recombination events
+#This script makes the devils horns plot of deletion length ~ Jfreq
+#This script makes plots of all large del and dup events by linkage status
+
+#Perhaps histograms of N unique events per sample under different filters
+
+
+
+```
+
+```{r}
+#| label: read in raw data
+
+
+
+```
