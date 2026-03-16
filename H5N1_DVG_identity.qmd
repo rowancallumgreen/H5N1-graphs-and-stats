@@ -3,7 +3,7 @@ title: "Big data graphs and analysis H5N1"
 format: html
 editor: visual
 editor_options: 
-  chunk_output_type: console
+  chunk_output_type: inline
 ---
 
 ```{r}
@@ -51,16 +51,22 @@ Colours<-c(Othercols[3:7],Pcols[3:5])
 
 data.table::fread("file_sample_250k.csv")->recombdata
 
+#Adding info columns to the df
+#RevCount = number of junction sides in reverse orientation (+/+=0, +/-=1, -/-=2). When =1 this is a copyback
+#Library2 removes references to reverse strand to allow segment identity to sit in the same spaces (3&12) with _ is the delimeter
 recombdata%<>%mutate(RevCount=str_count(Library,"RevStrand"),
                       Start=str_split_i(V2,"_",1),
                       End=str_split_i(V2,"_",3))
- recombdata%<>%mutate(Library2=gsub("_RevStrand","",Library))
- recombdata%>%subset(RevCount==1&
+recombdata%<>%mutate(Library2=gsub("_RevStrand","",Library))
+
+#Creating a table of all copyback events
+recombdata%>%subset(RevCount==1&
                        str_split_i(Library2,"_",3)==
                        str_split_i(Library2,"_",12))%>%
    dplyr::group_by(Start,End,str_split_i(ReadFile,"_",1),str_split_i(Library2,"_",3))%>%
    tally()->CpbSummary
 
+#Where reverse count is 2 we can translate these into +/+ recombinations to allow for merging of events
 recombdata$Start[recombdata$RevCount==2]->Ends_rev
 recombdata$End[recombdata$RevCount==2]->Starts_rev
 recombdata$Start[recombdata$RevCount==2]<-Starts_rev
@@ -71,6 +77,7 @@ recombdata%<>%mutate(RecombEvent=paste(Start,End,
                                       sep="_"))
 recombdata%<>%mutate(Sample=str_split_i(Library,"_",2))
 
+#Labelling up all recombination events as deletion, duplication, copyback or multisegment
 recombdata$Type<-NA
 recombdata$End%<>%as.numeric()
 recombdata$Start%<>%as.numeric()
@@ -79,11 +86,10 @@ recombdata$Type[recombdata$End<recombdata$Start]<-"Dup"
 recombdata$Type[recombdata$RevCount==1]<-"Cpb"
 recombdata$Type[str_split_i(recombdata$Library2,"_",3)!=str_split_i(recombdata$Library2,"_",12)]<-"Multi-Segment"
 
+#Grouping by event and tallying number of reads
 recombdata%>%dplyr::group_by(Start,End,Type,Sample,RecombEvent,str_split_i(Library2,"_",3))%>%tally()%>%dplyr::rename("Segment"=`str_split_i(Library2, "_", 3)`)->PerSampleTypeSegment
 PerSampleTypeSegment$Segment[is.na(PerSampleTypeSegment$Segment)]<-"NA"
-merge(ReadCounts%>%dplyr::rename("Sample"="Run"),PerSampleTypeSegment,by=c("Segment","Sample"))->subplot1
-subplot1%<>%mutate(Jfreq=n/AlignedReads)
-subplot1$Segment[subplot1$Type=="Multi-Segment"]<-"Mixed"
+
 
 #Get summary report
 read_delim("FluDVG_Dataset_Report_22Sept25_HostGroups.tsv",guess_max=10000)->report
@@ -91,12 +97,19 @@ report%>%dplyr::select(Run,starts_with("ReadCounts:"))->ReadCounts
 ReadCounts%<>%pivot_longer(cols=starts_with("ReadCounts:"),names_to="Segment",values_to="AlignedReads")
 ReadCounts$Segment%<>%gsub("ReadCounts:","",.)
 
+#Merging per segment per sample read counts onto the table of event reads of support counts
+merge(ReadCounts%>%dplyr::rename("Sample"="Run"),PerSampleTypeSegment,by=c("Segment","Sample"))->subplot1
+subplot1%<>%mutate(Jfreq=n/AlignedReads)
+subplot1$Segment[subplot1$Type=="Multi-Segment"]<-"Mixed"
+
 #Get reference segment CDS lengths
 read_csv("H5N1_base_reference.csv")->SegLengths
 ```
 
 ```{r}
 #| label: Make plot of type by total jfreq
+
+#This is NOT filtered for linkage
 
 head(subplot1)
 subplot1%>%dplyr::group_by(Type,Segment)%>%dplyr::summarise(totalJfreq=sum(Jfreq))->subplot1.df
@@ -118,7 +131,7 @@ subplot1.df%>%
 ```
 
 ```{r}
-#| label: barplots C&D
+#| label: barplots C&D - showing spread of DelVG types 
 
 subplot1%>%subset(Type=="Del")%>%mutate(length=End-Start)->DVGs
 
@@ -173,8 +186,22 @@ ggsave("H5_subplots_heatmap.BCD.png",subplots,width=45*(3.6/2.3),height=21,units
 #| label: Devils horns plot
 
 DVGs2%>%head()
+DVGs2$Segment<-factor(DVGs2$Segment,levels=c("PB2","PB1","PA","HA",
+                                                    "NP","NA","MP","NS"))
 ggplot(DVGs2,aes(propDeleted,Jfreq))+geom_point(shape='.')+
-  facet_wrap(~Segment)->Horns
+  facet_wrap(~Segment,ncol=4)+
+  scale_x_continuous(breaks=c(0,25,50,75,100)/100,
+                     labels=c("0","25","50","75","100"),
+                     name="Proportion of CDS deleted (%)")+
+  theme(panel.grid.minor.y = element_blank(),
+    axis.title = element_text(face = "bold"),
+    axis.text = element_text(face = "bold"),
+    legend.title = element_text(face = "bold.italic"),
+    legend.text = element_text(face = "bold"),
+    strip.background = element_rect(fill='white'),
+    plot.tag = element_text(face = "bold"),
+    strip.text = element_text(face = "bold") # For facet labels
+  )->Horns
 ggsave("SupHorns.png",Horns,width=50,height=21,units="in",limitsize = FALSE)
 ```
 
@@ -184,8 +211,153 @@ ggsave("SupHorns.png",Horns,width=50,height=21,units="in",limitsize = FALSE)
 
 ```{r}
 #| label: Heatmap of unlinked deletion breakpoints
+
+recombdata%>%subset(Type%in%c("Del","Dup"))->recombdata2
+#Find reads which map to >1 event
+recombdata2%>%dplyr::group_by(Reads)%>%tally()%>%subset(n>1)->multimappingreads
+nrow(multimappingreads)/length(unique(recombdata2$Reads))#X% of reads map to multiple events
+
+
+recombdata2%>%subset(Reads%in%multimappingreads$Reads)->recombdata_multimapping
+
+recombdata2%>%subset(!RecombEvent%in%recombdata_multimapping$RecombEvent)->recombs_onlysingle
+
+recombdata2%>%subset(RecombEvent%in%recombdata_multimapping$RecombEvent)->recombs_notsingle
+
+recombs_onlysingle%<>%mutate(Segment=str_split_i(Library2,"_",3))
+recombs_onlysingle$Segment<-factor(recombs_onlysingle$Segment,
+                                           levels=c("PB2","PB1","PA","HA",
+                                                    "NP","NA","MP","NS"))
+recombs_onlysingle%>%dplyr::group_by(Start,End,Segment,Sample)%>%
+  tally()%>%subset(n>5)%>%
+  merge(recombs_onlysingle,
+        by=c("Start","End","Segment","Sample"))->recombs_onlysingle_over5reads
+
+ggplot(recombs_onlysingle_over5reads,
+       aes(Start,End))+geom_bin2d(binwidth=30)+
+  #scale_fill_gradientn(colours=c('white','darkblue'),trans="log10")+
+  facet_wrap(~Segment,scales="free",ncol=4)+
+  geom_abline(intercept=0,slope=1,lty=2)+
+  theme(legend.text=element_text(face = "bold"),
+    title = element_text(face = "bold"),
+    axis.title = element_text(face = "bold"),
+    axis.text = element_text(face = "bold"),
+    strip.text = element_text(face = "bold"),# For facet labels
+    strip.background = element_rect(fill = "white", color = "black")
+  )+ scale_fill_viridis_c(option = "magma",trans='log10')->HeatMapPlot_yellowF
+
+ggsave("FinalHeatMap_ViridisMagma_over5reads_unlinked.png",HeatMapPlot_yellowF,
+       width=20,height=10,units="in")
 ```
 
 ```{r}
 #| label: Supplementary summary of all linked and unlinked duplications and deletions
+
+recombs_notsingle%<>%mutate(Segment=str_split_i(Library2,"_",3))
+recombs_notsingle$Segment<-factor(recombs_notsingle$Segment,
+                                           levels=c("PB2","PB1","PA","HA",
+                                                    "NP","NA","MP","NS"))
+rbind(recombs_onlysingle%<>%mutate(linked="Unlinked"),
+      recombs_notsingle%<>%mutate(linked="Linked"))->CombinedSummaryTab
+CombinedSummaryTab%<>%mutate(Facet=paste0(Segment," ",linked))
+CombinedSummaryTab$Facet<-factor(CombinedSummaryTab$Facet,
+                                 levels=paste0(rep(c("PB2","PB1","PA","HA",
+                                                    "NP","NA","MP","NS"),each=2)," ",
+                                               rep(c("Unlinked","Linked"),8)))
+
+CombinedSummaryTab%>%dplyr::select(RecombEvent,Type, linked, Facet)%>%distinct()%>%
+  dplyr::group_by(Type, linked, Facet)%>%tally()->LinkageEventsSummary
+LinkageEventsSummary$Segment<-factor(str_split_i(LinkageEventsSummary$Facet," ",1),
+                                     levels=c("PB2","PB1","PA","HA",
+                                                    "NP","NA","MP","NS"))
+#This plot plots a separate point for every read but reads are assigned to linked vs unlinked on the status of their whole event!
+ggplot(CombinedSummaryTab,aes(Start,End))+
+  geom_point(alpha=0.2,shape='.')+
+  scale_x_continuous(n.breaks = 4)+
+  scale_y_continuous(n.breaks = 4)+
+  theme(legend.text=element_text(face = "bold"),
+    title = element_text(face = "bold"),
+    axis.title = element_text(face = "bold"),
+    axis.text = element_text(face = "bold"),
+    strip.text = element_text(face = "bold"),# For facet labels
+    strip.background = element_rect(fill = "white", color = "black"))+
+    facet_wrap(~Facet,scales="free",ncol=2)->unlpng.1.u
+ggsave("unlpng.1.u.png",unlpng.1.u,width=18,height=36,units="in")
+
+#This barplot is N events linked vs unlinked 
+LinkageEventsSummary%>%ggplot(aes(Type,n,fill=linked))+
+  geom_col()+facet_wrap(~Segment,ncol=1)+
+  theme(legend.text=element_text(face = "bold"),
+        legend.position="none",
+    title = element_text(face = "bold"),
+    axis.title = element_text(face = "bold"),
+    axis.text = element_text(face = "bold"),
+    strip.text = element_text(face = "bold"),# For facet labels
+    strip.background = element_rect(fill = "white", color = "black"))+
+  ylab("Unique Events")+
+  scale_x_discrete(name="Class")+
+  scale_fill_discrete(name="")->side1
+ggsave("side1.png",side1,width=10,height=36,units="in")
+
+LinkageEventsSummary%>%dplyr::group_by(Segment,Type)%>%dplyr::summarise(totalN=sum(n))%>%
+  merge(LinkageEventsSummary,by=c("Segment","Type"))->LinkageEventsSummary2
+
+LinkageEventsSummary2%>%ggplot(aes(Type,n/totalN))+
+  geom_col(aes(fill=linked))+facet_wrap(~Segment,ncol=1)+
+  theme(legend.text=element_text(face = "bold"),
+    title = element_text(face = "bold"),
+    axis.title = element_text(face = "bold"),
+    axis.text = element_text(face = "bold"),
+    strip.text = element_text(face = "bold"),# For facet labels
+    strip.background = element_rect(fill = "white", color = "black"))+
+  ylab("Proportion of Unique Events")+
+  scale_x_discrete(,name="Class")+
+  scale_fill_discrete(name="")->side2
+ggsave("side2.png",side2,width=10,height=36,units="in")
+
+#Now N reads and prop reads (previously N and prop events)
+recombdata2%>%dplyr::group_by(Reads)%>%tally()%>%subset(n>1)->multimappingreads
+recombdata2%>%dplyr::group_by(Reads)%>%tally()%>%subset(n==1)->singlemappingreads
+recombdata2$linked<-NA
+recombdata2$linked[recombdata2$Reads%in%multimappingreads$Reads]<-"Linked"
+recombdata2$linked[recombdata2$Reads%in%singlemappingreads$Reads]<-"Unlinked"
+
+recombdata2$Segment<-factor(str_split_i(recombdata2$Library2,"_",3),
+                                     levels=c("PB2","PB1","PA","HA",
+                                                    "NP","NA","MP","NS"))
+recombdata2%>%dplyr::group_by(Type,Segment,linked)%>%tally()->recombdata2_tally
+recombdata2_tally%>%ggplot(aes(Type,n,fill=linked))+
+  geom_col()+facet_wrap(~Segment,ncol=1)+
+  theme(legend.text=element_text(face = "bold"),
+        legend.position="none",
+    title = element_text(face = "bold"),
+    axis.title = element_text(face = "bold"),
+    axis.text = element_text(face = "bold"),
+    strip.text = element_text(face = "bold"),# For facet labels
+    strip.background = element_rect(fill = "white", color = "black"))+
+  ylab("Reads")+
+  scale_x_discrete(name="Class")+
+  scale_fill_discrete(name="")->side3
+ggsave("side3.png",side3,width=10,height=36,units="in")
+
+recombdata2_tally%>%dplyr::group_by(Segment,Type)%>%dplyr::summarise(totalN=sum(n))%>%
+  merge(recombdata2_tally,by=c("Segment","Type"))->recombdata2_tally2
+
+recombdata2_tally2%>%ggplot(aes(Type,n/totalN))+
+  geom_col(aes(fill=linked))+facet_wrap(~Segment,ncol=1)+
+  theme(legend.text=element_text(face = "bold"),
+        legend.position="none",
+    title = element_text(face = "bold"),
+    axis.title = element_text(face = "bold"),
+    axis.text = element_text(face = "bold"),
+    strip.text = element_text(face = "bold"),# For facet labels
+    strip.background = element_rect(fill = "white", color = "black"))+
+  ylab("Proportion of Reads")+
+  scale_x_discrete(,name="Class")+
+  scale_fill_discrete(name="")->side4
+ggsave("side4.png",side4,width=10,height=36,units="in")
+
+grid.arrange(unlpng.1.u,side3,side4,side1,side2,ncol=5,widths=c(2,1,1,1,1.7))->mainlinkagething
+ggsave("F_linkage-all-5panel.summary.png",mainlinkagething,width=34*(6.2/4.2),height=32,
+       units="in",limitsize = FALSE)
 ```
