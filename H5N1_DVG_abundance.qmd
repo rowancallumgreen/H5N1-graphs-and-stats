@@ -303,6 +303,7 @@ ggsave("Beta_fit.png",fit_to_data,units="in",width=22,height=12)
 
 ```{r}
 #| label: abundance plot figure 2 - data prep
+#| execute: true
 
 #Colour scheme for 8 segments
 pnw_palette("Bay",5)->Pcols
@@ -575,30 +576,6 @@ PolMod.df%<>%mutate(PA_dom=(DVG_segment=="DVGs_PA"))
 ggplot(PolMod.df,aes(y=VirusGenotype))+
   geom_bar(aes(fill=PA_dom))+
   facet_wrap(~HostGroup,scales="free")
-glm(family=binomial,data=PolMod.df,
-    formula=PA_dom~HostGroup+VirusGenotype)->modPA
-anova(modPA)
-glm(family=binomial,data=PolMod.df,
-    formula=PA_dom~HostGroup*VirusGenotype)->modPA_I
-anova(modPA_I)
-AIC(modPA,modPA_I)
-anova(modPA,
-      modPA_I)#Significantly different
-
-emmeans(modPA_I,~HostGroup|VirusGenotype)%>%as.data.frame()->em_PA
-em_PA%<>%mutate(emmean_resp=plogis(emmean),
-               asymp.LCL_resp=plogis(asymp.LCL),
-               asymp.UCL_resp=plogis(asymp.UCL))
-
-# Calculate R-squared
-deviance <- summary(modPA_I)$deviance
-null_deviance <- summary(modPA_I)$null.deviance
-rsquared <- 1 - (deviance / null_deviance)
-#5%
-deviance <- summary(modPA)$deviance
-null_deviance <- summary(modPA)$null.deviance
-rsquared <- 1 - (deviance / null_deviance)
-#4.6%
 
 ggplot(em_PA%>%subset(!is.na(emmean)),aes(emmean_resp,VirusGenotype))+facet_wrap(~HostGroup,scales="free_y",ncol=1)+
   theme(axis.text.y = element_blank())+
@@ -618,18 +595,7 @@ ggplot(em_PA%>%subset(!is.na(emmean)),aes(emmean_resp,VirusGenotype))+facet_wrap
 '#8c564b', 
 '#e377c2', 'lightgrey','darkgrey','black'))
 
-      ggplot(em_PA%>%subset(!is.na(emmean)),aes(emmean_resp,HostGroup))+facet_wrap(~VirusGenotype,scales="free_y",ncol=1)+
-  theme(axis.text.y = element_blank())+
-  geom_point(aes(col=HostGroup))+scale_x_continuous(limits = c(0,1))+
-  geom_errorbar(aes(xmin=asymp.LCL_resp,xmax=asymp.UCL_resp),width=0,orientation="y",col='black')+
-  scale_colour_manual(
-                      values=c('#1f77b4', 
- '#ff7f0e',
-'#2ca02c', 
-'#d62728', 
-'#9467bd', 
-'#8c564b', 
-'#e377c2', 'lightgrey','darkgrey','black'))    
+     
       
       library(nnet)
       PolMod.df%<>%mutate(HostGroupx=str_split_i(HostGroup,"\\(",1))
@@ -639,20 +605,52 @@ ggplot(em_PA%>%subset(!is.na(emmean)),aes(emmean_resp,VirusGenotype))+facet_wrap
       BigGroup2%>%dplyr::group_by(VirusGenotype)%>%tally()%>%subset(n==1)->Virus_solo
       PolMod.df%<>%subset(!VirusGenotype%in%Virus_solo$VirusGenotype&
                             !HostGroup%in%Host_solo$HostGroup)
-      
+      PolMod.df%<>%mutate(ReadCounts.MP=`ReadCounts:MP`)
       #Fit multinomials
       multinom(data=PolMod.df,
     formula=DVG_segment~HostGroupx+VirusGenotype)->mod_mn.1
+      multinom(data=PolMod.df,
+    formula=DVG_segment~HostGroupx+VirusGenotype+`ReadCounts.MP`)->mod_mn.1.cov
+      multinom(data=PolMod.df,
+    formula=DVG_segment~HostGroupx+VirusGenotype+log10(`ReadCounts.MP`))->mod_mn.1.covlog
       multinom(data=PolMod.df,
     formula=DVG_segment~1)->mod_mn.null
       multinom(data=PolMod.df,
     formula=DVG_segment~HostGroupx*VirusGenotype)->mod_mn.2
       anova(mod_mn.1,mod_mn.null)#P<0.001
+      anova(mod_mn.1,mod_mn.1.cov)#P<0.001
       summary(mod_mn.1)
       anova(mod_mn.1,mod_mn.2)#P=0.02
       AIC(mod_mn.1,mod_mn.2)#mod 1 has lower AIC and is more interpretable!
       
- fitted(mod_mn.1)%>%as.data.frame()%>%
+      fitted(mod_mn.1.covlog)%>%as.data.frame()%>%
+   cbind(PolMod.df%>%dplyr::select(-starts_with("DVGs_")))%>%
+        pivot_longer(cols=starts_with("DVGs_"),
+                     names_to="SegPred",
+                     values_to="Pred")%>%
+        ggplot(aes(ReadCounts.MP,Pred))+
+          facet_grid(HostGroupx~VirusGenotype)+
+          geom_line(aes(col=SegPred))+
+        scale_x_log10()
+      
+      PolMod.df%>%ggplot(aes(ReadCounts.MP,fill=DVG_segment=="DVGs_PB1"))+
+        facet_grid(HostGroupx~VirusGenotype)+
+        geom_histogram()+
+        scale_x_log10()
+      PolMod.df%>%ggplot(aes(VirusGenotype,ReadCounts.MP))+
+        geom_boxplot()+
+        facet_wrap(~HostGroupx)+
+        scale_y_log10()
+       PolMod.df%>%ggplot(aes(HostGroupx,ReadCounts.MP))+
+        geom_boxplot()+
+        facet_wrap(~VirusGenotype)+
+        scale_y_log10()+
+         geom_hline(yintercept=1e5)
+      lm(log10(ReadCounts.MP)~HostGroupx+VirusGenotype,data=PolMod.df)->CovByGroup
+      library(broom.helpers)
+      library(ggstats)
+      ggcoef_model(CovByGroup)+ggtitle("lm(log10(ReadCounts.MP)~HostGroupx+VirusGenotype)")
+ fitted(mod_mn.1.covlog)%>%as.data.frame()%>%
    cbind(PolMod.df%>%dplyr::ungroup()%>%dplyr::select(HostGroup,VirusGenotype))%>%
    distinct()%>%
    pivot_longer(cols=starts_with("DVGs_"),names_to="Segment",
