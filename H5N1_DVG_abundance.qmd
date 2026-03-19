@@ -12,7 +12,6 @@ library(tidyverse)
 library(magrittr)
 library(Matrix)
 library(emmeans)
-library(pcaMethods)
 library(broom)
 library(fields)
 library(emdbook)
@@ -23,6 +22,10 @@ library(nlme)
 library(betareg)
 library(car)
 library(cowplot)
+library(nnet)
+library(broom.helpers)
+library(ggstats)
+library(effects)
 theme_set(theme_bw(base_family="mono",
                    base_size=18))
 pnw_palette("Shuksan2",5)->C1
@@ -100,6 +103,16 @@ modDat$DVGness<-modDat$DVGness/100#convert from percent to frequency
 test_logit_null <- betareg(DVGness ~ 1, 
                       data = modDat,link="logit")
 
+
+```
+
+```{r}
+#| label: creating a year column
+report3$Collection_Year<-NA
+report3$Collection_Date->Dates
+Dates[!grepl("/",Dates)&substr(Dates,1,1)=="2"]->report3$Collection_Year[!grepl("/",Dates)&substr(Dates,1,1)=="2"]
+(Dates[str_count(Dates,pattern="/")==1]%>%str_split_i("-",1))->report3$Collection_Year[str_count(Dates,pattern="/")==1]
+(Dates[str_count(Dates,pattern="/")==2]%>%str_split_i("/",3))->report3$Collection_Year[str_count(Dates,pattern="/")==2]
 
 ```
 
@@ -577,28 +590,27 @@ ggplot(PolMod.df,aes(y=VirusGenotype))+
   geom_bar(aes(fill=PA_dom))+
   facet_wrap(~HostGroup,scales="free")
 
-ggplot(em_PA%>%subset(!is.na(emmean)),aes(emmean_resp,VirusGenotype))+facet_wrap(~HostGroup,scales="free_y",ncol=1)+
-  theme(axis.text.y = element_blank())+
-  geom_point(aes(col=VirusGenotype))+scale_x_continuous(limits = c(0,1))+
-  geom_errorbar(aes(xmin=asymp.LCL_resp,xmax=asymp.UCL_resp),width=0,orientation="y",col='black')+
-  scale_colour_manual(breaks=c('D1.3','B3.13',
+breaks=c('D1.3','B3.13',
                                'D1.1','A1',
                                'B1.1','C2.1',
                                'B2.1',
                                'A3','B1.2',
-                               'B3.2'),
+                               'B3.2')
                       values=c('#1f77b4', 
  '#ff7f0e',
 '#2ca02c', 
 '#d62728', 
 '#9467bd', 
 '#8c564b', 
-'#e377c2', 'lightgrey','darkgrey','black'))
+'#e377c2', 'lightgrey','darkgrey','black')
 
-     
+  
+                      
+                      
       
-      library(nnet)
       PolMod.df%<>%mutate(HostGroupx=str_split_i(HostGroup,"\\(",1))
+      
+     
       
       #Run this to remove any viral genotype with only 1 host and vice versa
      BigGroup2%>%dplyr::group_by(HostGroup)%>%tally()%>%subset(n==1)->Host_solo
@@ -606,6 +618,30 @@ ggplot(em_PA%>%subset(!is.na(emmean)),aes(emmean_resp,VirusGenotype))+facet_wrap
       PolMod.df%<>%subset(!VirusGenotype%in%Virus_solo$VirusGenotype&
                             !HostGroup%in%Host_solo$HostGroup)
       PolMod.df%<>%mutate(ReadCounts.MP=`ReadCounts:MP`)
+      
+       #How does coverage change over time within viral genotypes?
+   PolMod.df%>%ggplot(aes(Collection_Year%>%substr(4,4)%>%as.numeric(),
+                          ReadCounts.MP))   +
+     facet_grid(HostGroupx~VirusGenotype)+geom_boxplot(aes(group=Collection_Year))+geom_smooth(method="lm")+
+     scale_y_log10()
+   #Find a group with samples pre and post 2023
+   report3.2%>%subset(as.numeric(Collection_Year)<2023)%>%
+     dplyr::group_by(HostGroup,VirusGenotype)%>%
+     dplyr::summarise(N_under2023=n())->df.early
+   report3.2%>%subset(as.numeric(Collection_Year)>2022)%>%
+     dplyr::group_by(HostGroup,VirusGenotype)%>%
+     dplyr::summarise(N_over2022=n())->df.late
+   inner_join(df.early,df.late,by=c("HostGroup","VirusGenotype"))%>%
+     subset(!grepl("Not assigned",VirusGenotype))->time.df
+   report3.2%>%subset(paste0(HostGroup,VirusGenotype)%in%
+                        paste0(time.df$HostGroup,time.df$VirusGenotype))%>%
+     ggplot(aes(Collection_Year%>%substr(4,4)%>%as.numeric(),
+                          `ReadCounts:MP`))   +
+     facet_grid(str_split_i(HostGroup,"\\(",1)~VirusGenotype)+geom_boxplot(aes(group=Collection_Year))+geom_smooth(method="lm")+
+     scale_y_log10()+
+     scale_x_continuous(breaks=1:5)+xlab("Collection Year (202X)")+
+     geom_vline(xintercept=2.5,lty=2)
+      
       #Fit multinomials
       multinom(data=PolMod.df,
     formula=DVG_segment~HostGroupx+VirusGenotype)->mod_mn.1
@@ -647,8 +683,7 @@ ggplot(em_PA%>%subset(!is.na(emmean)),aes(emmean_resp,VirusGenotype))+facet_wrap
         scale_y_log10()+
          geom_hline(yintercept=1e5)
       lm(log10(ReadCounts.MP)~HostGroupx+VirusGenotype,data=PolMod.df)->CovByGroup
-      library(broom.helpers)
-      library(ggstats)
+      
       ggcoef_model(CovByGroup)+ggtitle("lm(log10(ReadCounts.MP)~HostGroupx+VirusGenotype)")
  fitted(mod_mn.1.covlog)%>%as.data.frame()%>%
    cbind(PolMod.df%>%dplyr::ungroup()%>%dplyr::select(HostGroup,VirusGenotype))%>%
@@ -686,7 +721,7 @@ ggsave("VirusEffectMultinom.png",VirusEffectMultinom,units="in",width=14,height=
 
 PolMod.df%<>%mutate(Segment=str_split_i(DVG_segment,"_",2))
 PolMod.df$Segment%<>%as.factor()
-library(effects)
+
 png("AllEffectsMultinomial.png",width = 24, height = 10,units="in",res=1200)
 plot(allEffects(mod_mn.1), main = list(label = "Predicted Probabilities by Viral Genotype and Host", cex =1), ylab = list(label="Probability",cex=1) , xlab = "")
 dev.off()
