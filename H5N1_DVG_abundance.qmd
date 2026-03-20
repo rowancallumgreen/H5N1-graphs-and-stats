@@ -753,6 +753,7 @@ ggplot(CoverageEstimates,aes(Length,AvgCov))+
                     breaks=c(RefLengths$Segment),
                     labels=c(RefLengths$Segment))+
   xlab("Reference Segment Length")+
+  
   ylab("Average Depth\n(150 x Read Count/Segment Length)")+
   geom_smooth(method="lm",col='blue',
               data=CoverageEstimates%>%subset(substr(Segment,1,1)!="P"))->covLength
@@ -768,11 +769,24 @@ trend%>%as.data.frame()->trend.df
 
 #For these 100 samples does trend correlate with DVGness
 #Expectation if DVGs influence things is steeper -ve slopes at higher DVGness
-trend.df%<>%merge(report3%>%dplyr::select(DVGs_max,Run),by="Run")
-ggplot(trend.df,aes(DVGs_max,Length.trend))+
-  geom_point()+
+trend.df%<>%merge(report3%>%dplyr::select(DVGs_max,Run,HostGroup,VirusGenotype,HOST_Tidied),by="Run")
+trend.df%>%subset(paste0(HostGroup,VirusGenotype)%in%paste0(plot2Sdf$HostGroup,plot2Sdf$VirusGenotype))->trend.dfSUB
+
+ggplot(trend.dfSUB,aes(DVGs_max,Length.trend))+
+  geom_point(aes(col=VirusGenotype))+
   geom_smooth(method="lm")+
   xlab("DVG abundance (%)")+
   ylab("Slope (log10(Depth)~Length")->slopeOfslope
 ggsave("slopeOfslope.png",slopeOfslope,units="in",width=12,height=10)
+
+ggplot(trend.dfSUB%>%subset(HostGroup=="Hoofed Ruminants (Bovidae)"),
+       aes(DVGs_max,Length.trend))+
+  geom_point(aes(col=HOST_Tidied))+
+  geom_smooth(method="lm")+
+  xlab("DVG abundance (%)")+
+  ylab("Slope (log10(Depth)~Length")->slopeOfslope
+ggsave("slopeOfslope.cow.png",slopeOfslope,units="in",width=12,height=10)
+
+lm(data=trend.dfSUB,Length.trend~DVGs_max+HostGroup+VirusGenotype)%>%anova()
+
 ```
