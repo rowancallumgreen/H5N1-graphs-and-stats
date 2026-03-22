@@ -579,17 +579,20 @@ ggsave("Figure2S.png",
 ```{r}
 #| label: Which Pol Segment Dominates Cheats
 
-#1. filter out samples with poor coverage
+#1. Filter out samples with poor coverage
 plot2Sdf%>%subset(Coverage100==T&DVG_segment!="DVGs_max")->PolMod.df
 PolMod.df%<>%dplyr::group_by(Run)%>%filter(DVGness==max(DVGness))
+#2. Keep only samples where 1 segment is conclusively dominant
 PolMod.df%>%dplyr::group_by(Run)%>%tally()%>%subset(n==1)->singles
 PolMod.df%<>%subset(Run%in%singles$Run)
+#3. Which segs dominate?
 PolMod.df$DVG_segment%>%table() #93% are dominated by a polymerase segment 
-PolMod.df%<>%mutate(PA_dom=(DVG_segment=="DVGs_PA"))
-ggplot(PolMod.df,aes(y=VirusGenotype))+
-  geom_bar(aes(fill=PA_dom))+
-  facet_wrap(~HostGroup,scales="free")
+#PolMod.df%<>%mutate(PA_dom=(DVG_segment=="DVGs_PA"))
+#ggplot(PolMod.df,aes(y=VirusGenotype))+
+#  geom_bar(aes(fill=PA_dom))+
+#  facet_wrap(~HostGroup,scales="free")
 
+#Andrew's virus colour scheme - for reference
 breaks=c('D1.3','B3.13',
                                'D1.1','A1',
                                'B1.1','C2.1',
@@ -607,7 +610,7 @@ breaks=c('D1.3','B3.13',
   
                       
                       
-      
+      #Tidy host name to remove latin
       PolMod.df%<>%mutate(HostGroupx=str_split_i(HostGroup,"\\(",1))
       
      
@@ -617,6 +620,44 @@ breaks=c('D1.3','B3.13',
       BigGroup2%>%dplyr::group_by(VirusGenotype)%>%tally()%>%subset(n==1)->Virus_solo
       PolMod.df%<>%subset(!VirusGenotype%in%Virus_solo$VirusGenotype&
                             !HostGroup%in%Host_solo$HostGroup)
+      #Plot the raw data
+      PolMod.df%>%dplyr::group_by(DVG_segment,VirusGenotype,HostGroupx)%>%
+        tally()->PolMod.df.sum
+      PolMod.df%>%dplyr::group_by(VirusGenotype,HostGroupx)%>%
+        tally()%>%dplyr::rename(Ntotal=n)%>%merge(PolMod.df.sum,
+                                           by=c("VirusGenotype","HostGroupx"))->PolMod.df.sum
+      ggplot(PolMod.df.sum,aes(n/Ntotal,VirusGenotype))+
+        geom_col(aes(fill=str_split_i(DVG_segment,"_",2)))+
+        facet_grid(HostGroupx~.,scales="free_y",space="free_y")+
+  scale_fill_manual(values=c(Colours,'darkgrey'),name="Segment",
+                      breaks=c(RefLengths$Segment,
+                               "max"))+
+        xlab("Proportion of samples with highest\ndefectiveness in segment X")+
+        geom_text(aes(label=Ntotal),x=0.05,fontface="bold",colour='white',
+                  data=PolMod.df.sum%>%dplyr::select(HostGroupx,VirusGenotype,Ntotal)%>%
+                    distinct())->ByVirus
+      
+      
+      ggplot(PolMod.df.sum,aes(n/Ntotal,HostGroupx))+
+        geom_col(aes(fill=str_split_i(DVG_segment,"_",2)))+
+        facet_grid(VirusGenotype~.,scales="free_y",space="free_y")+
+  scale_fill_manual(values=c(Colours,'darkgrey'),name="Segment",
+                      breaks=c(RefLengths$Segment,
+                               "max"))+
+        xlab("Proportion of samples with highest\ndefectiveness in segment X")+
+        theme(legend.position = "none")+
+        geom_text(aes(label=Ntotal),x=0.05,fontface="bold",colour='white',
+                  data=PolMod.df.sum%>%dplyr::select(HostGroupx,VirusGenotype,Ntotal)%>%
+                    distinct())->ByHost
+      
+      grid.arrange(ByVirus,ByHost,ncol=2)->RawDomDVG
+      
+      ggsave("RawDominantDVGness.png",RawDomDVG,width=14,height=16,units="in")
+      
+      
+      
+      
+      #Rename MP counts column for ease of use
       PolMod.df%<>%mutate(ReadCounts.MP=`ReadCounts:MP`)
       
        #How does coverage change over time within viral genotypes?
@@ -624,7 +665,7 @@ breaks=c('D1.3','B3.13',
                           ReadCounts.MP))   +
      facet_grid(HostGroupx~VirusGenotype)+geom_boxplot(aes(group=Collection_Year))+geom_smooth(method="lm")+
      scale_y_log10()
-   #Find a group with samples pre and post 2023
+   #Find a group with samples pre and post 2023 -- a coverage sidequest
    report3.2%>%subset(as.numeric(Collection_Year)<2023)%>%
      dplyr::group_by(HostGroup,VirusGenotype)%>%
      dplyr::summarise(N_under2023=n())->df.early
