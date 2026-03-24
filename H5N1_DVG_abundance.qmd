@@ -846,6 +846,15 @@ PolMod.df$HostGroupx<-factor(PolMod.df$HostGroupx,levels=c("Landfowl ",
 PolMod.df$VirusGenotype<-factor(PolMod.df$VirusGenotype,levels=c("B3.13", "A1","B1.1" , "B2.1"   ,  "C2.1", "D1.1"   ))
 multinom(data=PolMod.df,
     formula=DVG_segment~HostGroupx+VirusGenotype)->mod_mn.1
+
+#To get stats and CI just do binomial models?
+PolMod.df%<>%mutate(isPB2=(DVG_segment=="DVGs_PB2"))
+glm(family=binomial,
+    isPB2~HostGroupx+VirusGenotype,
+    data=PolMod.df)
+
+
+
 allEffects(mod_mn.1)->AllEff.1
 cbind(AllEff.1$VirusGenotype$x,AllEff.1$VirusGenotype$prob,AllEff.1$VirusGenotype$lower.prob,
       AllEff.1$VirusGenotype$upper.prob)
