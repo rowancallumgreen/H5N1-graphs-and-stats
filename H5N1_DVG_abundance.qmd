@@ -632,9 +632,18 @@ ggplot(PolMod.df.sum,aes(n/Ntotal,VirusGenotype))+
                 breaks=c(RefLengths$Segment,
                          "max"))+
   xlab("Proportion of samples with highest\ndefectiveness in segment X")+
-  geom_text(aes(label=Ntotal),x=0.05,fontface="bold",colour='white',
+  geom_text(aes(label=Ntotal),x=0.06,fontface="bold",colour='white',
             data=PolMod.df.sum%>%dplyr::select(HostGroupx,VirusGenotype,Ntotal)%>%
-              distinct())->ByVirus
+              distinct())+
+  theme(axis.title = element_text(face = "bold"),
+    axis.text = element_text(face = "bold",colour='black'),
+    legend.text = element_text(face = "bold",colour='black'),
+    legend.title = element_text(face = "bold",colour='black'),
+    strip.background = element_rect(fill='white'),
+    legend.position = "none",
+    plot.tag = element_text(face = "bold"),
+    strip.text = element_text(face = "bold",size=9))+
+  ylab("Virus Genotype")->ByVirus
 
       
 ggplot(PolMod.df.sum,aes(n/Ntotal,HostGroupx))+
@@ -644,14 +653,23 @@ ggplot(PolMod.df.sum,aes(n/Ntotal,HostGroupx))+
                 breaks=c(RefLengths$Segment,
                          "max"))+
   xlab("Proportion of samples with highest\ndefectiveness in segment X")+
-  theme(legend.position = "none")+
-  geom_text(aes(label=Ntotal),x=0.05,fontface="bold",colour='white',
+  
+  geom_text(aes(label=Ntotal),x=0.06,fontface="bold",colour='white',
             data=PolMod.df.sum%>%dplyr::select(HostGroupx,VirusGenotype,Ntotal)%>%
-              distinct())->ByHost
+              distinct())+
+  theme(axis.title = element_text(face = "bold"),
+        legend.position = "none",
+    axis.text = element_text(face = "bold",colour='black'),
+    legend.text = element_text(face = "bold",colour='black'),
+    legend.title = element_text(face = "bold",colour='black'),
+    strip.background = element_rect(fill='white'),
+    plot.tag = element_text(face = "bold"),
+    strip.text = element_text(face = "bold",size=9))+
+  ylab("Host Group")->ByHost
 
-grid.arrange(ByVirus,ByHost,ncol=2)->RawDomDVG
+grid.arrange(ByVirus,ByHost,ncol=2,widths=c(1,1.2))->RawDomDVG
       
-ggsave("RawDominantDVGness.png",RawDomDVG,width=14,height=16,units="in")
+ggsave("RawDominantDVGness.png",RawDomDVG,width=16,height=16,units="in")
       
 
 #Read in the highest Jfreq DVG per sample
@@ -664,6 +682,8 @@ HighestJfreqDel%>%subset(!Sample%in%MultiMaxDVGSample$Sample)%>%dplyr::rename("N
   inner_join(PolMod.df,by=join_by(Run))->PolMod.df.2
 
 table(PolMod.df.2$Segment==str_split_i(PolMod.df.2$DVG_segment,"_",2))
+
+
 #In 58% of cases the segment with highest DVGness = the segment with highest Jfreq DVG
 
 #Do those which match have higher DVGness
@@ -673,6 +693,12 @@ PolMod.df.2%<>%mutate(MatchingSegs=Segment==str_split_i(DVG_segment,"_",2),
                       DVGness=DVGness/100)
 betareg(DVGness~MatchingSegs,
    data=PolMod.df.2)%>%summary()%>%coef()#Only marginally significant highest DVGness where segs match
+
+glm(family=binomial(),
+    MatchingSegs~DVGness,data=PolMod.df.2)%>%summary()
+ggplot(PolMod.df.2,aes(DVGness*100))+
+  geom_density(position='identity',alpha=0.5,aes(fill=MatchingSegs,col=MatchingSegs))
+
 
 #If we do random shuffling how frequently do we expect Jfreq and DVGness max segments to match?
 PolMod.df.2%<>%mutate(DVGness_Segment=str_split_i(DVG_segment,"_",2))
@@ -710,16 +736,39 @@ PolMod.df.sum.both$propDVGness[is.na(PolMod.df.sum.both$propDVGness)]<-0
 PolMod.df.sum.both$propJfreqMax[is.na(PolMod.df.sum.both$propJfreqMax)]<-0
 
 ggplot(PolMod.df.sum.both,aes(propDVGness,propJfreqMax))+
-  geom_point(aes(col=Segment))+
-  facet_wrap(~paste(HostGroupx,VirusGenotype))+
+  geom_point(aes(col=Segment),alpha=0.7)+
+  #facet_wrap(~paste(HostGroupx,VirusGenotype))+
   scale_colour_manual(values=c(Colours),name="Segment",
                 breaks=c(RefLengths$Segment))+
-  geom_abline(slope=1,intercept=0,lty=2)+
-  theme_bw(base_size=12,base_family="mono")+
-  geom_point(data=PolMod.df.sum.both%>%subset(HostGroupx=="Hoofed Ruminants "&Segment=="NP"),
-             shape=1,col='black')+
-  geom_text(data=PolMod.df.sum.both%>%subset(Segment=="PA"),
-            aes(label=paste0("N = ",Ntotal)),x=0.75,y=0.4)
+  geom_abline(slope=1,intercept=0,lty=2,col='lightgrey')+
+  theme_bw(base_size=18,base_family="mono")+
+  xlab("Pr(DVGness greatest in segment X)")+
+  ylab("Pr(individual Jfreq greatest in segment X)")+
+  #geom_text(data=subset(PolMod.df.sum.both,
+  #                      paste0(HostGroupx,VirusGenotype," ",Segment)%in%
+  #                        c("Landfowl A1 PB2","Landfowl D1.1 PB2",
+  #                          "Landfowl B3.13 PB1","Hoofed Ruminants B3.13 PB1")),
+  #          aes(label=paste0(HostGroupx,VirusGenotype)))+
+  geom_text_repel(
+    data = subset(PolMod.df.sum.both,
+                        paste0(HostGroupx,VirusGenotype," ",Segment)%in%
+                          c("Landfowl A1 PB2","Landfowl D1.1 PB2",
+                            "Landfowl B3.13 PB1","Hoofed Ruminants B3.13 PB1")),
+    aes(label=paste0(HostGroupx,VirusGenotype)),
+    size = 5,
+    box.padding = unit(1.5, "lines"),
+    point.padding = unit(0, "lines"),family="mono",fontface="bold",
+  )+xlim(c(0,1))+ylim(c(0,1))+
+  theme(axis.title = element_text(face = "bold"),
+    axis.text = element_text(face = "bold",colour='black'),
+    legend.text = element_text(face = "bold",colour='black'),
+    legend.title = element_text(face = "bold",colour='black'))->DVGness_Jfreq
+ggsave("DVGness_Jfreq.png",DVGness_Jfreq,units="in",width=10,height=8)
+#+
+  #geom_point(data=PolMod.df.sum.both%>%subset(HostGroupx=="Hoofed Ruminants "&Segment=="NP"),
+  #           shape=1,col='black')+
+  #geom_text(data=PolMod.df.sum.both%>%subset(Segment=="PA"),
+  #          aes(label=paste0("N = ",Ntotal)),x=0.75,y=0.4)
 
 
       #Rename MP counts column for ease of use
@@ -751,6 +800,8 @@ ggplot(PolMod.df.sum.both,aes(propDVGness,propJfreqMax))+
       #Fit multinomials
       multinom(data=PolMod.df,
     formula=DVG_segment~HostGroupx+VirusGenotype)->mod_mn.1
+      multinom(data=PolMod.df.2,
+    formula=Segment~HostGroupx+VirusGenotype)->mod_mn.Jfreq
       multinom(data=PolMod.df,
     formula=DVG_segment~HostGroupx+VirusGenotype+`ReadCounts.MP`)->mod_mn.1.cov
       multinom(data=PolMod.df,
@@ -851,9 +902,15 @@ multinom(data=PolMod.df,
 PolMod.df%<>%mutate(isPB2=(DVG_segment=="DVGs_PB2"))
 glm(family=binomial,
     isPB2~HostGroupx+VirusGenotype,
-    data=PolMod.df)
-
-
+    data=PolMod.df)->PB2
+emmeans(PB2, pairwise ~ HostGroupx | VirusGenotype,adjust="none",type="response")
+emmeans(PB2, pairwise ~ VirusGenotype | HostGroupx ,adjust="none",type="response")
+PolMod.df%<>%mutate(isPB1=(DVG_segment=="DVGs_PB1"))
+glm(family=binomial,
+    isPB1~HostGroupx+VirusGenotype,
+    data=PolMod.df)->PB1
+emmeans(PB1, pairwise ~ HostGroupx | VirusGenotype,adjust="none",type="response")
+emmeans(PB2, pairwise ~ VirusGenotype | HostGroupx ,adjust="none",type="response")
 
 allEffects(mod_mn.1)->AllEff.1
 cbind(AllEff.1$VirusGenotype$x,AllEff.1$VirusGenotype$prob,AllEff.1$VirusGenotype$lower.prob,
