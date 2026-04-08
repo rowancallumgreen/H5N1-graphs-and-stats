@@ -106,6 +106,169 @@ test_logit_null <- betareg(DVGness ~ 1,
 
 ```
 
+```{bash}
+#| label: Getting Andrews Coverage Stats from github
+#| execute: false
+
+#cd /scratch/st-aleeks02-1/Rowan/H5LinkageFolder/DVGness_MP/CloneCoverage
+#module load gcc/9.4.0
+#module load git/2.42.0
+#
+#git clone --no-checkout https://rowancallumgreen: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@github.com/andrewrouth/FluDVG.git
+#cd FluDVG
+#git sparse-checkout init --cone
+#git sparse-checkout set H5N1_FinalAnalysisFiles_Sept25/Final_Mapping_Stats
+#git checkout main
+#cd H5N1_FinalAnalysisFiles_Sept25
+#zip -r CoverFiles.zip Final_Mapping_Stats
+```
+
+```{r}
+#| label: MP corrected DVGness
+read_csv("Avg_Ndeleted_all.csv",na=c(""))->Ndel1
+read_csv("H5N1_base_reference.csv",na=c(""))->SegLengths
+read_delim("FluDVG_CoverageStats.txt")->AllCoverage
+
+
+report4%>%dplyr::select(Run,`ReadCounts:MP`)%>%
+  dplyr::rename(SRR=Run)%>%
+  merge(Ndel1,by="SRR")%>%
+  mutate(DVGness_MPcor=Mean_Del_250/(`ReadCounts:MP`*(150/982)))->Ndel
+  
+
+Ndel%>%ggplot(aes(100*DVGness_MPcor,Segment))+
+  geom_boxplot()+
+  xlim(c(0,100))
+
+Ndel%>%ggplot(aes(100*DVGness_MPcor))+
+  geom_histogram()+
+  facet_wrap(~Segment,ncol=1,scales='free_y')+
+  xlim(c(-2,100))
+
+Ndel%>%dplyr::group_by(Segment)%>%
+  dplyr::summarise(q10=quantile(DVGness_MPcor,0.1),
+                   q50=quantile(DVGness_MPcor,0.5),
+                   q90=quantile(DVGness_MPcor,0.9),
+                   q95=quantile(DVGness_MPcor,0.95))
+
+report4%>%mutate(Segment=str_split_i(DVG_segment,"_",2))%>%
+  dplyr::rename(SRR=Run)%>%
+  merge(Ndel,by=c("Segment","SRR"))->report5
+
+report5%>%ggplot(aes(100*DVGness_MPcor,DVGness))+
+  geom_point(alpha=0.1,size=0.5)+
+  geom_abline(slope=1,intercept=0)+
+  facet_wrap(~Segment)+
+  xlim(c(0,100))
+
+report5%>%ggplot(aes(100*DVGness_MPcor,DVGness))+
+  geom_point(alpha=0.1,size=0.5)+
+  geom_abline(slope=1,intercept=0)+
+  facet_wrap(~Segment)+
+  xlim(c(0,100))+
+  scale_x_log10()
+
+#982 = MP length
+
+Ndel%>%mutate(MP_cov=`ReadCounts:MP`*(150/982))%>%dplyr::select(MP_cov,SRR)%>%distinct()%>%head()->compareDepth2estdepth
+
+compareDepth2estdepth$ActualMeanDepth<-c(3830.66 + 3794.68,9563.57+9459.31,
+                                         1083.52+1073.43,5550.87+5492.93,
+                                         3235.66+3145.01,7148.62+7079.62)
+ggplot(compareDepth2estdepth,aes(ActualMeanDepth,MP_cov))+
+  geom_point()+
+  geom_abline(slope=1,intercept=0)
+lm(ActualMeanDepth~MP_cov,data=compareDepth2estdepth)
+
+report5%<>%mutate(DVGness_MPcor2=Mean_Del_250/(280+1.37*(`ReadCounts:MP.x`*(150/982))))
+
+report5%>%dplyr::group_by(Segment)%>%
+  dplyr::summarise(q10=quantile(DVGness_MPcor2,0.1),
+                   q50=quantile(DVGness_MPcor2,0.5),
+                   q90=quantile(DVGness_MPcor2,0.9),
+                   q95=quantile(DVGness_MPcor2,0.95))
+
+ggplot(report5,aes(DVGness_MPcor2))+
+  geom_histogram(aes(fill='DVGness_MPcor2'),position='identity',alpha=0.5)+
+  facet_wrap(~Segment)+
+  geom_histogram(aes(fill='DVGness_MPcor',x=DVGness_MPcor),position='identity',alpha=0.5)+
+  geom_histogram(aes(fill='DVGness',x=DVGness/100),position='identity',alpha=0.5)+
+  xlim(c(0,1))
+
+ggplot(report5%>%mutate(DVGness=DVGness/100)%>%
+         dplyr::select(DVGness_MPcor2,DVGness_MPcor,DVGness,Segment,SRR)%>%
+         pivot_longer(cols=c(DVGness_MPcor2,DVGness_MPcor,DVGness),
+                     names_to='DVGnessMethod',
+                     values_to='DVGness')
+         ,aes(DVGness))+
+  geom_histogram(aes(col=Segment),fill=NA,position='identity')+
+  facet_grid(Segment~DVGnessMethod)+
+  xlim(c(0,1))
+
+#How about normalising to PB2
+report4%>%dplyr::select(Run,`ReadCounts:PB2`)%>%
+  dplyr::rename(SRR=Run)%>%
+  merge(Ndel,by="SRR")%>%
+  mutate(DVGness_PB2cor=Mean_Del_250/(`ReadCounts:PB2`*(150/982)))->Ndel.pb2
+
+Ndel.pb2%>%dplyr::group_by(Segment)%>%
+  dplyr::summarise(q10=quantile(DVGness_PB2cor,0.1),
+                   q50=quantile(DVGness_PB2cor,0.5),
+                   q66=quantile(DVGness_PB2cor,0.66),
+                   q80=quantile(DVGness_PB2cor,0.8),
+                   q90=quantile(DVGness_PB2cor,0.9),
+                   q95=quantile(DVGness_PB2cor,0.95))
+
+#How about normalising to own segment
+
+report4%>%dplyr::select(Run,starts_with("ReadCounts"))%>%
+  distinct()%>%
+  dplyr::rename(SRR=Run)%>%
+  pivot_longer(cols=starts_with("ReadCounts"),
+               names_to="Segment",
+               values_to="ReadCount")%>%
+  mutate(Segment=str_split_i(Segment,":",2))%>%
+  merge(SegLengths,by="Segment")%>%
+  merge(Ndel1,by=c("Segment","SRR"))%>%
+  mutate(DVGness_corSelf=Mean_Del_250/(ReadCount*(150/Length)))->Ndel.self
+
+Ndel.self%>%dplyr::group_by(Segment)%>%
+  dplyr::summarise(q10=quantile(DVGness_corSelf,0.1),
+                   q50=quantile(DVGness_corSelf,0.5),
+                   q66=quantile(DVGness_corSelf,0.66),
+                   q80=quantile(DVGness_corSelf,0.8),
+                   q90=quantile(DVGness_corSelf,0.9),
+                   q95=quantile(DVGness_corSelf,0.95))
+
+#Summarise these ways of DVGness
+#1. Original rolling across mapped and deleted reads
+#2. Rolling deleted and normalising to average depth of own segment
+#3. Rolling deleted and normalising to average depth of MP
+#4. Rolling deleted and normalising to average depth of NS
+library(rcartocolor) 
+my_pal <- rcartocolor::carto_pal(n = 8, name = "Bold")[c(1, 3, 7, 2)]
+
+report5$DVGness_MPcor2[report5$DVGness_MPcor2>1]<-1
+report5$DVGness_MPcor[report5$DVGness_MPcor>1]<-1
+
+g <- ggplot(report5%>%mutate(DVGness=DVGness/100)%>%
+         dplyr::select(DVGness_MPcor2,DVGness_MPcor,DVGness,Segment,SRR)%>%
+         pivot_longer(cols=c(DVGness_MPcor2,DVGness_MPcor,DVGness),
+                     names_to='DVGnessMethod',
+                     values_to='DVGness'), 
+         aes(x = DVGnessMethod, y = DVGness, color = DVGnessMethod, fill = DVGnessMethod)) +
+  #scale_y_continuous(breaks = 1:9) +
+  scale_color_manual(values = my_pal, guide = "none") +
+  scale_fill_manual(values = my_pal, guide = "none")+facet_wrap(~Segment)+coord_flip()
+
+g+geom_boxplot(alpha = .5, size = 1.5, outlier.size = 5)
+library(ggdist)
+g + 
+  ggdist::stat_halfeye(
+    #aes(fill = DVGnessMethod, fill = after_scale(colorspace::lighten(fill, .7)))
+  )
+```
+
 ```{r}
 #| label: creating a year column
 report3$Collection_Year<-NA
