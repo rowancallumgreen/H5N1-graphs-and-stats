@@ -41,6 +41,10 @@ options(ggplot2.discrete.colour= list(c("red", "blue"),
         ggplot2.discrete.fill= list(c("red", "blue"), 
                                       vals,
                                       colors()))
+#Colour scheme for 8 segments
+pnw_palette("Bay",5)->Pcols
+pnw_palette("Lake",8)->Othercols
+Colours<-c(Othercols[3:7],Pcols[3:5])
 
 ```
 
@@ -69,8 +73,8 @@ for(i in 1:nrow(DVGness)){
 
 cbind(report2,DVGness)->report3
 
-read_csv("H5N1_base_reference.csv")->RefLengths
-RefLengths$Segment[3]<-"NA"
+read_csv("H5N1_base_reference.csv",na=c(""))->RefLengths
+RefLengths%<>%arrange(Length)
 #Filtering for coverage > read length (~150) requires more reads than the length of the segment
 #~2000 fail this
 report3%<>%mutate(Coverage100=(`ReadCounts:HA`/RefLengths$Length[1])>1&
@@ -135,17 +139,17 @@ AllCoverage%>%mutate(SRR=str_split_i(`#rname`,"_",2),
   dplyr::summarise(meandepth=sum(meandepth))->AllCoverageSum
 
 merge(Ndel1,AllCoverageSum,by=c("Segment","SRR"))%>%
-  mutate(DVGness_corSelf=Mean_Del_250/meandepth)%>%
+  mutate(DVGness_corSelf=Mean_Del_250/(Mean_Del_250+meandepth))%>%
   merge(AllCoverageSum%>%subset(Segment=="MP")%>%
           dplyr::select(-Segment)%>%
           dplyr::rename(meandepth_MP=meandepth),
         by="SRR")%>%
-  mutate(DVGness_corMP=Mean_Del_250/meandepth_MP)%>%
+  mutate(DVGness_corMP=Mean_Del_250/(Mean_Del_250+meandepth_MP))%>%
   merge(AllCoverageSum%>%subset(Segment=="NS")%>%
           dplyr::select(-Segment)%>%
           dplyr::rename(meandepth_NS=meandepth),
         by="SRR")%>%
-  mutate(DVGness_corNS=Mean_Del_250/meandepth_NS)%>%
+  mutate(DVGness_corNS=Mean_Del_250/(Mean_Del_250+meandepth_NS))%>%
   merge(report4%>%
           mutate(Segment=str_split_i(DVG_segment,"_",2))%>%
           mutate(DVGness_OG=DVGness/100)%>%
@@ -178,6 +182,128 @@ AllDVGnessMethods%>%
   ggplot(aes(n,Segment))+
   geom_col(aes(fill=`DVGness > 0.1`))+
   facet_wrap(~Method)
+
+#DVG max
+AllDVGnessMethods%>%
+  dplyr::group_by(SRR,Method)%>%
+  dplyr::summarise(DVGness_max=max(DVGness))->AllDVGnessMethods_max
+
+ggplot(AllDVGnessMethods_max,aes(DVGness_max,Method))+
+  geom_boxplot()
+
+AllDVGnessMethods_max%<>%merge(report3%>%dplyr::select(HostGroup,VirusGenotype,Run)%>%
+                                 dplyr::rename(SRR=Run),by="SRR")
+
+g_interval <- 
+  ggplot(AllDVGnessMethods_max%>%
+           subset(HostGroup%in%c(
+             "Hoofed Ruminants (Bovidae)",
+             "Waterfowl (Anseriformes)",
+             "Landfowl (Galliformes)"
+           )), 
+         aes(HostGroup, DVGness_max,group=Method)) +
+  scale_color_viridis_d(
+    option = "mako", name = "Level:", direction = -1, 
+    begin = .15, end = .9,
+    labels = function(x) paste0(as.numeric(x)*100, "%")
+  ) +
+  guides(
+    color = guide_legend(reverse = TRUE, title.position = "top")
+  ) +
+  theme(
+    #legend.position = c(.75, .95), legend.direction = "horizontal",
+    legend.text = element_text(family = "mono", size = 18),
+    legend.title = element_text(face = "bold", size = 22, hjust = .5))
+  
+g_interval +
+  ggdist::stat_interval(.width = c(.25, .5, .95, 1),size = 12,
+                       width=.5,position="dodge") +
+  stat_summary(
+    geom = "point", fun = median,position=position_dodge(width=0.5),
+    color = "white", size = 4, shape = 4, stroke = 1.6
+  )
+
+AllDVGnessMethods%>%
+  dplyr::group_by(SRR,Method)%>%
+  dplyr::summarise(DVGness_max_copackage=1-prod(1-DVGness))%>% 
+  arrange(DVGness_max_copackage,SRR,Method)%>%
+  dplyr::ungroup()%>%
+  dplyr::group_by(Method)%>%
+  mutate(rank = dplyr::row_number())->AllDVGnessMethods_max.copack
+  
+
+AllDVGnessMethods%>%merge(report3%>%dplyr::select(HostGroup,VirusGenotype,Run)%>%
+                                 dplyr::rename(SRR=Run),by="SRR")%>%
+  dplyr::ungroup()%>%
+  dplyr::group_by(SRR,Method)%>%
+  dplyr::filter(DVGness==max(DVGness))%>% 
+  arrange(DVGness,SRR,Method)%>%
+  dplyr::ungroup()%>%
+  dplyr::group_by(Method)%>%
+  mutate(rank = dplyr::row_number())->AllDVGnessMethods_max2
+  
+AllDVGnessMethods_max2 %<>%
+  dplyr::group_by(SRR,Method) %>%
+  sample_n(1)
+
+
+AllDVGnessMethods_max2%>%
+  subset(DVGness>0.1)%>%
+  dplyr::group_by(Method)%>%
+  dplyr::summarise(minRank=min(rank))->minRank
+ggplot(AllDVGnessMethods_max2 ,
+       aes(100*rank/max(AllDVGnessMethods_max2$rank),
+           DVGness*100,
+           col=Method))+
+  geom_hline(yintercept=10)+
+  geom_segment(aes(x=100*minRank/max(AllDVGnessMethods_max2$rank),
+                   xend=100*minRank/max(AllDVGnessMethods_max2$rank),
+                   y=-Inf,yend=Inf,
+                   col=Method),data=minRank,
+                   lty=2)+
+  geom_point()+
+  geom_point(shape='.',data=AllDVGnessMethods_max.copack,aes(y=100*DVGness_max_copackage))+
+  xlab("Rank Percentile")+
+  ylab("DVG Abundance (%)")+
+  scale_colour_manual(values=c("#7F3C8D", "#3969AC" ,"#E68310", "#11A579"),
+                      name="Method",
+                      breaks=c("DVGness_corMP",
+                               "DVGness_corNS",
+                               "DVGness_corSelf",
+                               "DVGness_OG"),
+                      labels=c("MP global adjusted",
+                               "NS global adjusted",
+                               "Self global adjusted",
+                               "Self local adjusted"))+
+  scale_shape_manual(values=c(16,17,15,18))+
+  scale_y_continuous(breaks=seq(0,100,by=20))+
+  annotate(geom='text',x=15,y=85,
+           label=paste0(signif(100-max(100*minRank$minRank/max(AllDVGnessMethods_max2$rank)),2),
+                        " - ",
+                        signif(100-min(100*minRank$minRank/max(AllDVGnessMethods_max2$rank)),2),
+                        "% of samples\nhave >10% DVG abundance"),
+           size=5)->fig3.n
+library(patchwork)
+AllDVGnessMethods_max2%>%
+  dplyr::group_by(Method,Segment)%>%
+  tally()%>%
+  ggplot(aes(n,Method,fill=Segment))+
+  scale_fill_manual(breaks=RefLengths$Segment,
+                      values=Colours)+
+  geom_col()+
+  scale_y_discrete(breaks=rev(c("DVGness_corMP",
+                               "DVGness_corNS",
+                               "DVGness_corSelf",
+                               "DVGness_OG")),
+                      labels=rev(c("MP global adjusted",
+                               "NS global adjusted",
+                               "Self global adjusted",
+                               "Self local adjusted")))+
+  theme(panel.grid=element_blank())->Segment.inset
+fig3.n+ inset_element(Segment.inset, 0.01, 0.7, 0.7, 0.95)->fig3.newsave
+
+ggsave("fig3_update.png",fig3.newsave,units='in',width=16,height=10)
+
 
 
 
@@ -532,10 +658,6 @@ ggsave("Beta_fit.png",fit_to_data,units="in",width=22,height=12)
 #| label: abundance plot figure 2 - data prep
 #| execute: true
 
-#Colour scheme for 8 segments
-pnw_palette("Bay",5)->Pcols
-pnw_palette("Lake",8)->Othercols
-Colours<-c(Othercols[3:7],Pcols[3:5])
 
 
 report3%>%subset(!is.na(DVGs_max))->report3.2#Get rid of any sample with any NA values for dvgness as max fails
@@ -1149,7 +1271,7 @@ report3%>%
   mutate(Segment=str_split_i(Segment,":",2))%>%
   full_join(RefLengths,by=join_by(Segment))%>%
   mutate(AvgCov=ReadCount*150/Length)->CoverageEstimates
-RefLengths%<>%arrange(Length)
+
 ggplot(CoverageEstimates,aes(Length,AvgCov))+
   geom_boxplot(aes(group=Segment,col=Segment))+
   scale_y_log10()+
