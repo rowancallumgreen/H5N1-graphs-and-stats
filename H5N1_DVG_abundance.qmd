@@ -127,7 +127,58 @@ test_logit_null <- betareg(DVGness ~ 1,
 #| label: MP corrected DVGness
 read_csv("Avg_Ndeleted_all.csv",na=c(""))->Ndel1
 read_csv("H5N1_base_reference.csv",na=c(""))->SegLengths
-read_delim("FluDVG_CoverageStats.txt")->AllCoverage
+read_delim("FinalMappingStats/FluDVG_CoverageStats.txt")->AllCoverage
+
+AllCoverage%>%mutate(SRR=str_split_i(`#rname`,"_",2),
+                     Segment=str_split_i(`#rname`,"_",3))%>%
+  dplyr::group_by(SRR,Segment)%>%
+  dplyr::summarise(meandepth=sum(meandepth))->AllCoverageSum
+
+merge(Ndel1,AllCoverageSum,by=c("Segment","SRR"))%>%
+  mutate(DVGness_corSelf=Mean_Del_250/meandepth)%>%
+  merge(AllCoverageSum%>%subset(Segment=="MP")%>%
+          dplyr::select(-Segment)%>%
+          dplyr::rename(meandepth_MP=meandepth),
+        by="SRR")%>%
+  mutate(DVGness_corMP=Mean_Del_250/meandepth_MP)%>%
+  merge(AllCoverageSum%>%subset(Segment=="NS")%>%
+          dplyr::select(-Segment)%>%
+          dplyr::rename(meandepth_NS=meandepth),
+        by="SRR")%>%
+  mutate(DVGness_corNS=Mean_Del_250/meandepth_NS)%>%
+  merge(report4%>%
+          mutate(Segment=str_split_i(DVG_segment,"_",2))%>%
+          mutate(DVGness_OG=DVGness/100)%>%
+          dplyr::rename(SRR=Run)%>%
+          dplyr::select(SRR,Segment,DVGness_OG),
+        by=c("Segment","SRR"))->AllDVGnessMethods
+
+AllDVGnessMethods%<>%pivot_longer(cols=starts_with("DVGness"),
+                                  names_to="Method",
+                                  values_to="DVGness")
+
+AllDVGnessMethods%>%
+  dplyr::group_by(Method,Segment,DVGness>0.5)%>%
+  tally()%>%
+  ggplot(aes(n,Segment))+
+  geom_col(aes(fill=`DVGness > 0.5`))+
+  facet_wrap(~Method)
+
+
+AllDVGnessMethods%>%
+  dplyr::group_by(Method,Segment,DVGness>0.01)%>%
+  tally()%>%
+  ggplot(aes(n,Segment))+
+  geom_col(aes(fill=`DVGness > 0.01`))+
+  facet_wrap(~Method)
+
+AllDVGnessMethods%>%
+  dplyr::group_by(Method,Segment,DVGness>0.1)%>%
+  tally()%>%
+  ggplot(aes(n,Segment))+
+  geom_col(aes(fill=`DVGness > 0.1`))+
+  facet_wrap(~Method)
+
 
 
 report4%>%dplyr::select(Run,`ReadCounts:MP`)%>%
