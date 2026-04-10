@@ -98,7 +98,7 @@ report4%<>%pivot_longer(cols=starts_with("DVGs_"),
 #For modelling we need host group, virus genptype, DVG abundance (DVGness) & the segment identity -- only taking DVG max for each sample
 #Beta distribution requires that dependent variable be >0 & <100% -- this final filter step only removes 9 of 8974 data points
 report4%>%dplyr::select(HostGroup,VirusGenotype,
-                DVGness,DVG_segment)%>%
+                DVGness,DVG_segment,Run)%>%
   subset(DVG_segment=="DVGs_max")%>%
   subset(DVGness>0&DVGness<100)->modDat
 modDat$DVGness<-modDat$DVGness/100#convert from percent to frequency
@@ -304,146 +304,6 @@ fig3.n+ inset_element(Segment.inset, 0.01, 0.7, 0.7, 0.95)->fig3.newsave
 
 ggsave("fig3_update.png",fig3.newsave,units='in',width=16,height=10)
 
-
-
-
-report4%>%dplyr::select(Run,`ReadCounts:MP`)%>%
-  dplyr::rename(SRR=Run)%>%
-  merge(Ndel1,by="SRR")%>%
-  mutate(DVGness_MPcor=Mean_Del_250/(`ReadCounts:MP`*(150/982)))->Ndel
-  
-
-Ndel%>%ggplot(aes(100*DVGness_MPcor,Segment))+
-  geom_boxplot()+
-  xlim(c(0,100))
-
-Ndel%>%ggplot(aes(100*DVGness_MPcor))+
-  geom_histogram()+
-  facet_wrap(~Segment,ncol=1,scales='free_y')+
-  xlim(c(-2,100))
-
-Ndel%>%dplyr::group_by(Segment)%>%
-  dplyr::summarise(q10=quantile(DVGness_MPcor,0.1),
-                   q50=quantile(DVGness_MPcor,0.5),
-                   q90=quantile(DVGness_MPcor,0.9),
-                   q95=quantile(DVGness_MPcor,0.95))
-
-report4%>%mutate(Segment=str_split_i(DVG_segment,"_",2))%>%
-  dplyr::rename(SRR=Run)%>%
-  merge(Ndel,by=c("Segment","SRR"))->report5
-
-report5%>%ggplot(aes(100*DVGness_MPcor,DVGness))+
-  geom_point(alpha=0.1,size=0.5)+
-  geom_abline(slope=1,intercept=0)+
-  facet_wrap(~Segment)+
-  xlim(c(0,100))
-
-report5%>%ggplot(aes(100*DVGness_MPcor,DVGness))+
-  geom_point(alpha=0.1,size=0.5)+
-  geom_abline(slope=1,intercept=0)+
-  facet_wrap(~Segment)+
-  xlim(c(0,100))+
-  scale_x_log10()
-
-#982 = MP length
-
-Ndel%>%mutate(MP_cov=`ReadCounts:MP`*(150/982))%>%dplyr::select(MP_cov,SRR)%>%distinct()%>%head()->compareDepth2estdepth
-
-compareDepth2estdepth$ActualMeanDepth<-c(3830.66 + 3794.68,9563.57+9459.31,
-                                         1083.52+1073.43,5550.87+5492.93,
-                                         3235.66+3145.01,7148.62+7079.62)
-ggplot(compareDepth2estdepth,aes(ActualMeanDepth,MP_cov))+
-  geom_point()+
-  geom_abline(slope=1,intercept=0)
-lm(ActualMeanDepth~MP_cov,data=compareDepth2estdepth)
-
-report5%<>%mutate(DVGness_MPcor2=Mean_Del_250/(280+1.37*(`ReadCounts:MP.x`*(150/982))))
-
-report5%>%dplyr::group_by(Segment)%>%
-  dplyr::summarise(q10=quantile(DVGness_MPcor2,0.1),
-                   q50=quantile(DVGness_MPcor2,0.5),
-                   q90=quantile(DVGness_MPcor2,0.9),
-                   q95=quantile(DVGness_MPcor2,0.95))
-
-ggplot(report5,aes(DVGness_MPcor2))+
-  geom_histogram(aes(fill='DVGness_MPcor2'),position='identity',alpha=0.5)+
-  facet_wrap(~Segment)+
-  geom_histogram(aes(fill='DVGness_MPcor',x=DVGness_MPcor),position='identity',alpha=0.5)+
-  geom_histogram(aes(fill='DVGness',x=DVGness/100),position='identity',alpha=0.5)+
-  xlim(c(0,1))
-
-ggplot(report5%>%mutate(DVGness=DVGness/100)%>%
-         dplyr::select(DVGness_MPcor2,DVGness_MPcor,DVGness,Segment,SRR)%>%
-         pivot_longer(cols=c(DVGness_MPcor2,DVGness_MPcor,DVGness),
-                     names_to='DVGnessMethod',
-                     values_to='DVGness')
-         ,aes(DVGness))+
-  geom_histogram(aes(col=Segment),fill=NA,position='identity')+
-  facet_grid(Segment~DVGnessMethod)+
-  xlim(c(0,1))
-
-#How about normalising to PB2
-report4%>%dplyr::select(Run,`ReadCounts:PB2`)%>%
-  dplyr::rename(SRR=Run)%>%
-  merge(Ndel,by="SRR")%>%
-  mutate(DVGness_PB2cor=Mean_Del_250/(`ReadCounts:PB2`*(150/982)))->Ndel.pb2
-
-Ndel.pb2%>%dplyr::group_by(Segment)%>%
-  dplyr::summarise(q10=quantile(DVGness_PB2cor,0.1),
-                   q50=quantile(DVGness_PB2cor,0.5),
-                   q66=quantile(DVGness_PB2cor,0.66),
-                   q80=quantile(DVGness_PB2cor,0.8),
-                   q90=quantile(DVGness_PB2cor,0.9),
-                   q95=quantile(DVGness_PB2cor,0.95))
-
-#How about normalising to own segment
-
-report4%>%dplyr::select(Run,starts_with("ReadCounts"))%>%
-  distinct()%>%
-  dplyr::rename(SRR=Run)%>%
-  pivot_longer(cols=starts_with("ReadCounts"),
-               names_to="Segment",
-               values_to="ReadCount")%>%
-  mutate(Segment=str_split_i(Segment,":",2))%>%
-  merge(SegLengths,by="Segment")%>%
-  merge(Ndel1,by=c("Segment","SRR"))%>%
-  mutate(DVGness_corSelf=Mean_Del_250/(ReadCount*(150/Length)))->Ndel.self
-
-Ndel.self%>%dplyr::group_by(Segment)%>%
-  dplyr::summarise(q10=quantile(DVGness_corSelf,0.1),
-                   q50=quantile(DVGness_corSelf,0.5),
-                   q66=quantile(DVGness_corSelf,0.66),
-                   q80=quantile(DVGness_corSelf,0.8),
-                   q90=quantile(DVGness_corSelf,0.9),
-                   q95=quantile(DVGness_corSelf,0.95))
-
-#Summarise these ways of DVGness
-#1. Original rolling across mapped and deleted reads
-#2. Rolling deleted and normalising to average depth of own segment
-#3. Rolling deleted and normalising to average depth of MP
-#4. Rolling deleted and normalising to average depth of NS
-library(rcartocolor) 
-my_pal <- rcartocolor::carto_pal(n = 8, name = "Bold")[c(1, 3, 7, 2)]
-
-report5$DVGness_MPcor2[report5$DVGness_MPcor2>1]<-1
-report5$DVGness_MPcor[report5$DVGness_MPcor>1]<-1
-
-g <- ggplot(report5%>%mutate(DVGness=DVGness/100)%>%
-         dplyr::select(DVGness_MPcor2,DVGness_MPcor,DVGness,Segment,SRR)%>%
-         pivot_longer(cols=c(DVGness_MPcor2,DVGness_MPcor,DVGness),
-                     names_to='DVGnessMethod',
-                     values_to='DVGness'), 
-         aes(x = DVGnessMethod, y = DVGness, color = DVGnessMethod, fill = DVGnessMethod)) +
-  #scale_y_continuous(breaks = 1:9) +
-  scale_color_manual(values = my_pal, guide = "none") +
-  scale_fill_manual(values = my_pal, guide = "none")+facet_wrap(~Segment)+coord_flip()
-
-g+geom_boxplot(alpha = .5, size = 1.5, outlier.size = 5)
-library(ggdist)
-g + 
-  ggdist::stat_halfeye(
-    #aes(fill = DVGnessMethod, fill = after_scale(colorspace::lighten(fill, .7)))
-  )
 ```
 
 ```{r}
@@ -480,8 +340,9 @@ Virus2%>%dplyr::group_by(HostGroup,VirusGenotype)%>%tally()%>%subset(n==1)->sing
 Virus2%>%subset(!HostGroup%in%singletons$HostGroup)->Virus2_nosingles
 test_logit2.2 <- betareg(DVGness ~ (VirusGenotype)*(HostGroup), 
                       data = Virus2_nosingles,link="logit")
+
 (cooks.distance(test_logit2.2)>1)%>%table()#No problems
-png("H5N1_diagnosticplots.png", width = 10, height = 6, units = 'in', res = 300) 
+png("H5N1_diagnosticplots_NSDVGness.png", width = 10, height = 6, units = 'in', res = 300) 
 par(mfrow=c(2,3))
 plot(test_logit2.2,which=1:6)
 dev.off()
@@ -511,10 +372,6 @@ ggplot(meanDVGness,aes(emmean,VirusGenotype))+
 p.adjust(compDVGness$p.value,"fdr")->compDVGness$p.value.fdr
 
 #See what the options are with Virus2
-emm_betaregv2 <-  emmeans(test_logit2.2, pairwise ~ HostGroup | VirusGenotype,adjust="none",type="response")
-
-emm_betaregv2$emmeans%>%as.data.frame()->meanDVGnessv2
-emm_betaregv2$contrasts%>%as.data.frame()->compDVGnessv2
 emm_betaregv2.v <-  emmeans(test_logit2.2, pairwise ~  VirusGenotype|HostGroup ,adjust="none",type="response")
 
 emm_betaregv2.v$emmeans%>%as.data.frame()->meanDVGnessv2.v
@@ -627,6 +484,60 @@ grid.arrange(model_fA+labs(tag="A"),ContrastVirus+labs(tag="B"),ContrastHost+lab
 #This is the published beta regression figure
 ggsave("H5_betafigure_rotate.png",modelFigure,width=15.5,height=19)
 
+```
+
+```{r}
+#| label: Compare to a model of dvgness NS corrected
+
+#These 3 lines switch out which method is going to be used for modelled DVGness
+merge(AllDVGnessMethods_max.copack%>%subset(Method=="DVGness_corNS"),
+      Virus2_nosingles%>%dplyr::rename(SRR=Run),
+      by="SRR")->Virus2_nosingles.NS
+Virus2_nosingles.NS$DVGness<-Virus2_nosingles.NS$DVGness_max_copackage
+
+test_logit2.2.NS <- betareg(DVGness ~ (VirusGenotype)*(HostGroup), 
+                      data = Virus2_nosingles.NS,link="logit")
+
+emm_betaregv2.h.NS <-  emmeans(test_logit2.2.NS, pairwise ~ HostGroup | VirusGenotype,adjust="none",type="response")
+
+emm_betaregv2.h.NS$contrasts%>%as.data.frame()->compDVGnessv2.h.NS
+emm_betaregv2.v.NS <-  emmeans(test_logit2.2.NS, pairwise ~  VirusGenotype|HostGroup ,adjust="none",type="response")
+
+emm_betaregv2.v.NS$contrasts%>%as.data.frame()->compDVGnessv2.v.NS
+
+compDVGnessv2.v.NS$p.value%>%p.adjust(method="fdr")->compDVGnessv2.v.NS$p.value.fdr
+compDVGnessv2.h.NS$p.value%>%p.adjust(method="fdr")->compDVGnessv2.h.NS$p.value.fdr
+compDVGnessv2.h.NS%<>%
+      separate(contrast, into = c("A", "B"), sep = " - ")
+
+names(compDVGnessv2.h)[4:9]<-paste0(names(compDVGnessv2.h)[4:9],"_OG")
+names(compDVGnessv2.h.NS)[4:9]<-paste0(names(compDVGnessv2.h.NS)[4:9],"_NS")
+
+merge(compDVGnessv2.h,compDVGnessv2.h.NS,by=c("A","B","VirusGenotype"))%>%
+  ggplot(aes(estimate_OG,estimate_NS))+
+  geom_vline(xintercept=0,lty=2)+
+  geom_hline(yintercept=0,lty=2)+
+  geom_point(aes(col=paste0(p.value.fdr_NS<0.05,p.value.fdr_OG<0.05)))+
+  geom_abline(slope=1,intercept=0)+
+  scale_colour_manual(values=c('pink','lightblue','navy','maroon'),
+                      name="Significant (p.fdr < 0.05)",
+                      breaks=c("FALSEFALSE","FALSETRUE","TRUEFALSE","TRUETRUE"),
+                      labels=c("Neither","OG only","NS only","Both"))
+  
+
+names(compDVGnessv2.v)[3:9]<-paste0(names(compDVGnessv2.v)[3:9],"_OG")
+names(compDVGnessv2.v.NS)[3:8]<-paste0(names(compDVGnessv2.v.NS)[3:8],"_NS")
+
+merge(compDVGnessv2.v,compDVGnessv2.v.NS,by=c("contrast","HostGroup"))%>%
+  ggplot(aes(estimate_OG,estimate_NS))+
+  geom_vline(xintercept=0,lty=2)+
+  geom_hline(yintercept=0,lty=2)+
+  geom_point(aes(col=paste0(p.value.fdr_NS<0.05,p.value.fdr_OG<0.05)))+
+  geom_abline(slope=1,intercept=0)+
+  scale_colour_manual(values=c('pink','lightblue','navy','maroon'),
+                      name="Significant (p.fdr < 0.05)",
+                      breaks=c("FALSEFALSE","FALSETRUE","TRUEFALSE","TRUETRUE"),
+                      labels=c("Neither","OG only","NS only","Both"))
 ```
 
 ```{r}
