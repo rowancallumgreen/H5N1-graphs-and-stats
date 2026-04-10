@@ -26,6 +26,7 @@ library(nnet)
 library(broom.helpers)
 library(ggstats)
 library(effects)
+library(plyr)
 theme_set(theme_bw(base_family="mono",
                    base_size=18))
 pnw_palette("Shuksan2",5)->C1
@@ -45,6 +46,30 @@ options(ggplot2.discrete.colour= list(c("red", "blue"),
 pnw_palette("Bay",5)->Pcols
 pnw_palette("Lake",8)->Othercols
 Colours<-c(Othercols[3:7],Pcols[3:5])
+#OG colours
+# [1] "#45681e" "#4a9152" "#64a8a8" "#85b6ce"
+# [5] "#cde5f9" "#edd746" "#ed8b00" "#dd4124"
+#Potential alt colours
+ 
+ 
+# "#24492e" "#015b58" "#2c6184" "#59629b" "#89689d" "#ba7999" "#e69b99"
+# "#1d457f" "#61599d" "#c36377" "#eb7f54" "#f2af4a"
+
+c("#dd4124","#ed8b00","#edd746","#00496f" ,
+"#0f85a0","#cde5f9", "#45681e" ,"#d0e2af")->Colours2
+
+c("#dd4124","#ed8b00","#edd746","#00496f" ,
+"#0f85a0","#cde5f9", "#61599d" ,"#e69b99")->Colours3
+
+c("#dd4124", "#ed8b00", "#edd746", "#003552", "#0f85a0", "#a4d0f4", "#61599d", "#ebafad")->Colours4
+
+# RefLengths$Segment<-factor(RefLengths$Segment,levels=RefLengths$Segment)
+# ggplot(RefLengths,aes(Segment,Length))+
+#   geom_col(aes(fill=Segment),alpha=0.6)+
+#   scale_fill_manual(values=rev(Colours3))+
+#   ggtitle("alpha=0.6")
+
+rev(Colours4)->Colours
 
 ```
 
@@ -194,34 +219,7 @@ ggplot(AllDVGnessMethods_max,aes(DVGness_max,Method))+
 AllDVGnessMethods_max%<>%merge(report3%>%dplyr::select(HostGroup,VirusGenotype,Run)%>%
                                  dplyr::rename(SRR=Run),by="SRR")
 
-g_interval <- 
-  ggplot(AllDVGnessMethods_max%>%
-           subset(HostGroup%in%c(
-             "Hoofed Ruminants (Bovidae)",
-             "Waterfowl (Anseriformes)",
-             "Landfowl (Galliformes)"
-           )), 
-         aes(HostGroup, DVGness_max,group=Method)) +
-  scale_color_viridis_d(
-    option = "mako", name = "Level:", direction = -1, 
-    begin = .15, end = .9,
-    labels = function(x) paste0(as.numeric(x)*100, "%")
-  ) +
-  guides(
-    color = guide_legend(reverse = TRUE, title.position = "top")
-  ) +
-  theme(
-    #legend.position = c(.75, .95), legend.direction = "horizontal",
-    legend.text = element_text(family = "mono", size = 18),
-    legend.title = element_text(face = "bold", size = 22, hjust = .5))
-  
-g_interval +
-  ggdist::stat_interval(.width = c(.25, .5, .95, 1),size = 12,
-                       width=.5,position="dodge") +
-  stat_summary(
-    geom = "point", fun = median,position=position_dodge(width=0.5),
-    color = "white", size = 4, shape = 4, stroke = 1.6
-  )
+
 
 AllDVGnessMethods%>%
   dplyr::group_by(SRR,Method)%>%
@@ -229,7 +227,7 @@ AllDVGnessMethods%>%
   arrange(DVGness_max_copackage,SRR,Method)%>%
   dplyr::ungroup()%>%
   dplyr::group_by(Method)%>%
-  mutate(rank = dplyr::row_number())->AllDVGnessMethods_max.copack
+  dplyr::mutate(rank = dplyr::row_number())->AllDVGnessMethods_max.copack
   
 
 AllDVGnessMethods%>%merge(report3%>%dplyr::select(HostGroup,VirusGenotype,Run)%>%
@@ -240,7 +238,7 @@ AllDVGnessMethods%>%merge(report3%>%dplyr::select(HostGroup,VirusGenotype,Run)%>
   arrange(DVGness,SRR,Method)%>%
   dplyr::ungroup()%>%
   dplyr::group_by(Method)%>%
-  mutate(rank = dplyr::row_number())->AllDVGnessMethods_max2
+  dplyr::mutate(rank = dplyr::row_number())->AllDVGnessMethods_max2
   
 AllDVGnessMethods_max2 %<>%
   dplyr::group_by(SRR,Method) %>%
@@ -251,38 +249,36 @@ AllDVGnessMethods_max2%>%
   subset(DVGness>0.1)%>%
   dplyr::group_by(Method)%>%
   dplyr::summarise(minRank=min(rank))->minRank
-ggplot(AllDVGnessMethods_max2 ,
+ggplot(AllDVGnessMethods_max2%>%subset(!grepl('MP',Method)) ,
        aes(100*rank/max(AllDVGnessMethods_max2$rank),
            DVGness*100,
            col=Method))+
   geom_hline(yintercept=10)+
-  geom_segment(aes(x=100*minRank/max(AllDVGnessMethods_max2$rank),
-                   xend=100*minRank/max(AllDVGnessMethods_max2$rank),
-                   y=-Inf,yend=Inf,
-                   col=Method),data=minRank,
-                   lty=2)+
-  geom_point()+
-  geom_point(shape='.',data=AllDVGnessMethods_max.copack,aes(y=100*DVGness_max_copackage))+
+  geom_line(aes(lty="Assortive"))+
+  geom_line(
+            data=AllDVGnessMethods_max.copack%>%subset(!grepl('MP',Method)),
+             aes(y=100*DVGness_max_copackage,lty="Random"))+
   xlab("Rank Percentile")+
   ylab("DVG Abundance (%)")+
-  scale_colour_manual(values=c("#7F3C8D", "#3969AC" ,"#E68310", "#11A579"),
+  scale_colour_manual(values=c( "#3969AC" , "#11A579","#E68310"),
                       name="Method",
-                      breaks=c("DVGness_corMP",
+                      breaks=rev(c("DVGness_corMP",
                                "DVGness_corNS",
                                "DVGness_corSelf",
-                               "DVGness_OG"),
-                      labels=c("MP global adjusted",
+                               "DVGness_OG")),
+                      labels=rev(c("MP global adjusted",
                                "NS global adjusted",
                                "Self global adjusted",
-                               "Self local adjusted"))+
+                               "Self local adjusted")))+
   scale_shape_manual(values=c(16,17,15,18))+
+  scale_linetype_discrete(name='Segment grouping')+
   scale_y_continuous(breaks=seq(0,100,by=20))+
-  annotate(geom='text',x=15,y=85,
-           label=paste0(signif(100-max(100*minRank$minRank/max(AllDVGnessMethods_max2$rank)),2),
-                        " - ",
-                        signif(100-min(100*minRank$minRank/max(AllDVGnessMethods_max2$rank)),2),
-                        "% of samples\nhave >10% DVG abundance"),
-           size=5)->fig3.n
+  theme(legend.position="none",
+        axis.title = element_text(face = "bold"),
+    axis.text = element_text(face = "bold"),
+    plot.tag = element_text(face = "bold"))+
+  labs(tag="A")->fig3.n
+
 library(patchwork)
 AllDVGnessMethods_max2%>%
   dplyr::group_by(Method,Segment)%>%
@@ -304,6 +300,165 @@ fig3.n+ inset_element(Segment.inset, 0.01, 0.7, 0.7, 0.95)->fig3.newsave
 
 ggsave("fig3_update.png",fig3.newsave,units='in',width=16,height=10)
 
+```
+
+```{r}
+#| label: fig 2 split up with all methods of DVGness
+
+AllDVGnessMethods_max.copack%<>%mutate(Method=paste0(Method,"_randpack"))
+AllDVGnessMethods_max2%<>%mutate(Method=paste0(Method,"_copack"))
+
+#AllDVGnessMethods_max.copack%<>%dplyr::rename(DVGness=DVGness_max_copackage)
+
+rbind.fill(AllDVGnessMethods_max.copack%>%merge(report3%>%
+                                                dplyr::select(HostGroup,VirusGenotype,Run)%>%
+                                                  dplyr::rename(SRR=Run),by="SRR"),
+           AllDVGnessMethods_max2)%>%
+  subset(!grepl("MP",Method))->report3.allmeth
+
+#Are all samples included with all methods? - take only samples with all methods successful
+report3.allmeth%>%dplyr::group_by(SRR)%>%tally()%>%dplyr::ungroup()%>%dplyr::group_by(n)%>%tally()#All have all 6?!
+
+report3.allmeth%>%
+  dplyr::group_by(HostGroup,VirusGenotype)%>%
+  tally()%>%subset(n>1000&!is.na(HostGroup))->BigGroups
+
+report3.allmeth%>%subset(paste0(HostGroup,VirusGenotype)%in%
+                           paste0(BigGroups$HostGroup,BigGroups$VirusGenotype))%>% 
+  dplyr::arrange(DVGness,SRR,HostGroup,VirusGenotype,Method)%>%
+  dplyr::ungroup()%>%
+  dplyr::group_by(Method,HostGroup,VirusGenotype)%>%
+  dplyr::mutate(rank = dplyr::row_number())->report3.allmeth.plot
+
+report3.allmeth.plot%<>%dplyr::group_by(HostGroup,VirusGenotype)%>%dplyr::summarise(max=max(rank))%>%
+  merge(report3.allmeth.plot,by=c("HostGroup","VirusGenotype"))
+
+ggplot(report3.allmeth.plot,
+       aes(100*rank/max,
+           DVGness*100,
+           col=str_split_i(Method,"_",2)))+
+  facet_wrap(~paste(HostGroup, VirusGenotype))+
+  geom_hline(yintercept=10)+
+  #geom_segment(aes(x=100*minRank/max(AllDVGnessMethods_max2$rank),
+  #                 xend=100*minRank/max(AllDVGnessMethods_max2$rank),
+  #                 y=-Inf,yend=Inf,
+  #                 col=Method),data=minRank,
+  #                 lty=2)+
+  geom_line(aes(lty=str_split_i(Method,"_",3)))+
+  xlab("Rank Percentile")+
+  ylab("DVG Abundance (%)")+
+  scale_colour_manual(values=c("#3969AC", "#11A579" ,"#E68310"),
+                      name="Method",
+                      breaks=rev(c(
+                               "corNS",
+                               "corSelf",
+                               "OG")),
+                      labels=rev(c(
+                               "NS global adjusted",
+                               "Self global adjusted",
+                               "Self local adjusted")))+
+  scale_y_continuous(breaks=seq(0,100,by=20))+
+  scale_linetype_discrete(name="Segment grouping",
+                          breaks=c("copack","randpack"),
+                          labels=c("Assortive","Random"))+
+  theme(axis.title = element_text(face = "bold"),
+    axis.text = element_text(face = "bold"),
+    legend.title = element_text(face = "bold"),
+    legend.text = element_text(face = "bold"),
+    strip.text = element_text(face = "bold",size=10),
+    strip.background = element_rect(fill='white'),
+    plot.tag = element_text(face = "bold"))+
+  labs(tag="C")->fig3sub
+  
+  
+  
+  report3.allmeth.plot%<>%mutate(Facet=paste(HostGroup,VirusGenotype))
+  
+  report3.allmeth.plot%>%
+    subset(DVGness>0.1)%>%
+    dplyr::group_by(Method,VirusGenotype,HostGroup,Facet)%>%
+    dplyr::filter(DVGness==min(DVGness))%>%
+    arrange(Method,rank/max)->report3.allmeth.plot2
+  report3.allmeth.plot2%>%subset(grepl('DVGness_OG_randpack',Method))->Levels
+  
+  report3.allmeth.plot2$Facet<-factor( report3.allmeth.plot2$Facet,levels=Levels$Facet)
+    
+  
+  
+report3.allmeth.plot%>%dplyr::select(Facet,max,Method)%>%distinct()->text.1
+text.1$lower_CI<-NA
+text.1$upper_CI<-NA
+
+for(j in 1:nrow(text.1)){
+  
+  c()->boot_NdvgDom
+  
+  report3.allmeth.plot%>%subset(Facet==text.1$Facet[j]&
+                                  Method==text.1$Method[j])->maxDF
+  for(i in 1:1e4){
+    sample(maxDF$DVGness,nrow(maxDF),replace=T)->resample
+    c(boot_NdvgDom,length(resample[resample>0.1]))->boot_NdvgDom}
+  
+  quantile(boot_NdvgDom, probs = c(0.025, 0.975))->bootstrapCI.90
+  100*bootstrapCI.90/text.1$max[j]->bootstrapCI.90
+  bootstrapCI.90[1]->text.1$lower_CI[j]
+  bootstrapCI.90[2]->text.1$upper_CI[j]
+  
+}
+text.1$Facet<-factor(text.1$Facet,levels=Levels$Facet)
+
+ggplot(report3.allmeth.plot2,aes(as.numeric(Facet),100-(100*rank/max)))+
+  geom_errorbar(data=text.1,inherit.aes=F,
+                               aes(ymin=lower_CI,ymax=upper_CI,
+                                   group=Method,x=as.numeric(Facet)),
+                               width=0)+
+    scale_x_continuous(breaks=1:6,labels=paste0(str_split_i(Levels$Facet,"\\(",1),
+                                               str_split_i(Levels$Facet,"\\)",2)))+
+    geom_point(aes(fill=str_split_i(Method,"_",2),shape=str_split_i(Method,"_",3)),size=3)+
+    #theme(axis.text.x = element_text(angle = 12.5, hjust =.5,vjust=.7))+
+    #geom_line(aes(col=str_split_i(Method,"_",2),lty=str_split_i(Method,"_",3)))+
+    scale_linetype_discrete(name="Segment grouping",
+                          breaks=c("copack","randpack"),
+                          labels=c("Assortive","Random"))+
+    scale_shape_manual(name="Segment grouping",values=c(24,25),
+                          breaks=c("copack","randpack"),
+                          labels=c("Assortive","Random"))+
+  scale_colour_manual(values=c("#3969AC", "#11A579" ,"#E68310"),
+                      name="Method",
+                      breaks=rev(c(
+                               "corNS",
+                               "corSelf",
+                               "OG")),
+                      labels=rev(c(
+                               "NS global adjusted",
+                               "Self global adjusted",
+                               "Self local adjusted")))+
+  scale_fill_manual(values=c("#3969AC", "#11A579" ,"#E68310"),
+                      name="Method",
+                      breaks=rev(c(
+                               "corNS",
+                               "corSelf",
+                               "OG")),
+                      labels=rev(c(
+                               "NS global adjusted",
+                               "Self global adjusted",
+                               "Self local adjusted")))+
+    xlab("")+ylab("Prop(DVG abundance >10%)")+
+  theme(axis.title = element_text(face = "bold"),
+    axis.text = element_text(face = "bold"),
+    legend.title = element_text(face = "bold"),
+    legend.text = element_text(face = "bold"),
+    strip.text = element_text(face = "bold",size=10),
+    strip.background = element_rect(fill='white'),
+    plot.tag = element_text(face = "bold"))+
+  labs(tag="B")+
+     guides(fill = "none" ,
+            shape= guide_legend(override.aes = list(size = 5) ) )->base_linecompare
+
+(fig3.n+base_linecompare)/fig3sub+                  
+  plot_layout(design = c(area(1, 1, 1, 1),
+                         area(2, 1, 2, 1)))->print3
+ggsave("Fig3_MultMethods.png",print3,units='in',width=28,height=14)
 ```
 
 ```{r}
@@ -613,11 +768,11 @@ ggplot(plot1df,
                   labels=c(paste0(seq(100,25,length=4),"th"),"1st"))+
   ylab("Sample percentile")+
   xlab("DVG abundance (%)")+
-  scale_colour_manual(values=c(Colours,'darkgrey'),name="Segment",
-                    breaks=c(RefLengths$Segment,
-                             "max"),
-                    labels=c(RefLengths$Segment,
-                             "All Segments"))+
+  scale_colour_manual(values=rev(c(Colours,'darkgrey')),name="Segment",
+                    breaks=rev(c(RefLengths$Segment,
+                             "max")),
+                    labels=rev(c(RefLengths$Segment,
+                             "All Segments")))+
   theme(
     axis.title = element_text(face = "bold"),
     axis.text = element_text(face = "bold"),
