@@ -156,12 +156,31 @@ test_logit_null <- betareg(DVGness ~ 1,
 #| label: MP corrected DVGness
 read_csv("Avg_Ndeleted_all.csv",na=c(""))->Ndel1
 read_csv("H5N1_base_reference.csv",na=c(""))->SegLengths
-read_delim("FinalMappingStats/FluDVG_CoverageStats.txt")->AllCoverage
+read_delim("FinalMappingStats/FluDVG_CoverageStats.txt",na=c(""))->AllCoverage
 
 AllCoverage%>%mutate(SRR=str_split_i(`#rname`,"_",2),
                      Segment=str_split_i(`#rname`,"_",3))%>%
   dplyr::group_by(SRR,Segment)%>%
   dplyr::summarise(meandepth=sum(meandepth))->AllCoverageSum
+
+#Does the PB2:NS ratio differ by host / sample type
+AllCoverageSum%>%pivot_wider(names_from=Segment,values_from=meandepth)%>%
+  merge(report3%>%dplyr::rename(SRR=Run),by="SRR")%>%
+  mutate(NA_NS=`NA`/NS)->report_segDepth
+report_segDepth%>%dplyr::group_by(HostGroup,isolation_source)%>%tally()%>%subset(n>200)->ManySample
+ggplot(report_segDepth%>%subset(paste(HostGroup,isolation_source)%in%
+                                  paste(ManySample$HostGroup,ManySample$isolation_source)&
+                                  `NA`>150&NS>150),
+       aes(`NA`,NA_NS,col=paste(HostGroup,isolation_source)))+
+  geom_point(aes(shape=Collection_Year))+
+  scale_x_log10()+
+  geom_smooth(method="lm")+
+  scale_y_log10()+
+  geom_vline(xintercept=150)+
+  scale_colour_manual(values=c('pink','lightblue','blue','navy','orange','darkorange','red','maroon','#dd4124','firebrick'),
+                      name="Host and Reported Source")+
+  scale_shape_discrete(na.value='.')
+
 
 merge(Ndel1,AllCoverageSum,by=c("Segment","SRR"))%>%
   mutate(DVGness_corSelf=Mean_Del_250/(Mean_Del_250+meandepth))%>%
