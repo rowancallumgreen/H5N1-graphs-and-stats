@@ -172,7 +172,7 @@ ggplot(report_segDepth%>%subset(paste(HostGroup,isolation_source)%in%
                                   paste(ManySample$HostGroup,ManySample$isolation_source)&
                                   `NA`>150&NS>150),
        aes(`NA`,NA_NS,col=paste(HostGroup,isolation_source)))+
-  geom_point(aes(shape=Collection_Year))+
+  geom_point()+
   scale_x_log10()+
   geom_smooth(method="lm")+
   scale_y_log10()+
@@ -298,6 +298,8 @@ ggplot(AllDVGnessMethods_max2%>%subset(!grepl('MP',Method)) ,
     plot.tag = element_text(face = "bold"))+
   labs(tag="A")->fig3.n
 
+
+
 library(patchwork)
 AllDVGnessMethods_max2%>%
   dplyr::group_by(Method,Segment)%>%
@@ -334,6 +336,20 @@ rbind.fill(AllDVGnessMethods_max.copack%>%merge(report3%>%
                                                   dplyr::rename(SRR=Run),by="SRR"),
            AllDVGnessMethods_max2)%>%
   subset(!grepl("MP",Method))->report3.allmeth
+
+report3.allmeth$DVGness[is.na(report3.allmeth$DVGness)]<-report3.allmeth$DVGness_max_copackage[is.na(report3.allmeth$DVGness)]
+
+#Stats for paper
+report3.allmeth%>%dplyr::group_by(Method)%>%
+  subset(DVGness>0.01)%>%
+  dplyr::summarise(FirstRankOver=(min(100*rank/max(report3.allmeth$rank))))%>%
+  mutate(PropOver=100-FirstRankOver)
+
+report3.allmeth%>%dplyr::group_by(Method)%>%
+  subset(DVGness>0.1)%>%
+  dplyr::summarise(FirstRankOver=(min(100*rank/max(report3.allmeth$rank))))%>%
+  mutate(PropOver=100-FirstRankOver)
+
 
 #Are all samples included with all methods? - take only samples with all methods successful
 report3.allmeth%>%dplyr::group_by(SRR)%>%tally()%>%dplyr::ungroup()%>%dplyr::group_by(n)%>%tally()#All have all 6?!
