@@ -14,14 +14,22 @@ editor_options:
 "/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/file.csv"->RecombLocation
 "/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/FluDVG_Dataset_Report_22Sept25_HostGroups.tsv"->ReportLocation
 "/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/H5N1_base_reference.csv"->ReferenceLocation
-"CountSnpsOver10.txt"->MismatchesLocation
+
+"/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/DVGness_MP/CloneCoverage/FluDVG/Mismatches_11March26/CountSnpsOver5.txt"->VariantsLocation5
+"/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/DVGness_MP/CloneCoverage/FluDVG/Mismatches_11March26/CountSnpsOver2.txt"->VariantsLocation2
+"/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/DVGness_MP/CloneCoverage/FluDVG/Mismatches_11March26/CountSnpsOver10.txt"->VariantsLocation10
+"/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/DVGness_MP/CloneCoverage/FluDVG/Mismatches_11March26/CountSnpsOver20.txt"->VariantsLocation20
 
 #For local
-"Variants_compiled2.tsv"->VariantsLocation
-"file_sample_250k.csv"->RecombLocation
-"FluDVG_Dataset_Report_22Sept25_HostGroups.tsv"->ReportLocation
-"H5N1_base_reference.csv"->ReferenceLocation
-"CountSnpsOver10.txt"->MismatchesLocation
+# "CountSnpsOver5.txt"->VariantsLocation5
+# "CountSnpsOver2.txt"->VariantsLocation2
+# "CountSnpsOver10.txt"->VariantsLocation10
+# "CountSnpsOver20.txt"->VariantsLocation20
+# 
+# "file_sample_250k.csv"->RecombLocation
+# "FluDVG_Dataset_Report_22Sept25_HostGroups.tsv"->ReportLocation
+# "H5N1_base_reference.csv"->ReferenceLocation
+# "CountSnpsOver10.txt"->MismatchesLocation
 ```
 
 ```{r}
@@ -62,7 +70,8 @@ options(ggplot2.discrete.colour= list(c("red", "blue"),
                                       vals,
                                       colors()))
 
-shorttolong<-rev(c("#E40303","#FF8C00","#FFED00","#008026"))
+shorttolong<-rev(c("#E40303","#FF8C00","#FFED00","blue"))
+shorttolong<-rev(c("#00283D","#135CA4","skyblue3","lightskyblue1"))
 pnw_palette("Bay",5)->Pcols
 pnw_palette("Lake",8)->Othercols
 Colours<-c(Othercols[3:7],Pcols[3:5])
@@ -73,9 +82,6 @@ rev(Colours4)->Colours
 
 ```{r}
 #| label: read in raw data
-
-#Non synonymous polymorphic snps compiled from andersen-lab/avian-influenza/variants on github
-data.table::fread(VariantsLocation)->NonSynSnp
 
 #This can be run with the small test file file_sample_250k.csv or the full file.csv
 
@@ -88,13 +94,6 @@ recombdata%<>%mutate(RevCount=str_count(Library,"RevStrand"),
                       Start=str_split_i(V2,"_",1),
                       End=str_split_i(V2,"_",3))
 recombdata%<>%mutate(Library2=gsub("_RevStrand","",Library))
-
-#Creating a table of all copyback events
-recombdata%>%subset(RevCount==1&
-                       str_split_i(Library2,"_",3)==
-                       str_split_i(Library2,"_",12))%>%
-   dplyr::group_by(Start,End,str_split_i(ReadFile,"_",1),str_split_i(Library2,"_",3))%>%
-   tally()->CpbSummary
 
 #Where reverse count is 2 we can translate these into +/+ recombinations to allow for merging of events
 recombdata$Start[recombdata$RevCount==2]->Ends_rev
@@ -134,13 +133,50 @@ subplot1$Segment[subplot1$Type=="Multi-Segment"]<-"Mixed"
 
 #Get reference segment CDS lengths
 read_csv(ReferenceLocation)->SegLengths
+
+SegLengths%<>%arrange(Length)
+#Filtering for coverage > read length (~150) requires more reads than the length of the segment
+#~2000 fail this
+report%<>%mutate(Coverage100=(`ReadCounts:HA`/SegLengths$Length[1])>1&
+                              (`ReadCounts:MP`/SegLengths$Length[2])>1&
+                              (`ReadCounts:NA`/SegLengths$Length[3])>1&
+                              (`ReadCounts:NP`/SegLengths$Length[4])>1&
+                              (`ReadCounts:NS`/SegLengths$Length[5])>1&
+                              (`ReadCounts:PA`/SegLengths$Length[6])>1&
+                              (`ReadCounts:PB1`/SegLengths$Length[7])>1&
+                              (`ReadCounts:PB2`/SegLengths$Length[8])>1)
+report%>%subset(Coverage100==T)->report_coverage100
+
+#Only use things with 150 coverage depth?
+subplot1%<>%subset(Sample%in%report_coverage100$Run)
+PerSampleTypeSegment%<>%subset(Sample%in%report_coverage100$Run)
+recombdata%<>%subset(Sample%in%report_coverage100$Run)
 ```
 
 ```{r}
 #| label: make plot of non syn snps vs recombination events
 
-NonSynSnp%<>%subset(PVAL<0.05)
-NonSynSnp%<>%mutate(Segment=str_split_i(REGION,"\\|",1))
+ReadVariants<-function(dfLocation){
+
+read_csv(dfLocation,col_names = F)->SNP_overxread_count
+
+SNP_overxread_count%<>%separate_wider_delim(X1,delim=" ",names=c("n","File"))
+
+SNP_overxread_count%<>%subset(grepl('Consensus',File))
+
+SNP_overxread_count%<>%separate_wider_delim(File,delim="_",names=c("X1","Run","Segment","X2","X3","X4","X5","X6"))
+
+SNP_overxread_count%<>%subset(Run%in%report_coverage100$Run)
+
+SNP_overxread_count%<>%dplyr::select(-starts_with("X"))
+
+SNP_overxread_count%<>%dplyr::rename(N_SNP=n)
+
+SNP_overxread_count$N_SNP<-as.numeric(SNP_overxread_count$N_SNP)
+
+return(SNP_overxread_count)
+}
+ReadVariants(VariantsLocation5)->AllSnp
   
 subplot1%>%subset(n>5)%>%
   dplyr::rename(Run=Sample)%>%
@@ -148,30 +184,27 @@ subplot1%>%subset(n>5)%>%
   tally()%>%
   dplyr::rename(NdelVG=n)->AllDelVG
 
-NonSynSnp%>%subset(REF_DP>5&ALT_DP>5)%>%
-  dplyr::group_by(Run,Segment)%>%
-  tally()%>%
-  dplyr::rename(NnsSNP=n)->AllNonSynSnp
 
-
-full_join(AllDelVG,AllNonSynSnp,by=c("Run","Segment"))->AllVariants
+full_join(AllDelVG,AllSnp,by=c("Run","Segment"))->AllVariants
 
 AllVariants$NdelVG[is.na(AllVariants$NdelVG)]<-0
-AllVariants$NnsSNP[is.na(AllVariants$NnsSNP)]<-0
+AllVariants$N_SNP[is.na(AllVariants$N_SNP)]<-0
 
-AllVariants%<>%mutate(delVG_of_all=NdelVG/(NdelVG+NnsSNP))
+AllVariants%<>%mutate(delVG_of_all=NdelVG/(NdelVG+N_SNP))
 
 AllVariants%<>%subset(Segment!="Mixed")
 
 AllVariants$Segment<-factor(AllVariants$Segment,levels =c("PB2","PB1","PA","HA",
                                                     "NP","NA","MP","NS"))
+#Delete this line for sockeye!
+#AllVariants%<>%subset(Run%in%recombdata$Sample)
 
 ggplot(AllVariants,
        aes(Segment,delVG_of_all))+
   geom_boxplot(aes(fill=Segment),linewidth=2)+
   geom_hline(yintercept=0.5,lwd=2,lty=2)+
   scale_fill_manual(values=rev(Colours))+
-  ylab("Recombinant Fraction\n(Recombination Events vs Non-Syn SNPs)")+
+  ylab("Recombinant Fraction\n(Recombination Events vs SNPs)")+
   #ggtitle("Nreads>5 (non syn SNPS vs delVGs)\nP<0.05")+
   theme(legend.text=element_text(face = "bold"),
     title = element_text(face = "bold"),
@@ -182,6 +215,60 @@ ggplot(AllVariants,
     strip.text = element_text(face = "bold"),# For facet labels
     strip.background = element_rect(fill = "white", color = "black"))->figXA
 
+#Making a supplement of median Recombinant Fraction by cutoff
+
+AllVariants$Cutoff<-5
+c(VariantsLocation2,VariantsLocation10,VariantsLocation20)->VariantFiles
+c(2,10,20)->Cutoff
+for(i in 1:3){
+  ReadVariants(VariantFiles[i])->AllSnpx
+  
+subplot1%>%subset(n>Cutoff[i])%>%
+  dplyr::rename(Run=Sample)%>%
+  dplyr::group_by(Run,Segment)%>%
+  tally()%>%
+  dplyr::rename(NdelVG=n)->AllDelVGx
+
+
+full_join(AllDelVGx,AllSnpx,by=c("Run","Segment"))->AllVariantsx
+
+AllVariantsx$NdelVG[is.na(AllVariantsx$NdelVG)]<-0
+AllVariantsx$N_SNP[is.na(AllVariantsx$N_SNP)]<-0
+
+AllVariantsx%<>%mutate(delVG_of_all=NdelVG/(NdelVG+N_SNP))
+
+AllVariantsx%<>%subset(Segment!="Mixed")
+
+#Delete this line for sockeye!
+#AllVariantsx%<>%subset(Run%in%recombdata$Sample)
+
+AllVariantsx$Segment<-factor(AllVariantsx$Segment,levels =c("PB2","PB1","PA","HA",
+                                                    "NP","NA","MP","NS"))
+AllVariantsx$Cutoff<-Cutoff[i]
+rbind(AllVariants,AllVariantsx)->AllVariants
+}
+
+AllVariants%>%dplyr::group_by(Cutoff,Segment)%>%
+  dplyr::summarise(q1=quantile(delVG_of_all,.25),
+                   q2=quantile(delVG_of_all,.5),
+                   q3=quantile(delVG_of_all,.75))->VariantQuantiles
+
+ggplot(VariantQuantiles,aes(Cutoff,q2))+
+  geom_line(aes(col=Segment))+
+  scale_colour_manual(values=rev(Colours))+
+  theme(legend.text=element_text(face = "bold"),
+    title = element_text(face = "bold"),
+    axis.title = element_text(face = "bold"),
+    plot.tag=element_text(face = "bold"),
+    axis.text = element_text(face = "bold"),
+    strip.text = element_text(face = "bold"),# For facet labels
+    strip.background = element_rect(fill = "white", color = "black"))+
+  scale_x_log10(breaks=c(2,5,10,20))+
+  geom_line(aes(col=Segment,y=q1),lty=2)+
+  geom_line(aes(col=Segment,y=q3),lty=2)->SupFigSNP
+
+ggsave("H5_SupFigSNP.png",SupFigSNP,width=28,height=21,units="in",limitsize = FALSE)
+  
 ```
 
 ```{r}
@@ -195,6 +282,7 @@ subplot1.df$Segment<-factor(subplot1.df$Segment,levels=c("PB2","PB1","PA","HA",
                                                     "NP","NA","MP","NS","Mixed"))
 subplot1.df%>%
   ggplot(aes(Type,totalJfreq,fill=Segment))+
+  geom_point(x=NA)+
   geom_col()+
   scale_fill_manual(values=c(rev(Colours),'grey'))+
   scale_x_discrete(limits=c("Del","Cpb","Multi-Segment","Dup"))+
@@ -205,7 +293,8 @@ subplot1.df%>%
     plot.tag=element_text(face = "bold"),
     axis.text = element_text(face = "bold"),
     strip.text = element_text(face = "bold"),# For facet labels
-    strip.background = element_rect(fill = "white", color = "black"))->figXB
+    strip.background = element_rect(fill = "white", color = "black"))+ 
+  guides(fill = guide_legend(override.aes = list(size = 15,shape=15)))->figXB
 ```
 
 ```{r}
@@ -246,7 +335,9 @@ ggplot(SumJfreq2,aes(Segment,totalJfreqQ,fill=DeletedQuartile))+geom_col()+
     strip.background = element_rect(fill = "white", color = "black"))->figXC
 
 
-ggplot(SumJfreq2,aes(Segment,totalJfreqQ/totalJfreq,fill=DeletedQuartile))+geom_col()+
+ggplot(SumJfreq2,aes(Segment,totalJfreqQ/totalJfreq,fill=DeletedQuartile))+
+  geom_point(x=NA)+
+  geom_col()+
   ylab(expression(bold("Proportion of " ~ Jfreq[' del'])))+
   scale_fill_manual(values=shorttolong,name="Proportion\nCDS Deleted")+
   theme(legend.text=element_text(face = "bold"),
@@ -255,7 +346,10 @@ ggplot(SumJfreq2,aes(Segment,totalJfreqQ/totalJfreq,fill=DeletedQuartile))+geom_
     plot.tag=element_text(face = "bold"),
     axis.text = element_text(face = "bold"),
     strip.text = element_text(face = "bold"),# For facet labels
-    strip.background = element_rect(fill = "white", color = "black"))->figXD
+    strip.background = element_rect(fill = "white", color = "black"))+ 
+  guides(fill = guide_legend(override.aes = list(size = 15,shape=15)))->figXD
+
+
 grid.arrange(figXA+labs(tag="A"),figXB+labs(tag="B"),figXC+labs(tag="C"),figXD+labs(tag="D"),widths=c(1,1.2,1,1.3))->subplots
 ggsave("H5_subplots_heatmap.ABCD.png",subplots,width=95,height=21,units="in",limitsize = FALSE)
 ```
@@ -311,6 +405,20 @@ recombs_onlysingle%>%dplyr::group_by(Start,End,Segment,Sample)%>%
   merge(recombs_onlysingle,
         by=c("Start","End","Segment","Sample"))->recombs_onlysingle_over5reads
 
+#Funciton from stack overflow for extending fill scale bar
+make_fullsize <- function() structure("", class = "fullsizebar")
+
+ggplot_add.fullsizebar <- function(obj, g, name = "fullsizebar") {
+  h <- ggplotGrob(g)$heights
+  panel <- which(grid::unitType(h) == "null")
+  panel_height <- unit(1, "npc") - sum(h[-panel])
+  
+  g + 
+    guides(fill = guide_colorbar(barheight = panel_height,
+                                 title.position = "right")) +
+    theme(legend.title = element_text(angle = -90, hjust = 0.5))
+}
+
 ggplot(recombs_onlysingle_over5reads,
        aes(Start,End))+geom_bin2d(binwidth=30)+
   #scale_fill_gradientn(colours=c('white','darkblue'),trans="log10")+
@@ -321,16 +429,22 @@ ggplot(recombs_onlysingle_over5reads,
     axis.title = element_text(face = "bold"),
     axis.text = element_text(face = "bold"),
     strip.text = element_text(face = "bold"),# For facet labels
-    strip.background = element_rect(fill = "white", color = "black")
-  )+ scale_fill_viridis_c(option = "magma",trans='log10')->HeatMapPlot_yellowF
+    strip.background = element_rect(fill = "white", color = "black"))+ 
+  scale_fill_viridis_c(option = "magma",trans='log10',
+                       breaks=c(10,10000),
+                       labels=c("10","10,000")) +
+  guides(fill=guide_colorbar(theme = theme(
+  legend.key.width  = unit(60, "lines"),
+  legend.key.height = unit(3, "lines"))))+
+    theme(legend.position="bottom")->HeatMapPlot_yellowF
 
 ggsave("FinalHeatMap_ViridisMagma_over5reads_unlinked.png",HeatMapPlot_yellowF,
        width=20,height=10,units="in")
 
-grid.arrange(subplots,HeatMapPlot_yellowF,ncol=1,heights=c(1,1.5))->FullFig2
+grid.arrange(subplots,HeatMapPlot_yellowF,ncol=1,heights=c(1,1.8))->FullFig2
 
 ggsave("Figure2Full_heatmap_over5reads_unlinked.png",FullFig2,
-       width=95,height=50,units="in",limitsize = F)
+       width=105,height=56,units="in",limitsize = F)
 
 ```
 
@@ -448,7 +562,6 @@ ggsave("F_linkage-all-5panel.summary.png",mainlinkagething,width=75,height=40,
 
 ```{r}
 #| label: Segment of most abundant DVG - measured by Jfreq
-#| eval: false
 
 subplot1%>%dplyr::group_by(Sample)%>%
   filter(Jfreq == max(Jfreq, na.rm=TRUE))->HighestJfreq
