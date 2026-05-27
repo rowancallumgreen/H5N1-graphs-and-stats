@@ -20,16 +20,19 @@ editor_options:
 "/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/DVGness_MP/CloneCoverage/FluDVG/Mismatches_11March26/CountSnpsOver10.txt"->VariantsLocation10
 "/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/DVGness_MP/CloneCoverage/FluDVG/Mismatches_11March26/CountSnpsOver20.txt"->VariantsLocation20
 
-#For local
-"CountSnpsOver5.txt"->VariantsLocation5
-"CountSnpsOver2.txt"->VariantsLocation2
-"CountSnpsOver10.txt"->VariantsLocation10
-"CountSnpsOver20.txt"->VariantsLocation20
+"/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/Biomarkers.csv"->Biomarker
 
-"file_sample_250k.csv"->RecombLocation
-"FluDVG_Dataset_Report_22Sept25_HostGroups.tsv"->ReportLocation
-"H5N1_base_reference.csv"->ReferenceLocation
-"CountSnpsOver10.txt"->MismatchesLocation
+#For local
+# "CountSnpsOver5.txt"->VariantsLocation5
+# "CountSnpsOver2.txt"->VariantsLocation2
+# "CountSnpsOver10.txt"->VariantsLocation10
+# "CountSnpsOver20.txt"->VariantsLocation20
+# 
+# "file_sample_250k.csv"->RecombLocation
+# "FluDVG_Dataset_Report_22Sept25_HostGroups.tsv"->ReportLocation
+# "H5N1_base_reference.csv"->ReferenceLocation
+# "CountSnpsOver10.txt"->MismatchesLocation
+# "Biomarkers.csv"->Biomarker
 ```
 
 ```{r}
@@ -84,7 +87,9 @@ rev(Colours4)->Colours
 #| label: read in raw data
 
 #This can be run with the small test file file_sample_250k.csv or the full file.csv
-
+read_csv(Biomarker)->Biomarkers
+Biomarkers$Segment<-factor(Biomarkers$Segment,levels =c("PB2","PB1","PA","HA",
+                                                    "NP","NA","MP","NS"))
 data.table::fread(RecombLocation)->recombdata
 
 #Adding info columns to the df
@@ -432,11 +437,13 @@ ggplot(recombs_onlysingle_over5reads,
     strip.background = element_rect(fill = "white", color = "black"))+ 
   scale_fill_viridis_c(option = "magma",trans='log10',
                        breaks=c(10,10000),
-                       labels=c("10","10,000")) +
+                       labels=c("10","10,000"),
+                       name="Read Count") +
   guides(fill=guide_colorbar(theme = theme(
   legend.key.width  = unit(60, "lines"),
   legend.key.height = unit(3, "lines"))))+
-    theme(legend.position="bottom")->HeatMapPlot_yellowF
+    theme(legend.position="bottom")+
+  geom_point(shape=8,data=Biomarkers,stroke=2)->HeatMapPlot_yellowF
 
 ggsave("FinalHeatMap_ViridisMagma_over5reads_unlinked.png",HeatMapPlot_yellowF,
        width=20,height=10,units="in")

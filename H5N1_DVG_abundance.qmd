@@ -76,27 +76,8 @@ rev(Colours4)->Colours
 ```{r}
 #| label: reading data & wrangling
 
-read_delim("FluDVG_Dataset_Report_22Sept25_HostGroups.tsv")->report2
+read_csv("FluDVG_Dataset_Report_22Sept25_HostGroups_3DVGmethods.csv")->report3
 
-#Need to make the DVGness columns numeric
-report2%>%dplyr::select(starts_with("DVGs:"))->DVGness
-names(DVGness)<-gsub(":","_",names(DVGness))
-DVGness%<>%mutate(DVGs_PB2=as.numeric(gsub("%","",DVGs_PB2)))
-DVGness%<>%mutate(DVGs_PB1=as.numeric(gsub("%","",DVGs_PB1)))
-DVGness%<>%mutate(DVGs_PA=as.numeric(gsub("%","",DVGs_PA)))
-DVGness%<>%mutate(DVGs_HA=as.numeric(gsub("%","",DVGs_HA)))
-DVGness%<>%mutate(DVGs_NA=as.numeric(gsub("%","",DVGs_NA)))
-DVGness%<>%mutate(DVGs_NP=as.numeric(gsub("%","",DVGs_NP)))
-DVGness%<>%mutate(DVGs_NS=as.numeric(gsub("%","",DVGs_NS)))
-DVGness%<>%mutate(DVGs_MP=as.numeric(gsub("%","",DVGs_MP)))
-DVGness%>%head()
-
-DVGness$DVGs_max<-NA
-for(i in 1:nrow(DVGness)){
-  max(DVGness[i,1:8])->DVGness$DVGs_max[i]
-}
-
-cbind(report2,DVGness)->report3
 
 read_csv("H5N1_base_reference.csv",na=c(""))->RefLengths
 RefLengths%<>%arrange(Length)
@@ -112,7 +93,7 @@ report3%<>%mutate(Coverage100=(`ReadCounts:HA`/RefLengths$Length[1])>1&
                               (`ReadCounts:PB2`/RefLengths$Length[8])>1)
 #Also require that viral genotype be assigned
 report3%>%subset(Coverage100==T
-                 &!grepl("assigned",VirusGenotype)
+                 #&!grepl("assigned",VirusGenotype)
                  )->report4
 #Filter out any samples with no DVG max calculated (checking with andrew on why some are NA)
 report4%<>%subset(!is.na(DVGs_max))
@@ -154,52 +135,8 @@ test_logit_null <- betareg(DVGness ~ 1,
 
 ```{r}
 #| label: MP corrected DVGness
-read_csv("Avg_Ndeleted_all.csv",na=c(""))->Ndel1
-read_csv("H5N1_base_reference.csv",na=c(""))->SegLengths
-read_delim("FinalMappingStats/FluDVG_CoverageStats.txt",na=c(""))->AllCoverage
-
-AllCoverage%>%mutate(SRR=str_split_i(`#rname`,"_",2),
-                     Segment=str_split_i(`#rname`,"_",3))%>%
-  dplyr::group_by(SRR,Segment)%>%
-  dplyr::summarise(meandepth=sum(meandepth))->AllCoverageSum
-
-#Does the PB2:NS ratio differ by host / sample type
-AllCoverageSum%>%pivot_wider(names_from=Segment,values_from=meandepth)%>%
-  merge(report3%>%dplyr::rename(SRR=Run),by="SRR")%>%
-  mutate(NA_NS=`NA`/NS)->report_segDepth
-report_segDepth%>%dplyr::group_by(HostGroup,isolation_source)%>%tally()%>%subset(n>200)->ManySample
-ggplot(report_segDepth%>%subset(paste(HostGroup,isolation_source)%in%
-                                  paste(ManySample$HostGroup,ManySample$isolation_source)&
-                                  `NA`>150&NS>150),
-       aes(`NA`,NA_NS,col=paste(HostGroup,isolation_source)))+
-  geom_point()+
-  scale_x_log10()+
-  geom_smooth(method="lm")+
-  scale_y_log10()+
-  geom_vline(xintercept=150)+
-  scale_colour_manual(values=c('pink','lightblue','blue','navy','orange','darkorange','red','maroon','#dd4124','firebrick'),
-                      name="Host and Reported Source")+
-  scale_shape_discrete(na.value='.')
 
 
-merge(Ndel1,AllCoverageSum,by=c("Segment","SRR"))%>%
-  mutate(DVGness_corSelf=Mean_Del_250/(Mean_Del_250+meandepth))%>%
-  merge(AllCoverageSum%>%subset(Segment=="MP")%>%
-          dplyr::select(-Segment)%>%
-          dplyr::rename(meandepth_MP=meandepth),
-        by="SRR")%>%
-  mutate(DVGness_corMP=Mean_Del_250/(Mean_Del_250+meandepth_MP))%>%
-  merge(AllCoverageSum%>%subset(Segment=="NS")%>%
-          dplyr::select(-Segment)%>%
-          dplyr::rename(meandepth_NS=meandepth),
-        by="SRR")%>%
-  mutate(DVGness_corNS=Mean_Del_250/(Mean_Del_250+meandepth_NS))%>%
-  merge(report4%>%
-          mutate(Segment=str_split_i(DVG_segment,"_",2))%>%
-          mutate(DVGness_OG=DVGness/100)%>%
-          dplyr::rename(SRR=Run)%>%
-          dplyr::select(SRR,Segment,DVGness_OG),
-        by=c("Segment","SRR"))->AllDVGnessMethods
 
 AllDVGnessMethods%<>%pivot_longer(cols=starts_with("DVGness"),
                                   names_to="Method",
@@ -494,6 +431,21 @@ ggplot(report3.allmeth.plot2,aes(as.numeric(Facet),100-(100*rank/max)))+
   plot_layout(design = c(area(1, 1, 1, 1),
                          area(2, 1, 2, 1)))->print3
 ggsave("Fig3_MultMethods.png",print3,units='in',width=28,height=14)
+
+#Considering a nicer aesthetic for figure 3
+
+report3.allmeth%>%
+  ggplot(aes(DVGness))+
+  geom_histogram(aes(fill=DVGness>0.1),
+                 breaks = seq(0,1,by=0.025))+
+  facet_wrap(~Method,ncol=1)
+
+report3.allmeth%>%
+  ggplot(aes(Method,DVGness))+
+  geom_beeswarm(aes(fill=DVGness>0.1))
+
+#Both of those are worse - try the improvement to figure 4
+
 ```
 
 ```{r}
@@ -651,7 +603,7 @@ ggplot(compDVGnessv2.h.p%>%subset(!is.na(estimate)),aes(B,A))+
     axis.text.x = element_text(angle = 45, hjust =1)) +
   guides(color = "none")->ContrastHost
 
-ggplot(meanDVGnessv2,aes(emmean,VirusGenotype))+
+ggplot(meanDVGnessv2.v,aes(emmean,VirusGenotype))+
   geom_jitter(width=0,height=0.2,data=Virus2_nosingles,aes(x=DVGness),alpha=0.2,
               col='grey')+
   facet_wrap(~HostGroup)+
@@ -677,13 +629,13 @@ ggsave("H5_betafigure_rotate.png",modelFigure,width=15.5,height=19)
 ```
 
 ```{r}
-#| label: Compare to a model of dvgness NS corrected
+#| label: Compare to a model of dvgness NS corrected with random packaging
 
 #These 3 lines switch out which method is going to be used for modelled DVGness
-merge(AllDVGnessMethods_max.copack%>%subset(Method=="DVGness_corNS"),
-      Virus2_nosingles%>%dplyr::rename(SRR=Run),
+
+merge(report3.allmeth%>%subset(Method=="DVGness_corNS_randpack")%>%dplyr::select(SRR,DVGness),
+      Virus2_nosingles%>%dplyr::rename(SRR=Run)%>%select(-DVGness),
       by="SRR")->Virus2_nosingles.NS
-Virus2_nosingles.NS$DVGness<-Virus2_nosingles.NS$DVGness_max_copackage
 
 test_logit2.2.NS <- betareg(DVGness ~ (VirusGenotype)*(HostGroup), 
                       data = Virus2_nosingles.NS,link="logit")
@@ -703,31 +655,100 @@ compDVGnessv2.h.NS%<>%
 names(compDVGnessv2.h)[4:9]<-paste0(names(compDVGnessv2.h)[4:9],"_OG")
 names(compDVGnessv2.h.NS)[4:9]<-paste0(names(compDVGnessv2.h.NS)[4:9],"_NS")
 
-merge(compDVGnessv2.h,compDVGnessv2.h.NS,by=c("A","B","VirusGenotype"))%>%
-  ggplot(aes(estimate_OG,estimate_NS))+
+merge(compDVGnessv2.h,compDVGnessv2.h.NS,by=c("A","B","VirusGenotype"))->compDVGness_meth_host
+compDVGness_meth_host%>%
+  ggplot(aes(100*estimate_OG,100*estimate_NS))+
   geom_vline(xintercept=0,lty=2)+
   geom_hline(yintercept=0,lty=2)+
-  geom_point(aes(col=paste0(p.value.fdr_NS<0.05,p.value.fdr_OG<0.05)))+
+  geom_point(aes(col=paste0(p.value.fdr_NS<0.05,p.value.fdr_OG<0.05)),size=4)+
   geom_abline(slope=1,intercept=0)+
   scale_colour_manual(values=c('pink','lightblue','navy','maroon'),
                       name="Significant (p.fdr < 0.05)",
                       breaks=c("FALSEFALSE","FALSETRUE","TRUEFALSE","TRUETRUE"),
-                      labels=c("Neither","OG only","NS only","Both"))
+                      labels=c("Neither","OG only","NS only","Both"))+
+  theme(
+    axis.title = element_text(face = "bold"),
+    axis.text = element_text(face = "bold"),
+    legend.title = element_text(face = "bold"),
+    legend.text = element_text(face = "bold"),
+    plot.tag = element_text(face = "bold"),
+    legend.position='none',
+    strip.background = element_rect(fill='white'),
+    strip.text = element_text(face = "bold") # For facet labels
+  )->cherryblossom
   
 
 names(compDVGnessv2.v)[3:9]<-paste0(names(compDVGnessv2.v)[3:9],"_OG")
 names(compDVGnessv2.v.NS)[3:8]<-paste0(names(compDVGnessv2.v.NS)[3:8],"_NS")
 
-merge(compDVGnessv2.v,compDVGnessv2.v.NS,by=c("contrast","HostGroup"))%>%
-  ggplot(aes(estimate_OG,estimate_NS))+
-  geom_vline(xintercept=0,lty=2)+
-  geom_hline(yintercept=0,lty=2)+
-  geom_point(aes(col=paste0(p.value.fdr_NS<0.05,p.value.fdr_OG<0.05)))+
-  geom_abline(slope=1,intercept=0)+
-  scale_colour_manual(values=c('pink','lightblue','navy','maroon'),
+merge(compDVGnessv2.v,compDVGnessv2.v.NS,by=c("contrast","HostGroup"))->compDVGness_meth_virus
+
+cherryblossom+
+  geom_point(data=compDVGness_meth_virus,shape=21,col='black',
+             aes(fill=paste0(p.value.fdr_NS<0.05,p.value.fdr_OG<0.05)),size=4)+
+  scale_fill_manual(values=c('pink','lightblue','navy','maroon'),
                       name="Significant (p.fdr < 0.05)",
                       breaks=c("FALSEFALSE","FALSETRUE","TRUEFALSE","TRUETRUE"),
-                      labels=c("Neither","OG only","NS only","Both"))
+                      labels=c("Neither","OG only","NS only","Both"))+
+  xlab("Contrast (Focal Local + Assortative Packaging)")+
+  ylab("Contrast (NS Global + Random Packaging)")+
+  guides(fill="none")->emmeans_2models
+
+grid.arrange(ContrastVirus+labs(tag="A"),ContrastHost+labs(tag="B"),
+             emmeans_2models+labs(tag="C"),
+       heights=c(0.6,0.8,1))->modelFigure.2
+ggsave("H5_betafigure_cherry.png",modelFigure.2,width=15.5,height=19)
+
+#Make a little bar graph to go beside panel C
+compDVGness_meth_host%>%dplyr::select(p.value.fdr_OG,estimate_OG,
+                                      p.value.fdr_NS,estimate_NS)%>%
+  rbind(compDVGness_meth_virus%>%dplyr::select(p.value.fdr_OG,estimate_OG,
+                                      p.value.fdr_NS,estimate_NS))%>%
+  dplyr::group_by(p.value.fdr_NS<0.05,p.value.fdr_OG<0.05,
+                  (estimate_OG>0&estimate_NS>0)|
+                    (estimate_OG<0&estimate_NS<0))%>%
+  tally()->SummaryOfContrasts_2methods
+
+SummaryOfContrasts_2methods%>%
+  ggplot(aes(`|...`,n))+
+  geom_col(aes(fill=paste0(`p.value.fdr_NS < 0.05`,`p.value.fdr_OG < 0.05`)))+
+  xlab("Direction")+
+  scale_x_discrete(labels=c('Altered','Consistent'))+
+  scale_fill_manual(values=c('pink','lightblue','navy','maroon'),
+                      name="Significant (p.fdr < 0.05)",
+                      breaks=c("FALSEFALSE","FALSETRUE","TRUEFALSE","TRUETRUE"),
+                      labels=c("Neither","OG only","NS only","Both"))+
+  ylab("Count")+
+  theme(
+    axis.title = element_text(face = "bold"),
+    axis.text = element_text(face = "bold"),
+    legend.title = element_text(face = "bold"),
+    legend.text = element_text(face = "bold"),
+    plot.tag = element_text(face = "bold"),
+    strip.background = element_rect(fill='white'),
+    strip.text = element_text(face = "bold") # For facet labels
+  )->barplot_models
+
+lay <- rbind(c(1,1),
+             c(2,2),
+             c(3,4))
+grid.arrange(grobs = c(
+                       ContrastVirus+labs(tag="A"),
+                       ContrastHost+labs(tag="B"),
+             emmeans_2models+labs(tag="C "),
+             barplot_models+labs(tag="D")), 
+             layout_matrix = lay,widths=c(1,1))->modelFigure.3
+ggsave("H5_betafigure_cherry2.png",modelFigure.3,width=15.5,height=19)
+#%>%
+#  ggplot(aes(estimate_OG,estimate_NS))+
+#  geom_vline(xintercept=0,lty=2)+
+#  geom_hline(yintercept=0,lty=2)+
+#  geom_point(aes(col=paste0(p.value.fdr_NS<0.05,p.value.fdr_OG<0.05)))+
+#  geom_abline(slope=1,intercept=0)+
+#  scale_colour_manual(values=c('pink','lightblue','navy','maroon'),
+#                      name="Significant (p.fdr < 0.05)",
+#                      breaks=c("FALSEFALSE","FALSETRUE","TRUEFALSE","TRUETRUE"),
+#                      labels=c("Neither","OG only","NS only","Both"))
 ```
 
 ```{r}
