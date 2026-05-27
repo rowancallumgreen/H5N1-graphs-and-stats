@@ -63,7 +63,7 @@ read_delim("FluDVG_Dataset_Report_22Sept25_HostGroups.tsv")->report2
 
 read_csv("H5N1_base_reference.csv",na=c(""))->SegLengths
 read_delim("FinalMappingStats/FluDVG_CoverageStats.txt",na=c(""))->AllCoverage
-
+#SRR29740466 has NA for NA depth
 ```
 
 ```{r}
@@ -140,6 +140,10 @@ report2%>%dplyr::select(Run)%>%subset(!Run%in%To_Merge$SRR)%>%
  "DVGness_corNS_MP"  =0 )%>%rbind(To_Merge%>%dplyr::rename(Run=SRR))%>%
   merge(report2,.,
         by=c("Run"))->AllDVGnessMethods
+
+AllCoverageSum%>%pivot_wider(names_from=Segment,values_from=meandepth,names_prefix = "MeanDepth_")%>%
+  dplyr::rename(Run=SRR)%>%
+  merge(AllDVGnessMethods,.,by="Run")->AllDVGnessMethods
 
 write_csv(AllDVGnessMethods,"FluDVG_Dataset_Report_22Sept25_HostGroups_3DVGmethods.csv")
 ```
