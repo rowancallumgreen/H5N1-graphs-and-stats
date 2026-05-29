@@ -23,16 +23,19 @@ editor_options:
 "/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/Biomarkers.csv"->Biomarker
 
 #For local
-# "CountSnpsOver5.txt"->VariantsLocation5
-# "CountSnpsOver2.txt"->VariantsLocation2
-# "CountSnpsOver10.txt"->VariantsLocation10
-# "CountSnpsOver20.txt"->VariantsLocation20
-# 
-# "file_sample_250k.csv"->RecombLocation
-# "FluDVG_Dataset_Report_22Sept25_HostGroups.tsv"->ReportLocation
-# "H5N1_base_reference.csv"->ReferenceLocation
-# "CountSnpsOver10.txt"->MismatchesLocation
-# "Biomarkers.csv"->Biomarker
+getwd()->WD
+if(grepl('GitHub',WD)){
+ "CountSnpsOver5.txt"->VariantsLocation5
+ "CountSnpsOver2.txt"->VariantsLocation2
+ "CountSnpsOver10.txt"->VariantsLocation10
+ "CountSnpsOver20.txt"->VariantsLocation20
+ 
+ "file_sample_250k.csv"->RecombLocation
+ "FluDVG_Dataset_Report_22Sept25_HostGroups.tsv"->ReportLocation
+ "H5N1_base_reference.csv"->ReferenceLocation
+ "CountSnpsOver10.txt"->MismatchesLocation
+ "Biomarkers.csv"->Biomarker
+}
 ```
 
 ```{r}
