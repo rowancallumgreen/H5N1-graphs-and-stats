@@ -172,12 +172,14 @@ AllDVGnessMethods_max.copack%>%dplyr::select(Method)%>%distinct()->CI_tab_3a
 
 CI_tab_3a$lower_CI<-NA
 CI_tab_3a$upper_CI<-NA
+CI_tab_3a$value<-NA
 
 for(j in 1:nrow(CI_tab_3a)){
 c()->boot_NdvgDom
   
 AllDVGnessMethods_max.copack%>%subset(Method==CI_tab_3a$Method[j])->maxDF
-
+100*length(maxDF$DVG_abundance[maxDF$DVG_abundance>10])/
+  nrow(maxDF)->CI_tab_3a$value[j]
   for(i in 1:1e4){
     sample(maxDF$DVG_abundance,nrow(maxDF),replace=T)->resample
     c(boot_NdvgDom,length(resample[resample>10]))->boot_NdvgDom}
@@ -232,9 +234,38 @@ ggplot(AllDVGnessMethods_max.copack%>%subset(!grepl('assortative',Method)) ,
 ```
 
 ```{r}
-#| label: fig 2 split up with all methods of DVGness
+#| label: extra stats on DVG distribution for main text
 
 AllDVGnessMethods_max.copack%>%subset(!grepl('assortative',Method)) ->AllDVGnessMethods_max.copack.random
+
+AllDVGnessMethods_max.copack.random%>%dplyr::select(Method)%>%distinct()->CI_tab_50
+
+CI_tab_50$lower_CI<-NA
+CI_tab_50$upper_CI<-NA
+CI_tab_50$value<-NA
+
+for(j in 1:nrow(CI_tab_50)){
+c()->boot_NdvgDom
+  
+AllDVGnessMethods_max.copack.random%>%
+  subset(Method==CI_tab_50$Method[j])->maxDF
+100*length(maxDF$DVG_abundance[maxDF$DVG_abundance>50])/
+  nrow(maxDF)->CI_tab_50$value[j]
+
+  for(i in 1:1e4){
+    sample(maxDF$DVG_abundance,nrow(maxDF),replace=T)->resample
+    c(boot_NdvgDom,length(resample[resample>50]))->boot_NdvgDom}
+  
+  quantile(boot_NdvgDom, probs = c(0.025, 0.975))->bootstrapCI.90
+  100*bootstrapCI.90/nrow(maxDF)->bootstrapCI.90
+  bootstrapCI.90[1]->CI_tab_50$lower_CI[j]
+  bootstrapCI.90[2]->CI_tab_50$upper_CI[j]
+}
+
+```
+
+```{r}
+#| label: fig 2 split up with all methods of DVGness
 
 #Stats for paper
 AllDVGnessMethods_max.copack.random%>%dplyr::group_by(Method)%>%
@@ -287,6 +318,15 @@ for(j in 1:nrow(text.1)){
   bootstrapCI.90[2]->text.1$upper_CI[j]
   
 }
+
+#For main text check if the propDVG>10% varies by more than 10 fold
+text.1%>%dplyr::select(Method,Facet,max,value)%>%
+  pivot_wider(names_from=Method,values_from=value)%>%
+  mutate(foldChange=
+           DVG_abundance_locSelf_random/DVG_abundance_corNS_random)%>%
+  arrange(dplyr::desc(foldChange))
+  
+
 text.1$Facet%<>%as.factor()
 text.1%<>%mutate(FacetFct=fct_reorder(Facet,  dplyr::desc(max)))
 text.1$Method%<>%as.factor()
@@ -426,7 +466,7 @@ broom::glance(test_logit2.2)
 #p.adjust(compDVGness$p.value,"fdr")->compDVGness$p.value.fdr
 
 #See what the options are with Virus2
-emm_betaregv2.v <-  emmeans(test_logit2.2, pairwise ~  VirusGenotype|HostGroup ,adjust="none",type="response")
+emm_betaregv2.v <-  emmeans(test_logit2.2, pairwise ~  VirusGenotype|HostGroup ,adjust="none",mode="response")
 
 emm_betaregv2.v$emmeans%>%as.data.frame()->meanDVGnessv2.v
 emm_betaregv2.v$contrasts%>%as.data.frame()->compDVGnessv2.v
@@ -444,7 +484,8 @@ for(i in 1:nrow(compDVGnessv2.v)){
                 VirusGenotype=="D1.1"))->compDVGnessv2.v$ND1.1[i]
 }
 
-ggplot(compDVGnessv2.v,aes(-(estimate*100),as.numeric(as.factor(HostGroup))))+
+ggplot(compDVGnessv2.v,aes(-(estimate*100),
+                           as.numeric(as.factor(HostGroup))))+
   geom_point(size=5,shape=21,aes(fill=p.value.fdr<0.05))+
   geom_errorbar(orientation = "y",width=0,
                 aes(xmin=-(estimate-1.96*SE)*100,xmax=-(estimate+1.96*SE)*100),
@@ -453,13 +494,14 @@ ggplot(compDVGnessv2.v,aes(-(estimate*100),as.numeric(as.factor(HostGroup))))+
   scale_fill_manual(values=c('white','black'),name="P",
                     breaks=c(FALSE,TRUE),
                     labels=c(">0.05","<0.05"))+
-  xlab("D1.1 - B3.13 contrast")+
+  xlab("D1.1 - B3.13 contrast (%)")+
   ylab("Host Group")+
   geom_text(aes(x=-80,label=paste0("",ND1.1,"/",NB3.13)),size=4)+
   xlim(c(-1.25,1.25)*100)+
   scale_y_reverse(breaks=c(1:nrow(compDVGnessv2.v)),
-                     labels=levels(as.factor(compDVGnessv2.v$HostGroup)),
-                     limits=c(1,10))+
+                     labels=levels(as.factor(compDVGnessv2.v$HostGroup))#,
+                  #   limits=c(1,10)
+                  )+
   annotate(geom="text",label="N D1.1 / N B3.13",x=-80,y=10,size=4)+
   theme(panel.grid.minor.y = element_blank(),
     axis.title = element_text(face = "bold"),
@@ -538,6 +580,14 @@ grid.arrange(model_fA+labs(tag="A"),ContrastVirus+labs(tag="B"),ContrastHost+lab
 #This is the published beta regression figure
 ggsave("H5_betafigure_rotate.png",modelFigure,width=15.5,height=19)
 
+```
+
+```{r}
+#| label: model beta stats for main text
+
+emmeans(test_logit2.2, pairwise ~  VirusGenotype|HostGroup ,adjust="none",mode="link")->emmeans2.2_v.link
+emmeans2.2_v.link$contrasts%>%as.data.frame()->emmeans2.2_v.link_contrasts
+inv.logit()
 ```
 
 ```{r}
@@ -765,6 +815,20 @@ ggplot(report3.allmeth.plot2,
 
 ggsave("Figure3Sup_allgroupsover30.png",
        fig3sup,units="in",width=24,height=14)
+
+```
+
+```{r}
+#| label: stats on fig 3 supplement for main text
+
+text.2$value50<-NA
+for(j in 1:nrow(text.2)){
+    
+    c()->boot_NdvgDom
+    
+    report3.allmeth.plot2%>%subset(Facet==text.2$Facet[j]&
+                                       Method==text.2$Method[j])->maxDF
+    100*length(maxDF$DVG_abundance[maxDF$DVG_abundance>50])/text.2$max[j]->text.2$value[j]}
 
 ```
 
