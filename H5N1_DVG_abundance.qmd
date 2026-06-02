@@ -115,6 +115,9 @@ report3%>%subset(Coverage100==T
                  )->report4
 
 
+write.table(report4$Run,
+            "100_depth_SRAs.txt",
+            col.names=F,row.names=F,quote=F)
 
 report4%<>% 
   rowwise() %>%
@@ -585,9 +588,29 @@ ggsave("H5_betafigure_rotate.png",modelFigure,width=15.5,height=19)
 ```{r}
 #| label: model beta stats for main text
 
-emmeans(test_logit2.2, pairwise ~  VirusGenotype|HostGroup ,adjust="none",mode="link")->emmeans2.2_v.link
-emmeans2.2_v.link$contrasts%>%as.data.frame()->emmeans2.2_v.link_contrasts
-inv.logit()
+compDVGnessv2.h%>%subset(grepl("Cats",A)|
+                           grepl("Cats",B))->catcomps
+catcomps$estimate2<-catcomps$estimate
+catcomps$estimate2[grepl("Cats",catcomps$B)]<-(-catcomps$estimate[grepl("Cats",catcomps$B)])
+#now all estimate2 s are Cat - other
+
+catcomps$estimate2[catcomps$VirusGenotype=="B3.13"]%>%quantile(c(.25,.5,.75))
+catcomps$estimate2[catcomps$VirusGenotype=="D1.1"]%>%quantile(c(.25,.5,.75))
+
+
+compDVGnessv2.h%>%subset(grepl("Canids",A)|
+                           grepl("Canids",B))->canidcomps
+canidcomps$estimate2<-canidcomps$estimate
+canidcomps$estimate2[grepl("Canids",catcomps$B)]<-(-canidcomps$estimate[grepl("Canids",canidcomps$B)])
+#now all estimate2 s are Cat - other
+
+canidcomps$estimate2[canidcomps$VirusGenotype=="B3.13"]%>%quantile(c(.25,.5,.75))
+canidcomps$estimate2[canidcomps$VirusGenotype=="D1.1"]%>%quantile(c(.25,.5,.75))
+
+compDVGnessv2.h%>%subset(grepl("Anseri",A)|
+                           grepl("Anseri",B))->Ansericomps
+Ansericomps$estimate2<-Ansericomps$estimate
+Ansericomps$estimate2[grepl("Anseri",Ansericomps$B)]<-(-Ansericomps$estimate[grepl("Anseri",Ansericomps$B)])
 ```
 
 ```{r}
@@ -597,7 +620,7 @@ inv.logit()
 
 test_logit2.2.NS <- betareg(DVGness ~ (VirusGenotype)*(HostGroup), 
                       data = Virus2_nosingles%>%mutate(DVGness=DVG_abundance_corNS_random/100),link="logit")
-
+broom::glance(test_logit2.2.NS)
 emm_betaregv2.h.NS <-  emmeans(test_logit2.2.NS, pairwise ~ HostGroup | VirusGenotype,adjust="none",type="response")
 
 emm_betaregv2.h.NS$contrasts%>%as.data.frame()->compDVGnessv2.h.NS
@@ -636,7 +659,7 @@ compDVGness_meth_host%>%
   )->cherryblossom
   
 
-names(compDVGnessv2.v)[3:9]<-paste0(names(compDVGnessv2.v)[3:9],"_OG")
+names(compDVGnessv2.v)[3:8]<-paste0(names(compDVGnessv2.v)[3:8],"_OG")
 names(compDVGnessv2.v.NS)[3:8]<-paste0(names(compDVGnessv2.v.NS)[3:8],"_NS")
 
 merge(compDVGnessv2.v,compDVGnessv2.v.NS,by=c("contrast","HostGroup"))->compDVGness_meth_virus
@@ -661,6 +684,9 @@ compDVGness_meth_host%>%dplyr::select(p.value.fdr_OG,estimate_OG,
                   (estimate_OG>0&estimate_NS>0)|
                     (estimate_OG<0&estimate_NS<0))%>%
   tally()->SummaryOfContrasts_2methods
+
+SummaryOfContrasts_2methods%>%dplyr::group_by(`|...`)%>%
+  dplyr::summarise(N=sum(n))->N_agree
 
 SummaryOfContrasts_2methods%>%
   ggplot(aes(`|...`,n))+

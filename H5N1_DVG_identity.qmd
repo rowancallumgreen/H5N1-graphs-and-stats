@@ -22,6 +22,8 @@ editor_options:
 
 "/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/Biomarkers.csv"->Biomarker
 
+"/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/100_depth_SRAs.txt"->filt_100_depth_SRAs
+
 #For local
 getwd()->WD
 if(grepl('GitHub',WD)){
@@ -35,6 +37,7 @@ if(grepl('GitHub',WD)){
  "H5N1_base_reference.csv"->ReferenceLocation
  "CountSnpsOver10.txt"->MismatchesLocation
  "Biomarkers.csv"->Biomarker
+ "100_depth_SRAs.txt"->filt_100_depth_SRAs
 }
 ```
 
@@ -88,6 +91,9 @@ rev(Colours4)->Colours
 
 ```{r}
 #| label: read in raw data
+
+read.table(filt_100_depth_SRAs,
+            col.names="SRR")->filt_100_depth_SRAs
 
 #This can be run with the small test file file_sample_250k.csv or the full file.csv
 read_csv(Biomarker)->Biomarkers
@@ -143,19 +149,11 @@ subplot1$Segment[subplot1$Type=="Multi-Segment"]<-"Mixed"
 read_csv(ReferenceLocation)->SegLengths
 
 SegLengths%<>%arrange(Length)
-#Filtering for coverage > read length (~150) requires more reads than the length of the segment
-#~2000 fail this
-report%<>%mutate(Coverage100=(`ReadCounts:HA`/SegLengths$Length[1])>1&
-                              (`ReadCounts:MP`/SegLengths$Length[2])>1&
-                              (`ReadCounts:NA`/SegLengths$Length[3])>1&
-                              (`ReadCounts:NP`/SegLengths$Length[4])>1&
-                              (`ReadCounts:NS`/SegLengths$Length[5])>1&
-                              (`ReadCounts:PA`/SegLengths$Length[6])>1&
-                              (`ReadCounts:PB1`/SegLengths$Length[7])>1&
-                              (`ReadCounts:PB2`/SegLengths$Length[8])>1)
-report%>%subset(Coverage100==T)->report_coverage100
 
-#Only use things with 150 coverage depth?
+
+report%>%subset(Run%in%filt_100_depth_SRAs$SRR)->report_coverage100
+
+#Only use things with 100 coverage depth?
 subplot1%<>%subset(Sample%in%report_coverage100$Run)
 PerSampleTypeSegment%<>%subset(Sample%in%report_coverage100$Run)
 recombdata%<>%subset(Sample%in%report_coverage100$Run)
@@ -212,7 +210,7 @@ ggplot(AllVariants,
   geom_boxplot(aes(fill=Segment),linewidth=2)+
   geom_hline(yintercept=0.5,lwd=2,lty=2)+
   scale_fill_manual(values=rev(Colours))+
-  ylab("Recombinant Fraction\n(Recombination Events vs SNPs)")+
+  ylab("Recombination events as a\nfraction of all mutations")+
   #ggtitle("Nreads>5 (non syn SNPS vs delVGs)\nP<0.05")+
   theme(legend.text=element_text(face = "bold"),
     title = element_text(face = "bold"),
@@ -263,6 +261,7 @@ AllVariants%>%dplyr::group_by(Cutoff,Segment)%>%
 
 ggplot(VariantQuantiles,aes(Cutoff,q2))+
   geom_line(aes(col=Segment))+
+  ylab("Recombinant Fraction among\nall unique recombination and SNP events")+
   scale_colour_manual(values=rev(Colours))+
   theme(legend.text=element_text(face = "bold"),
     title = element_text(face = "bold"),
@@ -294,7 +293,7 @@ subplot1.df%>%
   geom_col()+
   scale_fill_manual(values=c(rev(Colours),'grey'))+
   scale_x_discrete(limits=c("Del","Cpb","Multi-Segment","Dup"))+
-  ylab("Total Jfreq")+
+  ylab("Total abundance (summed Jfreq)")+
   theme(legend.text=element_text(face = "bold"),
     title = element_text(face = "bold"),
     axis.title = element_text(face = "bold"),
@@ -309,6 +308,8 @@ subplot1.df%>%
 #| label: barplots C&D - showing spread of DelVG types 
 
 subplot1%>%subset(Type=="Del")%>%mutate(length=End-Start)->DVGs
+
+DVGs%>%dplyr::select(Start,End,Segment)%>%distinct()%>%nrow()%>%print(paste0("N unique delVGs = ",.))
 
 DVGs$Segment<-factor(DVGs$Segment,levels=c("PB2","PB1","PA","HA",
                                                     "NP","NA","MP","NS"))
@@ -331,7 +332,7 @@ SumJfreq2$Segment<-factor(SumJfreq2$Segment,levels=c("PB2","PB1","PA","HA",
                                                     "NP","NA","MP","NS"))
 
 ggplot(SumJfreq2,aes(Segment,totalJfreqQ,fill=DeletedQuartile))+geom_col()+
-  ylab(expression(bold("Total" ~ Jfreq[' del'])))+
+  ylab(expression(bold("Total deletion abundance")))+
   scale_fill_manual(values=shorttolong,name="Deleted\nProportion")+
   theme(legend.position="none",
         legend.text=element_text(face = "bold"),
@@ -346,8 +347,8 @@ ggplot(SumJfreq2,aes(Segment,totalJfreqQ,fill=DeletedQuartile))+geom_col()+
 ggplot(SumJfreq2,aes(Segment,totalJfreqQ/totalJfreq,fill=DeletedQuartile))+
   geom_point(x=NA)+
   geom_col()+
-  ylab(expression(bold("Proportion of " ~ Jfreq[' del'])))+
-  scale_fill_manual(values=shorttolong,name="Proportion\nCDS Deleted")+
+  ylab(expression(bold("Proportion of deletion abundance")))+
+  scale_fill_manual(values=shorttolong,name="Proportion of\nCoding Sequence\nDeleted")+
   theme(legend.text=element_text(face = "bold"),
     title = element_text(face = "bold"),
     axis.title = element_text(face = "bold"),
@@ -358,8 +359,8 @@ ggplot(SumJfreq2,aes(Segment,totalJfreqQ/totalJfreq,fill=DeletedQuartile))+
   guides(fill = guide_legend(override.aes = list(size = 15,shape=15)))->figXD
 
 
-grid.arrange(figXA+labs(tag="A"),figXB+labs(tag="B"),figXC+labs(tag="C"),figXD+labs(tag="D"),widths=c(1,1.2,1,1.3))->subplots
-ggsave("H5_subplots_heatmap.ABCD.png",subplots,width=95,height=21,units="in",limitsize = FALSE)
+grid.arrange(figXB+labs(tag="A"),figXC+labs(tag="B"),figXD+labs(tag="C"),figXA+labs(tag="D"),widths=c(1.2,1),nrow=2)->subplots
+ggsave("H5_subplots_heatmap.ABCD.png",subplots,width=45,height=41,units="in",limitsize = FALSE)
 ```
 
 ```{r}
@@ -445,16 +446,16 @@ ggplot(recombs_onlysingle_over5reads,
   guides(fill=guide_colorbar(theme = theme(
   legend.key.width  = unit(60, "lines"),
   legend.key.height = unit(3, "lines"))))+
-    theme(legend.position="bottom")+
-  geom_point(shape=8,data=Biomarkers,stroke=2)->HeatMapPlot_yellowF
+  #geom_point(shape=8,data=Biomarkers,stroke=2)+
+    theme(legend.position="bottom")->HeatMapPlot_yellowF
 
 ggsave("FinalHeatMap_ViridisMagma_over5reads_unlinked.png",HeatMapPlot_yellowF,
        width=20,height=10,units="in")
 
-grid.arrange(subplots,HeatMapPlot_yellowF,ncol=1,heights=c(1,1.8))->FullFig2
+grid.arrange(subplots,HeatMapPlot_yellowF,ncol=1,heights=c(3,1.8))->FullFig2
 
 ggsave("Figure2Full_heatmap_over5reads_unlinked.png",FullFig2,
-       width=105,height=56,units="in",limitsize = F)
+       width=64,height=75,units="in",limitsize = F)
 
 ```
 
