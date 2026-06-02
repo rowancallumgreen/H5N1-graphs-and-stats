@@ -309,7 +309,7 @@ subplot1.df%>%
 
 subplot1%>%subset(Type=="Del")%>%mutate(length=End-Start)->DVGs
 
-DVGs%>%dplyr::select(Start,End,Segment)%>%distinct()%>%nrow()%>%print(paste0("N unique delVGs = ",.))
+DVGs%>%dplyr::select(Start,End,Segment)%>%distinct()%>%nrow()%>%paste0("N unique delVGs = ",.)%>%print()
 
 DVGs$Segment<-factor(DVGs$Segment,levels=c("PB2","PB1","PA","HA",
                                                     "NP","NA","MP","NS"))
