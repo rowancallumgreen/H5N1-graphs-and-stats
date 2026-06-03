@@ -24,6 +24,8 @@ editor_options:
 
 "/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/100_depth_SRAs.txt"->filt_100_depth_SRAs
 
+"/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/N_unique_dels.txt"->SaveNdels
+
 #For local
 getwd()->WD
 if(grepl('GitHub',WD)){
@@ -38,6 +40,7 @@ if(grepl('GitHub',WD)){
  "CountSnpsOver10.txt"->MismatchesLocation
  "Biomarkers.csv"->Biomarker
  "100_depth_SRAs.txt"->filt_100_depth_SRAs
+ "N_unique_dels.txt"->SaveNdels
 }
 ```
 
@@ -261,7 +264,7 @@ AllVariants%>%dplyr::group_by(Cutoff,Segment)%>%
 
 ggplot(VariantQuantiles,aes(Cutoff,q2))+
   geom_line(aes(col=Segment))+
-  ylab("Recombinant Fraction among\nall unique recombination and SNP events")+
+  ylab("Recombinant Fraction\namong all unique\nrecombination and SNP events")+
   scale_colour_manual(values=rev(Colours))+
   theme(legend.text=element_text(face = "bold"),
     title = element_text(face = "bold"),
@@ -309,7 +312,7 @@ subplot1.df%>%
 
 subplot1%>%subset(Type=="Del")%>%mutate(length=End-Start)->DVGs
 
-DVGs%>%dplyr::select(Start,End,Segment)%>%distinct()%>%nrow()%>%paste0("N unique delVGs = ",.)%>%print()
+DVGs%>%dplyr::select(Start,End,Segment)%>%distinct()%>%nrow()%>%paste0("N unique delVGs = ",.)%>%write.table(file=SaveNdels,col.names=F,row.names=F)
 
 DVGs$Segment<-factor(DVGs$Segment,levels=c("PB2","PB1","PA","HA",
                                                     "NP","NA","MP","NS"))
