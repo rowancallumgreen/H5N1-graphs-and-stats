@@ -10,7 +10,7 @@ editor_options:
 #| label: FileLocations
 
 #For sockeye
-"/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/DVGness_MP/CloneCoverage/avian-influenza/variants/CompiledVariants_16Apr26/Variants_compiled2.tsv"->VariantsLocation
+
 "/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/file.csv"->RecombLocation
 "/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/FluDVG_Dataset_Report_22Sept25_HostGroups.tsv"->ReportLocation
 "/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/H5N1_base_reference.csv"->ReferenceLocation
@@ -19,8 +19,6 @@ editor_options:
 "/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/DVGness_MP/CloneCoverage/FluDVG/Mismatches_11March26/CountSnpsOver2.txt"->VariantsLocation2
 "/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/DVGness_MP/CloneCoverage/FluDVG/Mismatches_11March26/CountSnpsOver10.txt"->VariantsLocation10
 "/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/DVGness_MP/CloneCoverage/FluDVG/Mismatches_11March26/CountSnpsOver20.txt"->VariantsLocation20
-
-"/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/Biomarkers.csv"->Biomarker
 
 "/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/100_depth_SRAs.txt"->filt_100_depth_SRAs
 
@@ -38,7 +36,6 @@ if(grepl('GitHub',WD)){
  "FluDVG_Dataset_Report_22Sept25_HostGroups.tsv"->ReportLocation
  "H5N1_base_reference.csv"->ReferenceLocation
  "CountSnpsOver10.txt"->MismatchesLocation
- "Biomarkers.csv"->Biomarker
  "100_depth_SRAs.txt"->filt_100_depth_SRAs
  "N_unique_dels.txt"->SaveNdels
 }
@@ -99,9 +96,7 @@ read.table(filt_100_depth_SRAs,
             col.names="SRR")->filt_100_depth_SRAs
 
 #This can be run with the small test file file_sample_250k.csv or the full file.csv
-read_csv(Biomarker)->Biomarkers
-Biomarkers$Segment<-factor(Biomarkers$Segment,levels =c("PB2","PB1","PA","HA",
-                                                    "NP","NA","MP","NS"))
+
 data.table::fread(RecombLocation)->recombdata
 
 #Adding info columns to the df
@@ -449,7 +444,6 @@ ggplot(recombs_onlysingle_over5reads,
   guides(fill=guide_colorbar(theme = theme(
   legend.key.width  = unit(60, "lines"),
   legend.key.height = unit(3, "lines"))))+
-  #geom_point(shape=8,data=Biomarkers,stroke=2)+
     theme(legend.position="bottom")->HeatMapPlot_yellowF
 
 ggsave("FinalHeatMap_ViridisMagma_over5reads_unlinked.png",HeatMapPlot_yellowF,
