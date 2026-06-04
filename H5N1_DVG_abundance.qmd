@@ -90,8 +90,7 @@ read_csv("FluDVG_Dataset_Report_22Sept25_HostGroups_3DVGmethods.csv")->report3
 
 read_csv("H5N1_base_reference.csv",na=c(""))->RefLengths
 RefLengths%<>%arrange(Length)
-#Filtering for coverage > read length (~150) requires more reads than the length of the segment
-#~2000 fail this
+#Filtering for coverage > 100x
 report3%<>%mutate(Coverage100=MeanDepth_HA>100&
                               MeanDepth_NA>100&
                               MeanDepth_NP>100&
@@ -137,7 +136,7 @@ report4%>%dplyr::select(HostGroup,VirusGenotype,starts_with("DVG_abundance_"),
   subset(DVG_abundance_locSelf_random>0&DVG_abundance_locSelf_random<100)->modDat
 modDat%<>%mutate(DVGness=DVG_abundance_locSelf_random/100)#convert from percent to frequency
 
-#Get the overall mean DVG abundance
+#Get the overall median DVG abundance
 test_logit_null <- betareg(DVGness ~ 1, 
                       data = modDat,link="logit")
 
@@ -602,7 +601,7 @@ compDVGnessv2.h%>%subset(grepl("Canids",A)|
                            grepl("Canids",B))->canidcomps
 canidcomps$estimate2<-canidcomps$estimate
 canidcomps$estimate2[grepl("Canids",catcomps$B)]<-(-canidcomps$estimate[grepl("Canids",canidcomps$B)])
-#now all estimate2 s are Cat - other
+#now all estimate2 s are Canid - other
 
 canidcomps$estimate2[canidcomps$VirusGenotype=="B3.13"]%>%quantile(c(.25,.5,.75))
 canidcomps$estimate2[canidcomps$VirusGenotype=="D1.1"]%>%quantile(c(.25,.5,.75))
@@ -1045,7 +1044,7 @@ Host_PB1_effect$emmeans%>%as.data.frame()%>%
 
 ```{r}
 #| label: average coverage by segment length
-
+#This chunk needs updating now we have the actual coverage depth stats in the report
 report3%>%
   dplyr::select(Run,starts_with("ReadCounts:"))%>%
   pivot_longer(cols=starts_with("ReadCounts:"),
