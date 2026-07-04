@@ -8,6 +8,7 @@ author: "Rowan Green"
 ```{r}
 #| label: libraries & plot options
 
+library(ggeffects)
 library(tidyverse)
 library(magrittr)
 library(Matrix)
@@ -44,7 +45,7 @@ options(ggplot2.discrete.colour= list(c("red", "blue"),
         ggplot2.discrete.fill= list(c("red", "blue"), 
                                       vals,
                                       colors()))
-update_theme(axis.title = element_text(face = "bold"),
+ggplot2::update_theme(axis.title = element_text(face = "bold"),
     axis.text = element_text(face = "bold"),
     legend.title = element_text(face = "bold"),
     legend.text = element_text(face = "bold"),
