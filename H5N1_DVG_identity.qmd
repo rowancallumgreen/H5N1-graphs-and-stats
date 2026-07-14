@@ -63,8 +63,7 @@ library(grid)
 library(data.table)
 library(dtplyr)
 library(ggplot2)
-theme_set(theme_bw(base_family="mono",
-                   base_size=60))
+theme_set(theme_bw())
 pnw_palette("Shuksan2",5)->C1
 
 pnw_palette("Sunset2",5)->C2
@@ -151,7 +150,7 @@ SegLengths%<>%arrange(Length)
 
 report%>%subset(Run%in%filt_100_depth_SRAs$SRR)->report_coverage100
 
-#Only use things with 100 coverage depth?
+#Only use samples/segments with 100x coverage depth?
 subplot1%<>%subset(Sample%in%report_coverage100$Run)
 PerSampleTypeSegment%<>%subset(Sample%in%report_coverage100$Run)
 recombdata%<>%subset(Sample%in%report_coverage100$Run)
@@ -205,22 +204,12 @@ AllVariants$Segment<-factor(AllVariants$Segment,levels =c("PB2","PB1","PA","HA",
 
 ggplot(AllVariants,
        aes(Segment,delVG_of_all))+
-  geom_boxplot(aes(fill=Segment),linewidth=2)+
-  geom_hline(yintercept=0.5,lwd=2,lty=2)+
+  geom_boxplot(aes(fill=Segment),linewidth=1)+
+  geom_hline(yintercept=0.5,lwd=1,lty=2)+
   scale_fill_manual(values=rev(Colours))+
-  ylab("Recombination events as a\nfraction of all mutations")+
-  #ggtitle("Nreads>5 (non syn SNPS vs delVGs)\nP<0.05")+
-  theme(legend.text=element_text(face = "bold"),
-    title = element_text(face = "bold"),
-    axis.title = element_text(face = "bold"),
-    plot.tag=element_text(face = "bold"),
-    legend.position = 'none',
-    axis.text = element_text(face = "bold"),
-    strip.text = element_text(face = "bold"),# For facet labels
-    strip.background = element_rect(fill = "white", color = "black"))->figXA
+  ylab("Recombination events as a\nfraction of all mutations")->figXA
 
 #Making a supplement of median Recombinant Fraction by cutoff
-
 AllVariants$Cutoff<-5
 c(VariantsLocation2,VariantsLocation10,VariantsLocation20)->VariantFiles
 c(2,10,20)->Cutoff
@@ -261,13 +250,13 @@ ggplot(VariantQuantiles,aes(Cutoff,q2))+
   geom_line(aes(col=Segment))+
   ylab("Recombinant Fraction\namong all unique\nrecombination and SNP events")+
   scale_colour_manual(values=rev(Colours))+
-  theme(legend.text=element_text(face = "bold"),
-    title = element_text(face = "bold"),
-    axis.title = element_text(face = "bold"),
-    plot.tag=element_text(face = "bold"),
-    axis.text = element_text(face = "bold"),
-    strip.text = element_text(face = "bold"),# For facet labels
-    strip.background = element_rect(fill = "white", color = "black"))+
+  #theme(legend.text=element_text(face = "bold"),
+  #  title = element_text(face = "bold"),
+  #  axis.title = element_text(face = "bold"),
+  #  plot.tag=element_text(face = "bold"),
+  #  axis.text = element_text(face = "bold"),
+  #  strip.text = element_text(face = "bold"),# For facet labels
+  #  strip.background = element_rect(fill = "white", color = "black"))+
   scale_x_log10(breaks=c(2,5,10,20))+
   geom_line(aes(col=Segment,y=q1),lty=2)+
   geom_line(aes(col=Segment,y=q3),lty=2)->SupFigSNP
@@ -286,20 +275,20 @@ subplot1%>%dplyr::group_by(Type,Segment)%>%dplyr::summarise(totalJfreq=sum(Jfreq
 subplot1.df$Segment<-factor(subplot1.df$Segment,levels=c("PB2","PB1","PA","HA",
                                                     "NP","NA","MP","NS","Mixed"))
 subplot1.df%>%
-  ggplot(aes(Type,totalJfreq,fill=Segment))+
-  geom_point(x=NA)+
-  geom_col()+
+  ggplot(aes(Type,totalJfreq))+
+  #geom_point(x=NA)+
+  geom_col(aes(fill=Segment))+
   scale_fill_manual(values=c(rev(Colours),'grey'))+
   scale_x_discrete(limits=c("Del","Cpb","Multi-Segment","Dup"))+
   ylab("Total abundance (summed Jfreq)")+
-  theme(legend.text=element_text(face = "bold"),
-    title = element_text(face = "bold"),
-    axis.title = element_text(face = "bold"),
-    plot.tag=element_text(face = "bold"),
-    axis.text = element_text(face = "bold"),
-    strip.text = element_text(face = "bold"),# For facet labels
-    strip.background = element_rect(fill = "white", color = "black"))+ 
-  guides(fill = guide_legend(override.aes = list(size = 15,shape=15)))->figXB
+  #theme(legend.text=element_text(face = "bold"),
+  #  title = element_text(face = "bold"),
+  #  axis.title = element_text(face = "bold"),
+  #  plot.tag=element_text(face = "bold"),
+  #  axis.text = element_text(face = "bold"),
+  #  strip.text = element_text(face = "bold"),# For facet labels
+  #  strip.background = element_rect(fill = "white", color = "black"))+ 
+  guides(fill = guide_legend(override.aes = list(size = 1,shape=23)))->figXB
 ```
 
 ```{r}
@@ -330,32 +319,32 @@ SumJfreq2$Segment<-factor(SumJfreq2$Segment,levels=c("PB2","PB1","PA","HA",
                                                     "NP","NA","MP","NS"))
 
 ggplot(SumJfreq2,aes(Segment,totalJfreqQ,fill=DeletedQuartile))+geom_col()+
-  ylab(expression(bold("Total deletion abundance")))+
+  ylab(expression("Total deletion abundance"))+
   scale_fill_manual(values=shorttolong,name="Deleted\nProportion")+
   theme(legend.position="none",
-        legend.text=element_text(face = "bold"),
-    title = element_text(face = "bold"),
-    axis.title = element_text(face = "bold"),
-    plot.tag=element_text(face = "bold"),
-    axis.text = element_text(face = "bold"),
-    strip.text = element_text(face = "bold"),# For facet labels
-    strip.background = element_rect(fill = "white", color = "black"))->figXC
+        #legend.text=element_text(face = "bold"),
+    #title = element_text(face = "bold"),
+    #axis.title = element_text(face = "bold"),
+    #plot.tag=element_text(face = "bold"),
+    #axis.text = element_text(face = "bold"),
+    #strip.text = element_text(face = "bold"),# For facet labels
+    #strip.background = element_rect(fill = "white", color = "black")
+    )->figXC
 
 
 ggplot(SumJfreq2,aes(Segment,totalJfreqQ/totalJfreq,fill=DeletedQuartile))+
   geom_point(x=NA)+
   geom_col()+
-  ylab(expression(bold("Proportion of deletion abundance")))+
+  ylab(expression("Proportion of deletion abundance"))+
   scale_fill_manual(values=shorttolong,name="Proportion of\nCoding Sequence\nDeleted")+
-  theme(legend.text=element_text(face = "bold"),
-    title = element_text(face = "bold"),
-    axis.title = element_text(face = "bold"),
-    plot.tag=element_text(face = "bold"),
-    axis.text = element_text(face = "bold"),
-    strip.text = element_text(face = "bold"),# For facet labels
-    strip.background = element_rect(fill = "white", color = "black"))+ 
-  guides(fill = guide_legend(override.aes = list(size = 15,shape=15)))->figXD
-
+  #theme(legend.text=element_text(face = "bold"),
+  #  title = element_text(face = "bold"),
+  #  axis.title = element_text(face = "bold"),
+  #  plot.tag=element_text(face = "bold"),
+  #  axis.text = element_text(face = "bold"),
+  #  strip.text = element_text(face = "bold"),# For facet labels
+  #  strip.background = element_rect(fill = "white", color = "black"))+ 
+  guides(fill = guide_legend(override.aes = list(size = 1,shape=15)))->figXD
 
 grid.arrange(figXB+labs(tag="A"),figXC+labs(tag="B"),figXD+labs(tag="C"),figXA+labs(tag="D"),widths=c(1.2,1),nrow=2)->subplots
 ggsave("H5_subplots_heatmap.ABCD.png",subplots,width=45,height=41,units="in",limitsize = FALSE)
@@ -367,19 +356,20 @@ ggsave("H5_subplots_heatmap.ABCD.png",subplots,width=45,height=41,units="in",lim
 #DVGs2%>%head()
 DVGs2$Segment<-factor(DVGs2$Segment,levels=c("PB2","PB1","PA","HA",
                                                     "NP","NA","MP","NS"))
-ggplot(DVGs2,aes(propDeleted,Jfreq))+geom_point(shape='.')+
+ggplot(DVGs2,aes(propDeleted,Jfreq))+geom_point(shape='.',alpha=.5)+
   facet_wrap(~Segment,ncol=4)+
   scale_x_continuous(breaks=c(0,25,50,75,100)/100,
                      labels=c("0","25","50","75","100"),
-                     name="Proportion of CDS deleted (%)")+
+                     name="Proportion of CDS deleted (%)",
+                     limits=c(-0.05,1.10))+
   theme(panel.grid.minor.y = element_blank(),
-    axis.title = element_text(face = "bold"),
-    axis.text = element_text(face = "bold"),
-    legend.title = element_text(face = "bold.italic"),
-    legend.text = element_text(face = "bold"),
-    strip.background = element_rect(fill='white'),
-    plot.tag = element_text(face = "bold"),
-    strip.text = element_text(face = "bold") # For facet labels
+    #axis.title = element_text(face = "bold"),
+    #axis.text = element_text(face = "bold"),
+    #legend.title = element_text(face = "bold.italic"),
+    #legend.text = element_text(face = "bold"),
+    #strip.background = element_rect(fill='white'),
+    #plot.tag = element_text(face = "bold"),
+    #strip.text = element_text(face = "bold") # For facet labels
   )->Horns
 ggsave("SupHorns.png",Horns,width=50,height=21,units="in",limitsize = FALSE)
 ```
@@ -431,19 +421,19 @@ ggplot(recombs_onlysingle_over5reads,
   #scale_fill_gradientn(colours=c('white','darkblue'),trans="log10")+
   facet_wrap(~Segment,scales="free",ncol=4)+
   geom_abline(intercept=0,slope=1,lty=2,lwd=2)+
-  theme(legend.text=element_text(face = "bold"),
-    title = element_text(face = "bold"),
-    axis.title = element_text(face = "bold"),
-    axis.text = element_text(face = "bold"),
-    strip.text = element_text(face = "bold"),# For facet labels
-    strip.background = element_rect(fill = "white", color = "black"))+ 
+  #theme(legend.text=element_text(face = "bold"),
+  #  title = element_text(face = "bold"),
+  #  axis.title = element_text(face = "bold"),
+  #  axis.text = element_text(face = "bold"),
+  #  strip.text = element_text(face = "bold"),# For facet labels
+  #  strip.background = element_rect(fill = "white", color = "black"))+ 
   scale_fill_viridis_c(option = "magma",trans='log10',
                        breaks=c(10,10000),
                        labels=c("10","10,000"),
                        name="Read Count") +
   guides(fill=guide_colorbar(theme = theme(
-  legend.key.width  = unit(60, "lines"),
-  legend.key.height = unit(3, "lines"))))+
+  legend.key.width  = unit(12, "lines"),
+  legend.key.height = unit(.5, "lines"))))+
     theme(legend.position="bottom")->HeatMapPlot_yellowF
 
 ggsave("FinalHeatMap_ViridisMagma_over5reads_unlinked.png",HeatMapPlot_yellowF,
@@ -481,25 +471,26 @@ ggplot(CombinedSummaryTab,aes(Start,End))+
   geom_point(alpha=0.2,shape='.')+
   scale_x_continuous(n.breaks = 4)+
   scale_y_continuous(n.breaks = 4)+
-  theme(legend.text=element_text(face = "bold"),
-    title = element_text(face = "bold"),
-    axis.title = element_text(face = "bold"),
-    axis.text = element_text(face = "bold"),
-    strip.text = element_text(face = "bold"),# For facet labels
-    strip.background = element_rect(fill = "white", color = "black"))+
+  #theme(legend.text=element_text(face = "bold"),
+   # title = element_text(face = "bold"),
+   # axis.title = element_text(face = "bold"),
+   # axis.text = element_text(face = "bold"),
+   # strip.text = element_text(face = "bold"),# For facet labels
+   # strip.background = element_rect(fill = "white", color = "black"))+
     facet_wrap(~Facet,scales="free",ncol=2)->unlpng.1.u
 ggsave("unlpng.1.u.png",unlpng.1.u,width=18,height=36,units="in")
 
 #This barplot is N events linked vs unlinked 
 LinkageEventsSummary%>%ggplot(aes(Type,n,fill=linked))+
   geom_col()+facet_wrap(~Segment,ncol=1)+
-  theme(legend.text=element_text(face = "bold"),
-        legend.position="none",
-    title = element_text(face = "bold"),
-    axis.title = element_text(face = "bold"),
-    axis.text = element_text(face = "bold"),
-    strip.text = element_text(face = "bold"),# For facet labels
-    strip.background = element_rect(fill = "white", color = "black"))+
+  theme(#legend.text=element_text(face = "bold"),
+        legend.position="none"#,
+    #title = element_text(face = "bold"),
+    #axis.title = element_text(face = "bold"),
+    #axis.text = element_text(face = "bold"),
+    #strip.text = element_text(face = "bold"),# For facet labels
+    #strip.background = element_rect(fill = "white", color = "black")
+    )+
   ylab("Unique Events")+
   scale_x_discrete(name="Class")+
   scale_fill_discrete(name="")->side1
@@ -510,12 +501,12 @@ LinkageEventsSummary%>%dplyr::group_by(Segment,Type)%>%dplyr::summarise(totalN=s
 
 LinkageEventsSummary2%>%ggplot(aes(Type,n/totalN))+
   geom_col(aes(fill=linked))+facet_wrap(~Segment,ncol=1)+
-  theme(legend.text=element_text(face = "bold"),
-    title = element_text(face = "bold"),
-    axis.title = element_text(face = "bold"),
-    axis.text = element_text(face = "bold"),
-    strip.text = element_text(face = "bold"),# For facet labels
-    strip.background = element_rect(fill = "white", color = "black"))+
+  #theme(legend.text=element_text(face = "bold"),
+  #  title = element_text(face = "bold"),
+  #  axis.title = element_text(face = "bold"),
+  #  axis.text = element_text(face = "bold"),
+  #  strip.text = element_text(face = "bold"),# For facet labels
+  #  strip.background = element_rect(fill = "white", color = "black"))+
   ylab("Proportion of Unique Events")+
   scale_x_discrete(name="Class")+
   scale_fill_discrete(name="")->side2
@@ -534,13 +525,14 @@ recombdata2$Segment<-factor(str_split_i(recombdata2$Library2,"_",3),
 recombdata2%>%dplyr::group_by(Type,Segment,linked)%>%tally()->recombdata2_tally
 recombdata2_tally%>%ggplot(aes(Type,n,fill=linked))+
   geom_col()+facet_wrap(~Segment,ncol=1)+
-  theme(legend.text=element_text(face = "bold"),
+  theme(#legend.text=element_text(face = "bold"),
         legend.position="none",
-    title = element_text(face = "bold"),
-    axis.title = element_text(face = "bold"),
-    axis.text = element_text(face = "bold"),
-    strip.text = element_text(face = "bold"),# For facet labels
-    strip.background = element_rect(fill = "white", color = "black"))+
+    #title = element_text(face = "bold"),
+    #axis.title = element_text(face = "bold"),
+    #axis.text = element_text(face = "bold"),
+    #strip.text = element_text(face = "bold"),# For facet labels
+    #strip.background = element_rect(fill = "white", color = "black")
+    )+
   ylab("Reads")+
   scale_x_discrete(name="Class")+
   scale_fill_discrete(name="")->side3
@@ -551,13 +543,14 @@ recombdata2_tally%>%dplyr::group_by(Segment,Type)%>%dplyr::summarise(totalN=sum(
 
 recombdata2_tally2%>%ggplot(aes(Type,n/totalN))+
   geom_col(aes(fill=linked))+facet_wrap(~Segment,ncol=1)+
-  theme(legend.text=element_text(face = "bold"),
+  theme(#legend.text=element_text(face = "bold"),
         legend.position="none",
-    title = element_text(face = "bold"),
-    axis.title = element_text(face = "bold"),
-    axis.text = element_text(face = "bold"),
-    strip.text = element_text(face = "bold"),# For facet labels
-    strip.background = element_rect(fill = "white", color = "black"))+
+    #title = element_text(face = "bold"),
+   # axis.title = element_text(face = "bold"),
+   # axis.text = element_text(face = "bold"),
+   # strip.text = element_text(face = "bold"),# For facet labels
+    #strip.background = element_rect(fill = "white", color = "black")
+   )+
   ylab("Proportion of Reads")+
   scale_x_discrete(name="Class")+
   scale_fill_discrete(name="")->side4
@@ -580,4 +573,23 @@ subplot1%>%subset(Type=="Del")%>%dplyr::group_by(Sample)%>%
 write_csv(HighestJfreq,"HighestJfreq.csv")
 write_csv(HighestJfreqDel,"HighestJfreqDel.csv")
 
+```
+
+```{r}
+#| label: Save all plots to RData for aesthetic editing
+
+save(SupFigSNP, subplots, Horns,
+     HeatMapPlot_yellowF,
+     FullFig2,
+     unlpng.1.u,
+     side1,
+     side2,
+     side3,
+     side4,
+     figXA,figXB,figXC,figXD,
+     mainlinkagething,
+     file = "Figures_H5N1_Identity.RData")
+
+library(cgwtools)
+resave(figXA,file = "Figures_H5N1_Identity.RData")
 ```
