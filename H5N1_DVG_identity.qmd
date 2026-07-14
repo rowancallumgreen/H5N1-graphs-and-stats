@@ -590,6 +590,5 @@ save(SupFigSNP, subplots, Horns,
      mainlinkagething,
      file = "Figures_H5N1_Identity.RData")
 
-library(cgwtools)
-resave(figXA,file = "Figures_H5N1_Identity.RData")
+
 ```
