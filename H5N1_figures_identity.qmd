@@ -9,6 +9,7 @@ editor: visual
 
 library(tidyverse)
 library(gridExtra)
+library(cowplot)
 #library(ragg)
 theme_set(theme_bw(base_family="Arial",
                    base_size=10))
@@ -30,16 +31,28 @@ load("Figure2Cols_H5N1_Identity.RData")
 
 #ggsave("H5_SupFigSNP.pdf",SupFigSNP,width=18/2,height=13.5/2,units="cm",device = cairo_pdf,dpi=300)
 
-grid.arrange(figXB+labs(tag="A"),figXC+labs(tag="B"),figXD+labs(tag="C"),figXA+labs(tag="D")+guides(fill='none'),widths=c(1.4,1),nrow=2)->subplots
+cowplot::get_legend(figXB)->leg_seg
+cowplot::get_legend(figXC)->leg_len
+
+grid.arrange(figXB+labs(tag="A")+guides(fill='none'),
+             
+             figXC+labs(tag="B")+guides(fill='none'),
+             
+             widths=c(1,1),nrow=1)->subplots
+
+grid.arrange(figXA+labs(tag="C")+guides(fill='none'),
+             leg_seg,
+             leg_len,
+             widths=c(2,1,1),nrow=1)->legends
 
 ggsave("H5_subplots_heatmap.ABCD.pdf",subplots,width=18,height=16.4,units="cm",device = cairo_pdf,dpi=300)
 
 #ggsave("SupHorns.pdf",Horns,width=18,height=7.56,units="cm",device = cairo_pdf,dpi=300)
 
-grid.arrange(subplots,HeatMapPlot_yellowF+labs(tag="E"),ncol=1,heights=c(3,2))->FullFig2
+grid.arrange(subplots,legends,HeatMapPlot_yellowF+labs(tag="D"),ncol=1,heights=c(2,2,2))->FullFig2
 
 ggsave("Figure2Full_heatmap_over5reads_unlinked.pdf",FullFig2,
-       width=18,height=26,units="cm",device = cairo_pdf,dpi=300)
+       width=18,height=25,units="cm",device = cairo_pdf,dpi=300)
 
 #grid.arrange(unlpng.1.u,side3,side4,side1,side2,ncol=5,widths=c(2,1,1,1,1.7))->mainlinkagething
 

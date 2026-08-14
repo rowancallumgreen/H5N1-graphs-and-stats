@@ -45,6 +45,7 @@ if(grepl('GitHub',WD)){
 #| label: libraries etc
 
 #This script makes a comparison boxplot of nsSNPs vs recombination events
+#This script prints the number of distinct delVGs identified following filtering
 #This script makes a barplot and heatmap of all recombination events
 #This script makes the devils horns plot of deletion length ~ Jfreq
 #This script makes plots of all large del and dup events by linkage status
@@ -182,6 +183,7 @@ return(SNP_overxread_count)
 ReadVariants(VariantsLocation5)->AllSnp
   
 subplot1%>%subset(n>5)%>%
+  subset(Type=="Del")%>%
   dplyr::rename(Run=Sample)%>%
   dplyr::group_by(Run,Segment)%>%
   tally()%>%
@@ -204,10 +206,10 @@ AllVariants$Segment<-factor(AllVariants$Segment,levels =c("PB2","PB1","PA","HA",
 
 ggplot(AllVariants,
        aes(Segment,delVG_of_all))+
-  geom_boxplot(aes(fill=Segment),linewidth=1)+
-  geom_hline(yintercept=0.5,lwd=1,lty=2)+
+  geom_boxplot(aes(fill=Segment),linewidth=.5)+
+  geom_hline(yintercept=0.5,lwd=.5,lty=2)+
   scale_fill_manual(values=rev(Colours))+
-  ylab("Recombination events as a\nfraction of all mutations")->figXA
+  ylab("Proportion of unique delVGs vs\nunique SNPs per sample")->figXA
 
 #Making a supplement of median Recombinant Fraction by cutoff
 AllVariants$Cutoff<-5
@@ -274,13 +276,18 @@ ggsave("H5_SupFigSNP.png",SupFigSNP,width=28,height=21,units="in",limitsize = FA
 subplot1%>%dplyr::group_by(Type,Segment)%>%dplyr::summarise(totalJfreq=sum(Jfreq))->subplot1.df
 subplot1.df$Segment<-factor(subplot1.df$Segment,levels=c("PB2","PB1","PA","HA",
                                                     "NP","NA","MP","NS","Mixed"))
+
+subplot1.df%<>%
+  dplyr::ungroup()%>%
+  mutate(PropAllEventsJfreq=totalJfreq/sum(totalJfreq))
+
 subplot1.df%>%
-  ggplot(aes(Type,totalJfreq))+
+  ggplot(aes(Type,PropAllEventsJfreq))+
   #geom_point(x=NA)+
   geom_col(aes(fill=Segment))+
   scale_fill_manual(values=c(rev(Colours),'grey'))+
   scale_x_discrete(limits=c("Del","Cpb","Multi-Segment","Dup"))+
-  ylab("Total abundance (summed Jfreq)")+
+  ylab("Proportion of normalised DVG abundance")+
   #theme(legend.text=element_text(face = "bold"),
   #  title = element_text(face = "bold"),
   #  axis.title = element_text(face = "bold"),
@@ -295,8 +302,8 @@ subplot1.df%>%
 #| label: barplots C&D - showing spread of DelVG types 
 
 subplot1%>%subset(Type=="Del")%>%mutate(length=End-Start)->DVGs
-
-DVGs%>%dplyr::select(Start,End,Segment)%>%distinct()%>%nrow()%>%paste0("N unique delVGs = ",.)%>%write.table(file=SaveNdels,col.names=F,row.names=F)
+DVGs%>%subset(n>4)%>%dplyr::select(Start,End,Segment)%>%distinct()%>%nrow()->DelVG_over4reads
+DVGs%>%dplyr::select(Start,End,Segment)%>%distinct()%>%nrow()%>%paste0("N unique delVGs = ",.,". N unique delVGs over 4 reads = ",DelVG_over4reads)%>%write.table(file=SaveNdels,col.names=F,row.names=F)
 
 DVGs$Segment<-factor(DVGs$Segment,levels=c("PB2","PB1","PA","HA",
                                                     "NP","NA","MP","NS"))
@@ -318,10 +325,17 @@ DVGs2%>%dplyr::group_by(Segment,DeletedQuartile)%>%dplyr::summarise(totalJfreqQ=
 SumJfreq2$Segment<-factor(SumJfreq2$Segment,levels=c("PB2","PB1","PA","HA",
                                                     "NP","NA","MP","NS"))
 
-ggplot(SumJfreq2,aes(Segment,totalJfreqQ,fill=DeletedQuartile))+geom_col()+
-  ylab(expression("Total deletion abundance"))+
-  scale_fill_manual(values=shorttolong,name="Deleted\nProportion")+
-  theme(legend.position="none",
+SumJfreq2%<>%
+  dplyr::ungroup()%>%
+  mutate(PropAllDelsJfreq=totalJfreqQ/sum(totalJfreqQ))
+
+ggplot(SumJfreq2,
+       aes(Segment,PropAllDelsJfreq,
+           fill=DeletedQuartile))+
+  geom_col()+
+  ylab(expression("Proportion of normalised delVG abundance"))+
+  scale_fill_manual(values=shorttolong,name="Proportion of\nCoding Sequence\nDeleted")+
+  theme(#legend.position="none",
         #legend.text=element_text(face = "bold"),
     #title = element_text(face = "bold"),
     #axis.title = element_text(face = "bold"),
@@ -331,11 +345,10 @@ ggplot(SumJfreq2,aes(Segment,totalJfreqQ,fill=DeletedQuartile))+geom_col()+
     #strip.background = element_rect(fill = "white", color = "black")
     )->figXC
 
-
 ggplot(SumJfreq2,aes(Segment,totalJfreqQ/totalJfreq,fill=DeletedQuartile))+
   geom_point(x=NA)+
   geom_col()+
-  ylab(expression("Proportion of deletion abundance"))+
+  ylab(expression("Within segment proportion of normalised delVG abundance"))+
   scale_fill_manual(values=shorttolong,name="Proportion of\nCoding Sequence\nDeleted")+
   #theme(legend.text=element_text(face = "bold"),
   #  title = element_text(face = "bold"),
@@ -346,12 +359,14 @@ ggplot(SumJfreq2,aes(Segment,totalJfreqQ/totalJfreq,fill=DeletedQuartile))+
   #  strip.background = element_rect(fill = "white", color = "black"))+ 
   guides(fill = guide_legend(override.aes = list(size = 1,shape=15)))->figXD
 
+ggsave("H5_PropCodingDel_1.png",figXD,width=7,height=5,units="in",limitsize = FALSE)
+
 grid.arrange(figXB+labs(tag="A"),figXC+labs(tag="B"),figXD+labs(tag="C"),figXA+labs(tag="D"),widths=c(1.2,1),nrow=2)->subplots
-ggsave("H5_subplots_heatmap.ABCD.png",subplots,width=45,height=41,units="in",limitsize = FALSE)
+#ggsave("H5_subplots_heatmap.ABCD.png",subplots,width=45,height#=41,units="in",limitsize = FALSE)
 ```
 
 ```{r}
-#| label: Devils horns plot
+#| label: Devils horns plot -- supplementary
 
 #DVGs2%>%head()
 DVGs2$Segment<-factor(DVGs2$Segment,levels=c("PB2","PB1","PA","HA",
@@ -420,7 +435,7 @@ ggplot(recombs_onlysingle_over5reads,
        aes(Start,End))+geom_bin2d(binwidth=30)+
   #scale_fill_gradientn(colours=c('white','darkblue'),trans="log10")+
   facet_wrap(~Segment,scales="free",ncol=4)+
-  geom_abline(intercept=0,slope=1,lty=2,lwd=2)+
+  geom_abline(intercept=0,slope=1,lty=2,lwd=.5)+
   #theme(legend.text=element_text(face = "bold"),
   #  title = element_text(face = "bold"),
   #  axis.title = element_text(face = "bold"),
@@ -430,7 +445,7 @@ ggplot(recombs_onlysingle_over5reads,
   scale_fill_viridis_c(option = "magma",trans='log10',
                        breaks=c(10,10000),
                        labels=c("10","10,000"),
-                       name="Read Count") +
+                       name="Total Read Count") +
   guides(fill=guide_colorbar(theme = theme(
   legend.key.width  = unit(12, "lines"),
   legend.key.height = unit(.5, "lines"))))+

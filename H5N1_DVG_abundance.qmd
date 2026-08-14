@@ -211,7 +211,7 @@ ggplot(AllDVGnessMethods_max.copack%>%subset(!grepl('assortative',Method)) ,
   geom_hline(yintercept=10)+
   geom_line()+
   xlab("Rank Percentile")+
-  ylab("DVG Abundance (%)")+
+  ylab("DelVG Fraction of Sample (%)")+
   scale_fill_manual(values=c( "#3969AC" , "#11A579","#E68310"),
                       name="Method",
                       breaks=rev(c("DVG_abundance_corNS_random",
@@ -367,19 +367,93 @@ ggplot(report3.allmeth.plot,
   scale_y_continuous(breaks=seq(0,100,by=20))+
   theme(
     strip.text = element_text(size=6))+
-  labs(tag="C")->fig3sub
+  labs(tag="C")->fig3sub_old
+  
+#Plot each host group with DVG abundance by segment
+#data setup
+report3.allmeth.plot%>%
+  subset(Method=="DVG_abundance_locSelf_random")%>%
+  dplyr::select(Facet,starts_with("DVGness_locSelf"),
+                DVG_abundance)->report3.bysegment.locSelf.plot
+
+report3.bysegment.locSelf.plot%<>%pivot_longer(cols=c(#DVG_abundance,
+                                                      starts_with("DVGness_locSelf")),
+                                               names_to="Segment",
+                                               values_to="DVGness_locSelf")
+report3.bysegment.locSelf.plot%<>% 
+  dplyr::arrange(dplyr::desc(DVGness_locSelf),Segment,Facet)%>%
+  dplyr::ungroup()%>%
+  dplyr::group_by(Segment,Facet)%>%
+  dplyr::mutate(rank = dplyr::row_number())
+
+report3.bysegment.locSelf.plot%<>%dplyr::mutate(max=n())
+report3.bysegment.locSelf.plot%<>%mutate(Segment=str_split_i(Segment,"_",3))
+ggplot(report3.bysegment.locSelf.plot,
+       aes(100*rank/max,
+           DVGness_locSelf,
+           col=Segment))+
+  facet_wrap(~Facet)+
+  geom_line()+
+  geom_hline(yintercept=10)+
+  xlab("Rank Percentile")+
+  ylab("DelVG Fraction of Segment (%)")+
+  scale_colour_manual(values=rev(Colours),
+                      breaks=c("PB2","PB1","PA","HA",
+                                                    "NP","NA","MP","NS"))+
+  scale_y_continuous(breaks=seq(0,100,by=20))+
+  theme(
+    strip.text = element_text(size=6))+
+  labs(tag="D")->fig3sub
+
+ggplot(report3.allmeth.plot%>%
+         subset(Method=="DVG_abundance_locSelf_random"),
+       aes(100*rank/max,
+           DVG_abundance,
+           col=Facet))+
+  geom_rect(data=text.1%>%subset(Method=="DVG_abundance_locSelf_random") ,
+            inherit.aes=F,
+            aes(ymin=-Inf,ymax=10,
+                xmin=lower_CI,
+                xmax=upper_CI,
+                fill=FacetFct),
+            alpha=0.4)+
+  geom_rect(data=text.1%>%subset(Method=="DVG_abundance_locSelf_random") ,
+            inherit.aes=F,
+            aes(ymin=-Inf,ymax=10,
+                xmin=lower_CI,
+                xmax=upper_CI,
+                fill=FacetFct,
+                col=FacetFct),
+            alpha=0.4)+
+  geom_line()+
+  geom_hline(yintercept=10)+
+  xlab("Rank Percentile")+
+  ylab("DelVG Fraction of Sample (%)")+
+  scale_colour_manual(values=c('#1F77B4','#D62728','#FFE0B2','#FF7F0E','#E377C2','#FDB462'),
+                      name="Host Group & IAV Genotype")+
+  scale_fill_manual(values=c('#1F77B4','#D62728','#FFE0B2','#FF7F0E','#E377C2','#FDB462'),
+                      name="Host Group & IAV Genotype")+
+  scale_y_continuous(breaks=seq(0,100,by=20))+
+  theme(
+    strip.text = element_text(size=6))+
+  labs(tag="B")->fig3sub_6host
   
 
 ggplot(text.1,
        aes(as.numeric(Method),(value)))+
   geom_line(aes(group=FacetFct,col=FacetFct))+
-  geom_point(aes(fill=FacetFct),col='black',size=3,shape=21)+
+  geom_point(aes(fill=FacetFct,
+                 shape=FacetFct),
+             col='black',size=3)+
+  scale_shape_manual(values=c(21,24,24,21,24,22),
+                      name="Host Group & IAV Genotype"
+                     )+
   geom_errorbar(aes(ymin=lower_CI,ymax=upper_CI,
                     col=FacetFct),alpha=0.7,
                                width=0)+
-    scale_x_continuous(breaks=1:3,labels=c("NSG",
-"FG",
-"FL"  ),limits = c(0.7,3.3),minor_breaks = NULL)+theme(panel.grid.major.x=element_blank())+
+    scale_x_continuous(breaks=1:3,labels=c("NS adjusted",
+"Self adjusted",
+"Self Local adjusted"  ),limits = c(0.7,3.3),minor_breaks = NULL)+theme(panel.grid.major.x=element_blank())+
   
     xlab("DVG Abundance Method")+
   ylab("Prop (DVG abundance >10%)")+
@@ -387,14 +461,15 @@ ggplot(text.1,
                       name="Host Group & IAV Genotype")+
   scale_colour_manual(values=c('#1F77B4','#D62728','#FFE0B2','#FF7F0E','#E377C2','#FDB462'),
                       name="Host Group & IAV Genotype")+
-  labs(tag="B")->base_linecompare
+  labs(tag="C")->base_linecompare
 
-(fig3.n+base_linecompare)/fig3sub+                  
-  plot_layout(design = c(area(1, 1, 1, 1),
-                         area(2, 1, 2, 1)))->print3
+((fig3.n+fig3sub_6host+guides(fill='none',col='none'))/base_linecompare/fig3sub)->print3
 ggsave("Fig3_MultMethods.png",print3,units='in',width=28,height=14)
-ggsave("Fig3_MultMethods.pdf",print3,width=18,height=14,units="cm",device = cairo_pdf,dpi=300)
+ggsave("Fig3_MultMethods.pdf",print3,width=18,height=20,units="cm",device = cairo_pdf,dpi=300)
 
+#+                  
+#  plot_layout(design = c(area(1, 1, 1, 1),
+#                         area(2, 1, 2, 1))
 ```
 
 ```{r}
