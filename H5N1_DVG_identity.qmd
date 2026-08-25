@@ -607,3 +607,220 @@ save(SupFigSNP, subplots, Horns,
 
 
 ```
+
+```{r}
+#| label: multinomial of base composition at breakpoints
+
+#This is only run locally - if statement tests if local (T) or on HPC (F)
+if(grepl('GitHub',WD)){
+  
+  read_csv("B3.13_JuncCounts.csv")->Junc_B3.13
+  Junc_B3.13%<>%mutate(total_events=A+C+G+`T`+N)%>%
+    subset(total_events>100)
+  
+  Junc_B3.13%>%
+    pivot_longer(cols=c(A,C,G,`T`,N),
+                 names_to="base",
+                 values_to="count")->Junc_B3.13_long
+  
+  Junc_B3.13_long%<>%subset(base!="N")
+  Junc_B3.13_long%<>%mutate(POS=paste0("P_",position))
+  
+  Junc_B3.13_long$base%<>%as.factor()
+  Junc_B3.13_long$POS%<>%as.factor()
+  
+  library(brglm2)
+  
+  Junc_B3.13_long%>%subset(position>9&position<30&site=="Donor"&group!="All")->Junc_B3.13_donor_sub
+  
+  Junc_B3.13_donor_sub%>%dplyr::group_by(POS,base)%>%
+    dplyr::summarise(count=sum(count))->Junc_B3.13_donor_sub_sum
+  
+  br.mn.1 <- brmultinom(base ~ POS , weights = count,
+                data = Junc_B3.13_donor_sub_sum,
+                #contrasts = agresti_contrasts,
+                ref = 1,
+                type = "ML")
+  
+  br.mn.null <- brmultinom(base ~ 1 , weights = count,
+                        data = Junc_B3.13_donor_sub_sum,
+                        #contrasts = agresti_contrasts,
+                        ref = 1,
+                        type = "ML")
+  AIC(br.mn.null,br.mn.1)
+  
+  summary(br.mn.1)
+  
+  br.mn.1$fitted.values%>%as.data.frame()%>%tibble::rownames_to_column("posish")%>%pivot_longer(cols=-posish,names_to="base",values_to="prob")%>%subset(as.numeric(posish)%%4==0)%>%ggplot(aes(as.numeric(posish),prob,col=base))+geom_line()+scale_colour_brewer(palette="Set1")
+  
+  coef(br.mn.1)%>%as.data.frame()->Base_Pos
+  rownames(Base_Pos)->Base_Pos$BASE
+  Base_Pos%<>%pivot_longer(cols=-BASE,
+                           names_to="POS",
+                           values_to="Coef_rel_A")
+  Base_Pos$POS[Base_Pos$POS=="(Intercept)"]<-"POSP_10"
+  ggplot(Base_Pos,aes(as.numeric(as.factor(POS))-10,Coef_rel_A))+
+    geom_line(aes(col=BASE))+geom_vline(xintercept=0.5)
+    
+  
+  #keep groups
+  
+  contrasts <- list(POS = contr.treatment(levels(Junc_B3.13_donor_sub$POS), base = 1))
+  
+  br.mn.2 <- brmultinom(base ~ POS , weights = count,
+                        data = Junc_B3.13_donor_sub,
+                        #contrasts = contrasts,
+                        ref = 1,
+                        type = "ML")
+  
+  br.mn.3 <- brmultinom(base ~ POS + POS:group, weights = count,
+                        data = Junc_B3.13_donor_sub,
+                        #contrasts = agresti_contrasts,
+                        ref = 1,
+                        type = "ML")
+  broom::glance(br.mn.2)
+  broom::glance(br.mn.3)#lower AIC
+  
+  anova(update(br.mn.2, method = glm.fit),
+        update(br.mn.3, method = glm.fit))
+  
+  summary(br.mn.2)->br.mn.2_s
+  br.mn.2_s$coefficients%>%as.data.frame()->br.mn.2_s
+  rownames(br.mn.2_s)->br.mn.2_s$BASE
+  
+  br.mn.2_s%<>%
+    pivot_longer(cols=-BASE,
+                           names_to="POS",
+                           values_to="Coef_rel_A")
+  br.mn.2_s$POS[br.mn.2_s$POS=="(Intercept)"]<-"POSP_10"
+  
+  summary(br.mn.2)->br.mn.2_se
+  br.mn.2_se$standard.errors%>%as.data.frame()->br.mn.2_se
+  rownames(br.mn.2_se)->br.mn.2_se$BASE
+  
+  br.mn.2_se%<>%
+    pivot_longer(cols=-BASE,
+                 names_to="POS",
+                 values_to="Coef_rel_A")
+  br.mn.2_se$POS[br.mn.2_se$POS=="(Intercept)"]<-"POSP_10"
+  
+  br.mn.2_se%<>%dplyr::rename(Coef_rel_A_se=Coef_rel_A)
+  
+  br.mn.2_se%>%merge(br.mn.2_s,by=c("BASE","POS"))->br.mn.2_coef
+  
+  br.mn.2_coef%<>%mutate(OR_Adenine=exp(Coef_rel_A),
+             OR_Adenine_low=exp(Coef_rel_A-1.96*Coef_rel_A_se),
+             OR_Adenine_upp=exp(Coef_rel_A+1.96*Coef_rel_A_se))
+  br.mn.2_coef%<>%mutate(position=as.numeric(gsub("POSP_","",POS)))
+  br.mn.2_coef$position[br.mn.2_coef$position<20]<-br.mn.2_coef$position[br.mn.2_coef$position<20]-20
+  br.mn.2_coef$position[!br.mn.2_coef$position<20]<-br.mn.2_coef$position[!br.mn.2_coef$position<20]-19
+  
+  ggplot(br.mn.2_coef,aes(position,OR_Adenine))+
+    geom_line(aes(col=BASE))+
+    geom_ribbon(aes(ymin=OR_Adenine_low,ymax=OR_Adenine_upp,
+                    fill=BASE),alpha=0.4)+
+    scale_colour_brewer(palette="Set1")+
+    scale_fill_brewer(palette="Set1")+
+    annotate(geom="rect",xmin=-.5,xmax=.5,ymin=-Inf,ymax=Inf,
+             colour="white",fill="white")+
+    geom_vline(xintercept=0)
+  
+  #Repeat for model with host effect
+  
+  summary(br.mn.3)->br.mn.3_s
+  br.mn.3_s$coefficients%>%as.data.frame()->br.mn.3_s
+  rownames(br.mn.3_s)->br.mn.3_s$BASE
+  
+  br.mn.3_s%<>%
+    pivot_longer(cols=-BASE,
+                 names_to="POS_GROUP",
+                 values_to="Coef_rel_A")
+  br.mn.3_s$POS_GROUP[br.mn.3_s$POS_GROUP=="(Intercept)"]<-"POSP_10"
+  
+  br.mn.3_s$POS_GROUP[!grepl(":",br.mn.3_s$POS_GROUP)]<-
+    paste0(br.mn.3_s$POS_GROUP[!grepl(":",br.mn.3_s$POS_GROUP)],
+           ":groupCats")
+  
+  summary(br.mn.3)->br.mn.3_se
+  br.mn.3_se$standard.errors%>%as.data.frame()->br.mn.3_se
+  rownames(br.mn.3_se)->br.mn.3_se$BASE
+  
+  br.mn.3_se%<>%
+    pivot_longer(cols=-BASE,
+                 names_to="POS_GROUP",
+                 values_to="Coef_rel_A")
+  br.mn.3_se$POS_GROUP[br.mn.3_se$POS_GROUP=="(Intercept)"]<-"POSP_10"
+  
+  br.mn.3_se$POS_GROUP[!grepl(":",br.mn.3_se$POS_GROUP)]<-
+    paste0(br.mn.3_se$POS_GROUP[!grepl(":",br.mn.3_se$POS_GROUP)],
+           ":groupCats")
+  
+  br.mn.3_se%<>%dplyr::rename(Coef_rel_A_se=Coef_rel_A)
+  
+  br.mn.3_se%>%merge(br.mn.3_s,by=c("BASE","POS_GROUP"))->br.mn.3_coef
+  
+  br.mn.3_coef%<>%mutate(OR_Adenine=exp(Coef_rel_A),
+                         OR_Adenine_low=exp(Coef_rel_A-1.96*Coef_rel_A_se),
+                         OR_Adenine_upp=exp(Coef_rel_A+1.96*Coef_rel_A_se))
+  br.mn.3_coef%<>%mutate(POS=substr(POS_GROUP,1,7),
+                         GROUP=substr(POS_GROUP,14,nchar(POS_GROUP)))
+  br.mn.3_coef%<>%mutate(position=as.numeric(gsub("POSP_","",POS)))
+  br.mn.3_coef$position[br.mn.3_coef$position<20]<-br.mn.3_coef$position[br.mn.3_coef$position<20]-20
+  br.mn.3_coef$position[!br.mn.3_coef$position<20]<-br.mn.3_coef$position[!br.mn.3_coef$position<20]-19
+  
+  ggplot(br.mn.3_coef,aes(position,OR_Adenine))+
+    geom_line(aes(col=GROUP))+
+    facet_wrap(~BASE,nrow=3)+
+    geom_ribbon(aes(ymin=OR_Adenine_low,ymax=OR_Adenine_upp,
+                    fill=GROUP),alpha=0.4)+
+    #scale_colour_m(palette="Set1")+
+    #scale_fill_brewer(palette="Set1")+
+    annotate(geom="rect",xmin=-.5,xmax=.5,ymin=-Inf,ymax=Inf,
+             colour="white",fill="white")+
+    geom_vline(xintercept=0)+
+    scale_y_log10()
+  
+  ggplot(Junc_B3.13_donor_sub,aes(position,count/total_events))+
+    geom_line(aes(col=group))+
+    facet_wrap(~base)
+  
+  #Then - make 4 binomial models for each base
+  
+  Junc_B3.13_donor_sub%<>%mutate(isT=base=="T")
+  
+  
+  
+  #https://aosmith.rbind.io/2019/10/04/expanding-binomial-to-binary/
+  Junc_B3.13_donor_sub%>%subset(group%in%c("Shorebirds","Waterfowl",
+                                           "Perching Birds","Hawks",
+                                           "Landfowl: Turkeys","Cats"))->Junc_B3.13_donor_sub2
+                 
+  library(purrr)
+  Junc_B3.13_donor_sub2%<>%subset(isT==T)
+  binary_dat = pmap_dfr(Junc_B3.13_donor_sub2%>%
+                          dplyr::select(group, POS, count, total_events), 
+                        function(group, POS, count, total_events) {
+                          data.frame(POS = POS,
+                                     group = group,
+                                     isT = c( rep(1, count),
+                                               rep(0, total_events - count)))
+                        })
+  
+  glm(isT~POS+POS:group,data=binary_dat,
+      family = binomial(link = "logit"))->binom.T
+  library(emmeans)
+  emmeans(binom.T, pairwise ~  group|POS ,adjust="none",mode="response")->contrasts
+  
+  contrasts$contrasts%>%as.data.frame()->contrasts_T
+  contrasts_T$p.adj<-p.adjust(contrasts_T$p.value,method="fdr")
+  
+  ggplot(contrasts_T,aes(POS))+geom_bar(aes(fill=p.adj>0.05),col='darkgrey')+scale_fill_manual(values=c("black","white"))+geom_vline(xintercept=10.5,col='maroon',lwd=2)
+  
+  ggplot(contrasts_T,aes(POS,abs(estimate)))+
+    geom_boxplot()+
+    geom_point(shape=21,aes(fill=p.adj>0.05))+
+    scale_fill_manual(values=c("black","white"))
+}
+
+
+```
