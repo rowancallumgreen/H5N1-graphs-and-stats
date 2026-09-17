@@ -1,0 +1,258 @@
+---
+title: "JunctionMotifs"
+format: html
+editor: visual
+---
+
+```{r}
+#| label: libraries & data loading
+
+library(tidyverse)
+library(magrittr)
+library(VGAM)
+library(car)
+library(broom)
+library(rcompanion)
+library(multcomp)
+library(gridExtra)
+library(ggseqlogo)
+library(Biostrings)
+library(DescTools)
+
+list.files(path="JunctionMotifs",full.names=T)->Motifs
+
+motifdata<-tibble(File = Motifs)  %>%
+   mutate(Data = lapply(File, read_csv,col_names = T)) %>%
+   unnest(Data)%>%
+  mutate(Segment=basename(File)%>%str_split_i("_",2),
+         VirusGenotype=basename(File)%>%str_split_i("_",1))
+
+motifdata%<>%mutate(total_events=A+C+G+`T`)%>%
+  subset(total_events>100)
+
+motifdata%<>%subset(position>9&position<30)
+motifdata$position[motifdata$position<20]<-motifdata$position[motifdata$position<20]-20
+motifdata$position[!motifdata$position<20]<-motifdata$position[!motifdata$position<20]-19
+
+motifdata$position%>%table()
+```
+
+```{r}
+#| label: Select Groups for analysis & make logo plots
+
+motifdata%>%subset(!group%in%c("All","other"))->motif_group
+
+motif_group%>%
+  pivot_longer(cols=c(A,C,G,`T`),
+               names_to="base",
+               values_to="count")->motif_long
+max(motif_long$N/motif_long$total_events)
+#At no position in any group do Ns make up >3.2% of bases - should not be a major source of skew
+
+#baseline expectation should be normalised to genome wide nucleotide content for each segment - do this using the base reference
+
+readDNAStringSet("sequence.fasta")%>%as.data.frame()%>%
+  rownames_to_column("Name")->ref
+ref$Segment<-c("PB2","PB1","PA","HA","NP","NA","MP","NS")
+ref%<>%mutate(length=nchar(x))
+ref%<>%mutate(prop_A=str_count(x,"A")/length,
+              prop_C=str_count(x,"C")/length,
+              prop_T=str_count(x,"T")/length,
+              prop_G=str_count(x,"G")/length)
+ref%<>%pivot_longer(cols=starts_with("prop_"),names_to="Base",values_to="propExp")
+ref%>%mutate(Base=gsub("prop_","",Base))%>%dplyr::select(Segment,Base,propExp)%>%
+  merge(motif_long,by.x=c("Segment","Base"),by.y=c("Segment","base"))->motif_long
+#To plot sequence logos ggseqlogo wants a list of matrices
+names_logos<-unique(paste(motif_long$group,
+                          motif_long$site,
+                          motif_long$VirusGenotype,
+                          motif_long$Segment,sep="_"))
+
+motif_long%<>%mutate(Name=paste(group,
+site,
+VirusGenotype,
+Segment,sep="_"), prop=count/total_events,relative_prop=log2(prop/propExp))
+logoList <- lapply(1:length(names_logos), matrix, data=0, nrow=4, ncol=40)
+for(i in 1:length(names_logos)){
+  subset(motif_long,Name==names_logos[i])->temp
+  temp%<>%dplyr::select(relative_prop,position,Base)%>%
+    arrange(position)%>%
+    pivot_wider(names_from=position,values_from=relative_prop)%>%
+    as.data.frame()
+  rownames(temp)<-temp$Base
+  as.matrix(temp[,-1])->mat
+  logoList[[i]]<-mat
+}
+names(logoList)<-names_logos
+ggseqlogo(logoList,method="custom")
+logoList[names_logos[grepl("PA",names_logos)&
+                       grepl("Donor",names_logos)&
+                       grepl("B3.13",names_logos)]]->PA_donors_B3.13
+ggseqlogo(PA_donors_B3.13,method="custom")+
+  geom_vline(xintercept=10.5,lty=2)+
+  theme(axis.text.x=element_blank())+
+  geom_hline(yintercept=0)+
+  ylab("log2( observed / expected proportion)")
+
+motif_long%>%
+  ggplot(aes(Base,relative_prop))+
+  geom_boxplot()+
+  facet_grid(site~position)
+
+
+```
+
+```{r}
+#| label: VGAM model
+
+#position2=with site
+#model = base ~ Segment*position2+position2*group+position2*virusgenotype
+#perhaps we actually want a separate model per segment to improve interpretability?
+motif_long%<>%mutate(SITE=paste0(site,"_",position))
+motif_long%>%subset(Segment=="PA"&VirusGenotype=="B3.13")->motif_PA_B3.13
+
+#1600 rows = 4 bases * 10 groups * 40 positions
+
+#Within 1 segment and 1 genotype do host differ in their junction motifs?
+model_PA_B3.13 = vglm(Base ~ SITE+SITE:group,
+             family=multinomial(refLevel="A"),
+             weights = count,
+             data = motif_PA_B3.13)
+model_PA_B3.13_nogroup = vglm(Base ~ SITE,
+             family=multinomial(refLevel="A"),
+             weights = count,
+             data = motif_PA_B3.13)
+#summary(model_PA_B3.13)
+Anova(model_PA_B3.13,
+      type="II",
+      test="Chisq")
+#broom::glance(model_PA_B3.13)
+nagelkerke(model_PA_B3.13_nogroup)#McFadden= 0.00926502      
+nagelkerke(model_PA_B3.13)#McFadden= 0.0107294 therefore groups add an extra 16% of explained variance
+lrtest(model_PA_B3.13_nogroup,model_PA_B3.13)#significantly better
+AIC(model_PA_B3.13_nogroup,model_PA_B3.13)
+VGAM::lrtest(model_PA_B3.13)
+
+#example comparison
+con_CG0 <- matrix(c(-1,1,rep(0,1080-2)), 1)
+summary(glht(model_PA_B3.13, linfct = con_CG0))
+
+predict(model_PA_B3.13,type='response')
+MultinomCI(c(5762,1909,1352,4862)) #example: cat acceptors at pos -1
+
+#Run all other segment/genotype combinations
+
+expand.grid(motif_long$Segment%>%unique(),
+            motif_long$VirusGenotype%>%unique())%>%as.data.frame()->multinom_models
+
+multinom_models$site_P<-NA
+multinom_models$group_by_site_P<-NA
+multinom_models$compare_to_null<-NA
+
+for(i in 1:nrow(multinom_models)){
+  motif_long%>%subset(Segment==multinom_models$Var1[i]&
+                        VirusGenotype==multinom_models$Var2[i])->motif_temp
+  
+  model_temp = vglm(Base ~ SITE+SITE:group,
+             family=multinomial(refLevel="A"),
+             weights = count,
+             data = motif_temp)
+  Anova(model_temp,
+      type="II",
+      test="Chisq")->aov_temp
+  
+  aov_temp$`Pr(>Chisq)`[1]->multinom_models$site_P[i]
+  aov_temp$`Pr(>Chisq)`[2]->multinom_models$group_by_site_P[i]
+}
+
+```
+
+```{r}
+#| label: pairwise comparisons
+
+motif_PA_B3.13%<>%
+  mutate(baseA=(Base=="A"),
+         baseC=(Base=="C"),
+         baseG=(Base=="G"),
+         baseT=(Base=="T"))
+
+motif_PA_B3.13%>%subset(Base=="A")
+
+#Easiest & maybe best way to do pairwise comparisons is with 4 binomial models
+mod_A <- glm(cbind(count, total_events - count) ~ SITE*group, family = binomial, data = motif_PA_B3.13%>%subset(Base=="A"))
+mod_C <- glm(cbind(count, total_events - count) ~ SITE*group, family = binomial, data = motif_PA_B3.13%>%subset(Base=="C"))
+mod_G <- glm(cbind(count, total_events - count) ~ SITE*group, family = binomial, data = motif_PA_B3.13%>%subset(Base=="G"))
+mod_T <- glm(cbind(count, total_events - count) ~ SITE*group, family = binomial, data = motif_PA_B3.13%>%subset(Base=="T"))
+
+anova(mod_A)
+anova(mod_C)
+anova(mod_G)
+anova(mod_T)
+library(emmeans)
+library(LaplacesDemon)
+emmeans(mod_A,pairwise~group|SITE)->emm_A
+emm_A$contrasts%>%as.data.frame()%>%View()
+predict(mod_A,se.fit=T)->fitted_values_A
+motif_PA_B3.13%>%subset(Base=="A")->dataA
+dataA$fitA<-invlogit(fitted_values_A$fit)
+dataA$fitA_lower<-invlogit(fitted_values_A$fit+2*fitted_values_A$se.fit)
+dataA$fitA_upper<-invlogit(fitted_values_A$fit-2*fitted_values_A$se.fit)
+dataA%>%subset(Base=="A"&SITE=="Acceptor_-1"&group%in%c("Cats","Landfowl: Turkeys"))
+
+emmeans(mod_C,pairwise~group|SITE)->emm_C
+emm_C$contrasts%>%as.data.frame()%>%View()
+predict(mod_C,se.fit=T)->fitted_values_C
+motif_PA_B3.13%>%subset(Base=="C")->dataC
+dataC$fitC<-invlogit(fitted_values_C$fit)
+dataC$fitC_lower<-invlogit(fitted_values_C$fit+2*fitted_values_C$se.fit)
+dataC$fitC_upper<-invlogit(fitted_values_C$fit-2*fitted_values_C$se.fit)
+dataC%>%subset(Base=="C"&SITE=="Acceptor_1"&group%in%c("Milk: Bulk","Waterfowl"))
+
+emmeans(mod_C,pairwise~SITE|group)->emm_C_2
+emm_C_2$contrasts%>%as.data.frame()%>%View()
+dataC%>%subset(Base=="C"&SITE%in%c("Donor_-1","Donor_6")&group%in%c("Waterfowl"))
+
+emm_C$contrasts%>%as.data.frame()%>%mutate(position=as.numeric(str_split_i(SITE,"_",2)))->dC
+
+hsd=HSD.test(aov(abs(estimate)~position, data=dC), trt = "position", group = T)
+sig.letters <- hsd$groups[order(row.names(hsd$groups)), ]%>%as.data.frame()
+rownames_to_column(sig.letters)->sig.letters
+dC%>%ggplot(aes(position,abs(estimate)))+
+  geom_boxplot(aes(group=position))+
+  xlab("position relative to breakpoint")+
+  ylab("abs(host vs host contrast)")+
+  ggtitle("PA B3.13",subtitle= "Base = C with Tukey groups")+
+  geom_label(data = sig.letters, inherit.aes=F,
+            aes(x=as.numeric(rowname), y = 0.5 + `abs(estimate)`, label = sig.letters$groups), vjust=0)->bpC
+emm_A$contrasts%>%as.data.frame()%>%mutate(position=as.numeric(str_split_i(SITE,"_",2)))%>%ggplot(aes(position,abs(estimate)))+geom_boxplot(aes(group=position))+xlab("position relative to breakpoint")+ylab("abs(host vs host contrast)")+ggtitle("",subtitle= "Base = A")->bpA
+emmeans(mod_G,pairwise~group|SITE)->emm_G
+emmeans(mod_T,pairwise~group|SITE)->emm_T
+emm_G$contrasts%>%as.data.frame()%>%mutate(position=as.numeric(str_split_i(SITE,"_",2)))%>%ggplot(aes(position,abs(estimate)))+geom_boxplot(aes(group=position))+xlab("position relative to breakpoint")+ylab("abs(host vs host contrast)")+ggtitle("",subtitle= "Base = G")->bpG
+emm_T$contrasts%>%as.data.frame()%>%mutate(position=as.numeric(str_split_i(SITE,"_",2)))%>%ggplot(aes(position,abs(estimate)))+geom_boxplot(aes(group=position))+xlab("position relative to breakpoint")+ylab("abs(host vs host contrast)")+ggtitle("",subtitle= "Base = T")->bpT
+grid.arrange(bpC,bpA,bpG,bpT)
+
+rep(0,1080)->vectoR
+c()->pvals
+c()->coefs
+names(coef(model_PA_B3.13))->coefNames
+for(i in 1:(length(coef(model_PA_B3.13))-1)){
+  for(j in (1+i):length(coef(model_PA_B3.13))){
+    vectoR[i]<--1
+    vectoR[j]<-1
+    summary(glht(model_PA_B3.13, linfct = matrix(vectoR, 1)))->GLHT
+    c(pvals,GLHT$test$pvalues[1])->pvals
+    c(coefs,GLHT$test$coefficients)->coefs
+    rep(0,1080)->vectoR
+  }
+  print(i)
+}
+pvals->pvals2
+pvals2[pvals2<1e-16]<-2e-16 
+pvals2%>%p.adjust(method='fdr')->padj
+plot(pvals~coefs)
+cbind(pvals,coefs,padj)%>%as.data.frame()->contrasts
+ggplot(contrasts,aes(coefs,padj))+
+  geom_point(aes(col=padj<.05))+
+  scale_colour_manual(values=c('red','black'))
+
+```
