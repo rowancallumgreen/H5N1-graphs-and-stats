@@ -1144,7 +1144,7 @@ draw(ht1)
 dev.off()
 
 #Read in the highest Jfreq DVG per sample
-read_csv("HighestJfreqDel.csv",na="")->HighestJfreqDel
+read_csv("Jfreq/HighestJfreqDel.csv",na="")->HighestJfreqDel
 
 #The same N should lead to a higher Jfreq in shorter segments if coverage were equal HOWEVER as smaller segments have higher coverage the same N actually leads to lower Jfreq among the most common DVGs 
 HighestJfreqDel%>%ggplot(aes(n,Jfreq))+geom_smooth(method="lm",aes(col=Segment))+scale_x_log10()+scale_y_log10()
@@ -1155,10 +1155,62 @@ HighestJfreqDel%>%subset(!Sample%in%MultiMaxDVGSample$Sample)%>%
                 SegmentOfHighestJfreq=Segment)%>%
   merge(report4_over30,by="Run")->PolMod.df.2
 
+#How often does the highest Jfreq seg = the highest DVGness seg?
+#If more common that by chance then not only does highest generation but also higher selective success drive highest DVGness segment
 table(PolMod.df.2$SegmentOfHighestJfreq==PolMod.df.2$MostDefectiveSegment_locSelf)
-
-
 #In 58% of cases the segment with highest DVGness = the segment with highest Jfreq DVG
+
+#Looking for that super common NP DelVG, is it the same breakpoints in D1.1 & B3.13?
+PolMod.df.2%>%
+  subset(HostGroup=="Hoofed Ruminants (Bovidae)")->Bovidae_NP2
+
+Bovidae_NP2%>%
+  dplyr::group_by(Start,End,SegmentOfHighestJfreq,VirusGenotype)%>%
+  tally()%>%
+  arrange(desc(n))%>%
+  head(n=30)%>%
+  dplyr::ungroup()%>%
+  mutate(DelVG=paste(SegmentOfHighestJfreq,Start,End))%>%
+  mutate(DelVG=as.factor(DelVG))%>%
+  mutate(DelVG=fct_reorder(DelVG,n))->topDelBov
+
+ggplot(topDelBov,
+       aes(n,DelVG))+
+  geom_col(aes(fill=VirusGenotype))
+
+#Repeat just for segments
+Bovidae_NP2%>%
+  dplyr::group_by(SegmentOfHighestJfreq,VirusGenotype)%>%
+  tally()%>%
+  arrange(desc(n))%>%
+  head(n=16)%>%
+  dplyr::ungroup()%>%
+  mutate(Segment=as.factor(SegmentOfHighestJfreq))%>%
+  mutate(Segment=fct_reorder(Segment,n))->topSegBov
+
+ggplot(topSegBov,
+       aes(n,Segment))+
+  geom_col(aes(fill=VirusGenotype))
+
+Bovidae_NP2%>%
+  mutate(NP_80_1203=grepl("80_1203_",RecombEvent)&
+           SegmentOfHighestJfreq=="NP")%>%
+  dplyr::group_by(NP_80_1203,VirusGenotype)%>%
+  tally()
+#D1.1 actually has this specific deletion a higher percent of the time than B3.13 as the most abundant by Jfreq (30% vs 22%)
+
+#Does this NP thing continue into the other genotypes of bovidae
+HighestJfreqDel%>%subset(!Sample%in%MultiMaxDVGSample$Sample)%>%
+  dplyr::rename("Nreads_DVGOfHighestJfreq"=n,Run=Sample,
+                SegmentOfHighestJfreq=Segment)%>%
+  merge(report3,by="Run")%>%
+  subset(HostGroup=="Hoofed Ruminants (Bovidae)")->PolMod.df.3
+#It is seen once for B3.6 but we dont really have much data for that or any other genotypes
+#Basically, any genotype in which we have cow samples, it is seen
+#Can we align the break point for these 3 genotypes?
+
+
+
 
 #Do those which match have higher DVGness -- slightly
 
