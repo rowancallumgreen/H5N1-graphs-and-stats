@@ -956,11 +956,120 @@ for(j in 1:nrow(text.2)){
 #| label: Which Pol Segment Dominates Cheats
 
 #1. Filter out samples with poor coverage
-report3.allmeth.plot2%>%subset(Method=="DVG_abundance_corSelf_random")->report4_over30
+report3.allmeth.plot2%>%subset(Method=="DVG_abundance_locSelf_random")->report4_over30
 report4_over30%>%
   dplyr::select(starts_with("DVGness_locSelf"))->DVGness_locSelf
 max_col_names <- apply(DVGness_locSelf, 1, function(x) colnames(DVGness_locSelf)[which.max(x)])
 str_split_i(max_col_names,"_",3)->report4_over30$MostDefectiveSegment_locSelf
+
+#Plot: Is NP more likely to dominate when overall DelVG abundance is low
+report4_over30%>%
+  mutate(MostDefectiveSegment_locSelf_fct
+         =as.factor(
+           MostDefectiveSegment_locSelf))%>%
+  mutate(MostDefectiveSegment_locSelf_fct=
+           fct_relevel(
+             MostDefectiveSegment_locSelf_fct,
+             c(RefLengths$Segment)))%>%
+  subset(HostGroup==
+           "Hoofed Ruminants (Bovidae)")->Bovidae_NP
+Bovidae_NP%>%
+  ggplot(aes(x=MostDefectiveSegment_locSelf_fct,
+             y=DVG_abundance))+
+  geom_boxplot()+
+  geom_jitter(alpha=.2,width=.3,height=0,
+              aes(col=VirusGenotype))+
+  ylab("Total DelVG abundance (%)")+
+  xlab("Segment of Greatest DelVG Abundance")+
+  guides(colour=guide_legend(override.aes = 
+                               list(alpha = 1,
+                                   size=3) ))+
+  theme(legend.title = element_blank())+
+  ggtitle("Hoofed Ruminants (Bovidae)")
+
+#As total DelVG abundance increases does NP? Do this categorically as continuous is a mess
+Bovidae_NP%<>%
+  mutate(B = findInterval(DVG_abundance, quantile(DVG_abundance, probs = seq(.1,1,by=.1))))
+
+Bovidae_NP%>%
+  ggplot(aes(y=DVGness_locSelf_NP,
+             x=as.factor(B)))+
+  geom_boxplot()+
+  xlab("Total DelVG abundance (decile)")+
+  ylab("NP DelVG abundance (%)")+
+  ggtitle("Hoofed Ruminants (Bovidae)")
+
+#Distribution of DelVG abundance by segment
+Bovidae_NP%>%
+  dplyr::select(starts_with("DVGness_locSelf_"))%>%
+  pivot_longer(cols=everything())%>%
+  mutate(Segment=str_split_i(name,"_",3))->Bovidae_NP_long
+Bovidae_NP_long%>%
+  ggplot(aes(value))+
+  facet_wrap(~Segment)+
+  geom_histogram()
+
+#Does phi vary between pol segments and NP?
+#I expect phi to be lower for NP as this means less variation (I think)
+betareg(NP ~ 1, 
+        data = Bovidae_NP%>%
+          mutate(NP=DVGness_locSelf_NP/100)%>%
+          subset(NP>0&NP<1),link="logit")->B_NP
+# Estimate Std. Error z value Pr(>|z|)    
+# (phi)  22.7513     0.5955   38.21   <2e-16 ***
+betareg(PB1 ~ 1, 
+        data = Bovidae_NP%>%
+          mutate(PB1=DVGness_locSelf_PB1/100)%>%
+          subset(PB1>0&PB1<1),link="logit")->B_PB1
+#Estimate Std. Error z value Pr(>|z|)    
+#(phi)  1.54206    0.03198   48.21   <2e-16 ***
+betareg(PB2 ~ 1, 
+        data = Bovidae_NP%>%
+          mutate(PB2=DVGness_locSelf_PB2/100)%>%
+          subset(PB2>0&PB2<1),link="logit")->B_PB2
+#Estimate Std. Error z value Pr(>|z|)    
+#(phi)  1.96914    0.04614   42.68   <2e-16 ***
+betareg(PA ~ 1, 
+        data = Bovidae_NP%>%
+          mutate(PA=DVGness_locSelf_PA/100)%>%
+          subset(PA>0&PA<1),link="logit")->B_PA
+#Estimate Std. Error z value Pr(>|z|)    
+#(phi)  1.61042    0.03503   45.97   <2e-16 ***
+  
+
+#Can I model mean and phi for all segments
+Segment_phi <- betareg(value ~ Segment_fct -1 | 
+                         Segment_fct -1,
+                   data = Bovidae_NP_long%>%
+                     mutate(value=value/100)%>%
+                     subset(value>0&value<1)%>%
+                     mutate(Segment_fct=
+                              as.factor(Segment))%>%
+                     mutate(Segment_fct=fct_relevel(
+                       Segment_fct,"NP"
+                     )), 
+                   hessian = TRUE)
+coef(summary(Segment_phi))->coefs
+coefs$mean%>%as.data.frame()->coefs_mu
+coefs$precision%>%as.data.frame()->coefs_phi
+cbind(coefs_mu%>% rename_with(~ paste(., "mu", sep = "_")),
+      coefs_phi%>% rename_with(~ paste(., "phi", sep = "_")))%>%
+  rownames_to_column()%>%
+  mutate(Segment=gsub("Segment_fct","",rowname))->model_coef_seg
+#model_coef_seg$Segment[model_coef_seg$Segment=="(Intercept)"]<-"NP"
+ggplot(model_coef_seg,aes(Estimate_mu,Estimate_phi))+
+  geom_point(aes(col=Segment),size=3)+
+  scale_colour_manual(breaks=RefLengths$Segment,
+                        values=Colours)+
+  xlab("Mean (mu - logit)")+
+  ylab("Variance (phi)")+
+  scale_y_reverse()+
+  geom_errorbar(aes(ymin=Estimate_phi-2*`Std. Error_phi`,
+                    ymax=Estimate_phi+2*`Std. Error_phi`),
+                width=0)+
+  geom_errorbar(aes(xmin=Estimate_mu-2*`Std. Error_mu`,
+                    xmax=Estimate_mu+2*`Std. Error_mu`),
+                height=0)
 
 #3. Which segs dominate?
 max_col_names%>%table() #93% are dominated by a polymerase segment 
