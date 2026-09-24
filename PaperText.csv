@@ -1,0 +1,7 @@
+Unique DelVGs outnumber unique SNPs in PB2 for 0.011 % of samples
+Unique DelVGs outnumber unique SNPs in PB1 for 0.0109 % of samples
+Unique DelVGs outnumber unique SNPs in PA for 0.0544 % of samples
+DelVGs account for 92.9 % of all DVG abundance
+N unique DelVGs = 10003. N unique DelVGs over 4 reads = 2258
+Unique DelVGs per sample: minimum =  1 , q25 =  13 , q50 =  37 , q75 =  99 , max =  291
+Pol DelVGs with >75% deletions account for 75.2 % of all DVG abundance

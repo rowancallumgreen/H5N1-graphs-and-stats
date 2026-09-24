@@ -1,0 +1,19 @@
+Facet,max,Method,lower_CI,upper_CI,value,FacetFct
+Hawks (Accipitriformes) D1.1,506,DVG_abundance_locSelf_random,93.87351778656127,97.43083003952569,95.65217391304348,Hawks (Accipitriformes) D1.1
+Hawks (Accipitriformes) D1.1,506,DVG_abundance_corNS_random,63.63636363636363,71.73913043478261,67.78656126482214,Hawks (Accipitriformes) D1.1
+Hawks (Accipitriformes) D1.1,506,DVG_abundance_corSelf_random,93.08300395256917,96.83794466403162,95.0592885375494,Hawks (Accipitriformes) D1.1
+Hoofed Ruminants (Bovidae) B3.13,3909,DVG_abundance_corSelf_random,69.9667434126375,72.78076234331031,71.39933486825275,Hoofed Ruminants (Bovidae) B3.13
+Hoofed Ruminants (Bovidae) B3.13,3909,DVG_abundance_locSelf_random,75.74827321565618,78.40880020465592,77.1041187004349,Hoofed Ruminants (Bovidae) B3.13
+Hoofed Ruminants (Bovidae) B3.13,3909,DVG_abundance_corNS_random,10.66768994627782,12.663085188027628,11.665387567152724,Hoofed Ruminants (Bovidae) B3.13
+Landfowl (Galliformes) B3.13,570,DVG_abundance_corNS_random,10.701754385964913,16.31578947368421,13.508771929824562,Landfowl (Galliformes) B3.13
+Landfowl (Galliformes) B3.13,570,DVG_abundance_corSelf_random,63.1578947368421,70.87719298245614,67.01754385964912,Landfowl (Galliformes) B3.13
+Landfowl (Galliformes) B3.13,570,DVG_abundance_locSelf_random,66.66666666666667,74.03508771929825,70.35087719298245,Landfowl (Galliformes) B3.13
+Landfowl (Galliformes) D1.1,841,DVG_abundance_corNS_random,34.126040428061835,40.66587395957194,37.33650416171225,Landfowl (Galliformes) D1.1
+Landfowl (Galliformes) D1.1,841,DVG_abundance_corSelf_random,91.31985731272295,94.76813317479191,93.10344827586206,Landfowl (Galliformes) D1.1
+Landfowl (Galliformes) D1.1,841,DVG_abundance_locSelf_random,93.57907253269917,96.55172413793103,95.12485136741974,Landfowl (Galliformes) D1.1
+Landfowl (Galliformes) D1.3,253,DVG_abundance_corNS_random,71.54150197628458,81.81818181818181,76.6798418972332,Landfowl (Galliformes) D1.3
+Landfowl (Galliformes) D1.3,253,DVG_abundance_locSelf_random,97.23320158102767,100,98.81422924901186,Landfowl (Galliformes) D1.3
+Landfowl (Galliformes) D1.3,253,DVG_abundance_corSelf_random,97.23320158102767,100,98.81422924901186,Landfowl (Galliformes) D1.3
+Waterfowl (Anseriformes) D1.1,988,DVG_abundance_corSelf_random,81.2753036437247,85.93117408906883,83.60323886639677,Waterfowl (Anseriformes) D1.1
+Waterfowl (Anseriformes) D1.1,988,DVG_abundance_locSelf_random,84.21052631578948,88.46153846153847,86.33603238866397,Waterfowl (Anseriformes) D1.1
+Waterfowl (Anseriformes) D1.1,988,DVG_abundance_corNS_random,33.29959514170041,39.17004048582996,36.23481781376518,Waterfowl (Anseriformes) D1.1

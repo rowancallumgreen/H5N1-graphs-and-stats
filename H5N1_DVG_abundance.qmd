@@ -89,6 +89,7 @@ rev(Colours4)->Colours
 
 read_csv("FluDVG_Dataset_Report_22Sept25_HostGroups_3DVGmethods.csv")->report3
 
+nrow(report3)->OriginalTotal
 
 read_csv("H5N1_base_reference.csv",na=c(""))->RefLengths
 RefLengths%<>%arrange(Length)
@@ -101,6 +102,7 @@ report3%<>%mutate(Coverage100=MeanDepth_HA>100&
                               MeanDepth_PB2>100&
                               MeanDepth_PA>100&
                               MeanDepth_MP>100)
+
 
 #Make plots of how the abundance metrics corellate
 report3%<>%subset(!is.na(Coverage100))
@@ -115,6 +117,9 @@ report3%>%subset(Coverage100==T
                  #&!grepl("assigned",VirusGenotype)
                  )->report4
 
+nrow(report4)->FilteredTotal
+
+paste("Filtering for 100x coverage in all 8 segments reduces us from",OriginalTotal,"to",FilteredTotal,"samples. Retaining",signif(100*FilteredTotal/OriginalTotal,3),"% of the original dataset")->StatsForPaper
 
 write.table(report4$Run,
             "100_depth_SRAs.txt",
@@ -177,23 +182,57 @@ AllDVGnessMethods_max.copack%>%dplyr::select(Method)%>%distinct()->CI_tab_3a
 CI_tab_3a$lower_CI<-NA
 CI_tab_3a$upper_CI<-NA
 CI_tab_3a$value<-NA
+CI_tab_3a$median_lower<-NA
+CI_tab_3a$median_upper<-NA
+CI_tab_3a$median<-NA
+CI_tab_3a$lower_CI_50<-NA
+CI_tab_3a$upper_CI_50<-NA
+CI_tab_3a$value_50<-NA
 
 for(j in 1:nrow(CI_tab_3a)){
 c()->boot_NdvgDom
+  c()->boot_median
+  c()->boot_NdvgDom_50
   
 AllDVGnessMethods_max.copack%>%subset(Method==CI_tab_3a$Method[j])->maxDF
-100*length(maxDF$DVG_abundance[maxDF$DVG_abundance>10])/
-  nrow(maxDF)->CI_tab_3a$value[j]
+
+(100*length(
+  maxDF$DVG_abundance[maxDF$DVG_abundance>10])/
+  nrow(maxDF))->CI_tab_3a$value[j]
+
+(100*length(
+  maxDF$DVG_abundance[maxDF$DVG_abundance>50])/
+  nrow(maxDF))->CI_tab_3a$value_50[j]
+
+median(maxDF$DVG_abundance)->CI_tab_3a$median[j]
+
   for(i in 1:1e4){
     sample(maxDF$DVG_abundance,nrow(maxDF),replace=T)->resample
-    c(boot_NdvgDom,length(resample[resample>10]))->boot_NdvgDom}
+    c(boot_median,median(resample))->boot_median
+    c(boot_NdvgDom,length(resample[resample>10]))->boot_NdvgDom
+     c(boot_NdvgDom_50,length(resample[resample>50]))->boot_NdvgDom_50
+    }
   
   quantile(boot_NdvgDom, probs = c(0.025, 0.975))->bootstrapCI.90
   100*bootstrapCI.90/nrow(maxDF)->bootstrapCI.90
+  
+  quantile(boot_median, probs = c(0.025, 0.975))->bootstrapCI.median
+  
+  quantile(boot_NdvgDom_50, probs = c(0.025, 0.975))->bootstrapCI.50
+  100*bootstrapCI.50/nrow(maxDF)->bootstrapCI.50
+  
+  bootstrapCI.50[1]->CI_tab_3a$lower_CI_50[j]
+  bootstrapCI.50[2]->CI_tab_3a$upper_CI_50[j]
+  
   bootstrapCI.90[1]->CI_tab_3a$lower_CI[j]
   bootstrapCI.90[2]->CI_tab_3a$upper_CI[j]
-}
   
+  bootstrapCI.median[1]->CI_tab_3a$median_lower[j]
+  bootstrapCI.median[2]->CI_tab_3a$median_upper[j]
+}
+
+write_csv(CI_tab_3a,"PropOver10_and_median_DelVG_abundance.csv")  
+
 #AllDVGnessMethods_max.copack%>%
 #  dplyr::filter(DVG_abundance>10)%>%
 #  dplyr::group_by(Method)%>%
@@ -217,22 +256,23 @@ ggplot(AllDVGnessMethods_max.copack%>%subset(!grepl('assortative',Method)) ,
                       breaks=rev(c("DVG_abundance_corNS_random",
                                "DVG_abundance_corSelf_random",
                                "DVG_abundance_locSelf_random")),
-                      labels=rev(c("NS adjusted",
-                                   "Focal adjusted",
-                                   "Focal local adjusted")))+
+                      labels=rev(c("NS-adjusted",
+                                   "Same-segment-adjusted",
+                                   "Locus-adjusted")))+
   scale_colour_manual(values=c( "#3969AC" , "#11A579","#E68310"),
                       name="Method",
                       breaks=rev(c("DVG_abundance_corNS_random",
                                "DVG_abundance_corSelf_random",
                                "DVG_abundance_locSelf_random")),
-                      labels=rev(c("NS adjusted",
-                                   "Focal adjusted",
-                                   "Focal local adjusted")))+
+                      labels=rev(c("NS-adjusted",
+                                   "Same-segment-adjusted",
+                                   "Locus-adjusted")))+
   scale_y_continuous(breaks=seq(0,100,by=20))+
   theme(#legend.position="none"
     )+
   labs(tag="A")->fig3.n
 
+c(StatsForPaper,paste("Sample size for Fig3a is",AllDVGnessMethods_max.copack%>%nrow()/6))->StatsForPaper
 ```
 
 ```{r}
@@ -240,47 +280,15 @@ ggplot(AllDVGnessMethods_max.copack%>%subset(!grepl('assortative',Method)) ,
 
 AllDVGnessMethods_max.copack%>%subset(!grepl('assortative',Method)) ->AllDVGnessMethods_max.copack.random
 
-AllDVGnessMethods_max.copack.random%>%dplyr::select(Method)%>%distinct()->CI_tab_50
-
-CI_tab_50$lower_CI<-NA
-CI_tab_50$upper_CI<-NA
-CI_tab_50$value<-NA
-
-for(j in 1:nrow(CI_tab_50)){
-c()->boot_NdvgDom
-  
-AllDVGnessMethods_max.copack.random%>%
-  subset(Method==CI_tab_50$Method[j])->maxDF
-100*length(maxDF$DVG_abundance[maxDF$DVG_abundance>50])/
-  nrow(maxDF)->CI_tab_50$value[j]
-
-  for(i in 1:1e4){
-    sample(maxDF$DVG_abundance,nrow(maxDF),replace=T)->resample
-    c(boot_NdvgDom,length(resample[resample>50]))->boot_NdvgDom}
-  
-  quantile(boot_NdvgDom, probs = c(0.025, 0.975))->bootstrapCI.90
-  100*bootstrapCI.90/nrow(maxDF)->bootstrapCI.90
-  bootstrapCI.90[1]->CI_tab_50$lower_CI[j]
-  bootstrapCI.90[2]->CI_tab_50$upper_CI[j]
-}
-
 ```
 
 ```{r}
 #| label: fig 2 split up with all methods of DVGness
 
-#Stats for paper
-AllDVGnessMethods_max.copack.random%>%dplyr::group_by(Method)%>%
-  subset(DVG_abundance>1)%>%
-  dplyr::summarise(FirstRankOver=(max(100*rank/max(AllDVGnessMethods_max.copack.random$rank))))
-
-AllDVGnessMethods_max.copack.random%>%dplyr::group_by(Method)%>%
-  subset(DVG_abundance>10)%>%
-  dplyr::summarise(FirstRankOver=(max(100*rank/max(AllDVGnessMethods_max.copack.random$rank))))
-
+#Making all >30 groups now (30*3 methods=90), filter to >700 groups for the figure
 AllDVGnessMethods_max.copack.random%>%
   dplyr::group_by(HostGroup,VirusGenotype)%>%
-  tally()%>%subset(n>700&!is.na(HostGroup))->BigGroups
+  tally()%>%subset(n>90&(!is.na(HostGroup))&!grepl("Not",VirusGenotype))->BigGroups
 
 AllDVGnessMethods_max.copack.random%>%subset(paste0(HostGroup,VirusGenotype)%in%
                            paste0(BigGroups$HostGroup,BigGroups$VirusGenotype))%>% 
@@ -294,8 +302,6 @@ report3.allmeth.plot%<>%dplyr::group_by(HostGroup,VirusGenotype)%>%dplyr::summar
 
 #Make the line figure but probably not keep for manuscript
 
-  
-  
 report3.allmeth.plot%<>%mutate(Facet=paste(HostGroup,VirusGenotype))
   
   
@@ -320,14 +326,16 @@ for(j in 1:nrow(text.1)){
   bootstrapCI.90[2]->text.1$upper_CI[j]
   
 }
+write_csv(text.1,"DVG_abundances_by_group.csv")
 
 #For main text check if the propDVG>10% varies by more than 10 fold
 text.1%>%dplyr::select(Method,Facet,max,value)%>%
   pivot_wider(names_from=Method,values_from=value)%>%
   mutate(foldChange=
            DVG_abundance_locSelf_random/DVG_abundance_corNS_random)%>%
-  arrange(dplyr::desc(foldChange))
-  
+  arrange(dplyr::desc(foldChange))#Pretty much only varies by <10 fold (one 10.1 value)
+
+#Sup plot of abuncance distribution for all groups with >30 samples
 
 text.1$Facet%<>%as.factor()
 text.1%<>%mutate(FacetFct=fct_reorder(Facet,  dplyr::desc(max)))
@@ -344,34 +352,42 @@ ggplot(report3.allmeth.plot,
             inherit.aes=F,
             aes(ymin=-Inf,ymax=10,xmin=lower_CI,xmax=upper_CI,fill=Method),
             alpha=0.4)+
-  facet_wrap(~Facet)+
+  facet_wrap(~Facet,ncol=6)+
   geom_line()+
   geom_hline(yintercept=10)+
   xlab("Rank Percentile")+
-  ylab("DVG Abundance (%)")+
+  ylab("DelVG Abundance (%)")+
   scale_colour_manual(values=c( "#3969AC" , "#11A579","#E68310"),
                       name="Method",
                       breaks=rev(c("DVG_abundance_corNS_random",
                                "DVG_abundance_corSelf_random",
                                "DVG_abundance_locSelf_random")),
-                      labels=rev(c("NS global adjusted (NSG)",
-                                   "Focal global adjusted (FG)",
-                                   "Focal local adjusted (FL)"    )))+
+                      labels=rev(c("NS-adjusted",
+                                   "Same-segment-adjusted",
+                                   "Locus-adjusted")))+
   scale_fill_manual(values=c( "#3969AC" , "#11A579","#E68310"),
                       name="Method",
                       breaks=rev(c("DVG_abundance_corNS_random",
                                "DVG_abundance_corSelf_random",
                                "DVG_abundance_locSelf_random")),
-                      labels=rev(c("NS global adjusted (NSG)",
-                                   "Focal global adjusted (FG)",
-                                   "Focal local adjusted (FL)"    )))+
+                      labels=rev(c("NS-adjusted",
+                                   "Same-segment-adjusted",
+                                   "Locus-adjusted")))+
   scale_y_continuous(breaks=seq(0,100,by=20))+
   theme(
     strip.text = element_text(size=6))+
-  labs(tag="C")->fig3sub_old
-  
+  geom_text(data=text.1%>%subset(Method=="DVG_abundance_corSelf_random"),
+            x=84,y=92,aes(label=paste("N =",max)),
+            col='black',size=3)->fig3sub_sup
+ggsave("DVG_abundance_groups_over_30.png",fig3sub_sup,
+       width=12,height=8,units='in')  
+
 #Plot each host group with DVG abundance by segment
 #data setup
+
+text.1%<>%subset(max>233)
+report3.allmeth.plot%<>%subset(Facet%in%text.1$Facet)
+
 report3.allmeth.plot%>%
   subset(Method=="DVG_abundance_locSelf_random")%>%
   dplyr::select(Facet,starts_with("DVGness_locSelf"),
@@ -405,7 +421,7 @@ ggplot(report3.bysegment.locSelf.plot,
   theme(
     strip.text = element_text(size=6))+
   labs(tag="D",
-       title="Focal local adjusted")->fig3sub
+       title="Locus-adjusted")->fig3sub
 
 ggplot(report3.allmeth.plot%>%
          subset(Method=="DVG_abundance_locSelf_random"),
@@ -439,7 +455,7 @@ ggplot(report3.allmeth.plot%>%
   theme(
     strip.text = element_text(size=6))+
   labs(tag="B",
-       title="Focal local adjusted")->fig3sub_6host
+       title="Locus-adjusted")->fig3sub_6host
   
 
 ggplot(text.1,
@@ -454,9 +470,9 @@ ggplot(text.1,
   geom_errorbar(aes(ymin=lower_CI,ymax=upper_CI,
                     col=FacetFct),alpha=0.7,
                                width=0)+
-    scale_x_continuous(breaks=1:3,labels=c("NS adjusted",
-"Focal adjusted",
-"Focal local adjusted"  ),limits = c(0.7,3.3),minor_breaks = NULL)+theme(panel.grid.major.x=element_blank())+
+    scale_x_continuous(breaks=1:3,labels=c("NS-adjusted",
+"Same-segment-adjusted",
+"Locus-adjusted"  ),limits = c(0.7,3.3),minor_breaks = NULL)+theme(panel.grid.major.x=element_blank())+
   
     xlab("DVG Abundance Method")+
   ylab("Percentage of samples with\nDelVG fraction >10%")+
@@ -479,6 +495,7 @@ grid.arrange(fig3_row1,base_linecompare,
 
 #ggsave("Fig3_MultMethods.png",print3,units='in',width=28,height=14)
 ggsave("Fig3_MultMethods.pdf",print3,width=18,height=20,units="cm",device = cairo_pdf,dpi=300)
+ggsave("Fig3_MultMethods.png",print3,width=18,height=20,units="cm",dpi=300)
 
 #+                  
 #  plot_layout(design = c(area(1, 1, 1, 1),
@@ -515,7 +532,7 @@ modDat%>%subset(VirusGenotype%in%c("D1.1","B3.13")&
 #| label: Running of beta regression
 
 #Try removing all groups of sample size 1 as whole host groups
-#IMPORTANT: This model is run on self local (least conservative)
+#IMPORTANT: This model is run on locus-adjusted (least conservative)
 Virus2%>%dplyr::group_by(HostGroup,VirusGenotype)%>%tally()%>%subset(n==1)->singletons
 Virus2%>%subset(!HostGroup%in%singletons$HostGroup)->Virus2_nosingles
 
@@ -571,6 +588,8 @@ for(i in 1:nrow(compDVGnessv2.v)){
                 VirusGenotype=="D1.1"))->compDVGnessv2.v$ND1.1[i]
 }
 
+compDVGnessv2.v$x<-c(rep(c(-60,-40),4),-60)
+levels(as.factor(compDVGnessv2.v$HostGroup))->HL
 ggplot(compDVGnessv2.v,aes(-(estimate*100),
                            as.numeric(as.factor(HostGroup))))+
   geom_point(size=3,shape=21,aes(fill=p.value.fdr<0.05))+
@@ -578,15 +597,15 @@ ggplot(compDVGnessv2.v,aes(-(estimate*100),
                 aes(xmin=-(estimate-1.96*SE)*100,xmax=-(estimate+1.96*SE)*100),
                 col='red')+
   geom_vline(aes(xintercept=0))+
-  scale_fill_manual(values=c('white','black'),name="P",
+  scale_fill_manual(values=c('white','black'),name="P (fdr)",
                     breaks=c(FALSE,TRUE),
                     labels=c(">0.05","<0.05"))+
   xlab("D1.1 - B3.13 contrast (%)")+
   ylab("Host Group")+
-  geom_text(aes(x=-50,label=paste0("",ND1.1,"/",NB3.13)),size=2)+
-  xlim(c(-.7,1)*100)+
+  geom_text(aes(x=x,label=paste0("D1.1: ",ND1.1," | B3.13: ",NB3.13)),size=3)+
+  xlim(c(-.8,1)*100)+
   scale_y_reverse(breaks=c(1:nrow(compDVGnessv2.v)),
-                     labels=str_split_i(levels(as.factor(compDVGnessv2.v$HostGroup)),"\\(",1)#,
+                     labels=str_split_i(HL,"\\(",1)#,
                   #   limits=c(1,10)
                   )+
   #annotate(geom="text",label="N D1.1 / N B3.13",x=-80,y=10,size=3)+
@@ -641,7 +660,7 @@ ggplot(meanDVGnessv2.v,aes(emmean,VirusGenotype))+
   geom_point(size=3,col="black")+
   scale_x_continuous(limits=c(0,1.05),breaks=seq(0,100,by=25)*0.01,labels=seq(0,100,by=25))+
   geom_errorbar(orientation = "y",width=0,aes(xmin=asymp.LCL,xmax=asymp.UCL),
-                col='red')+xlab("DVG abundance (%)")+ylab("Virus Genotype")+
+                col='red')+xlab("DelVG abundance (%)")+ylab("Virus Genotype")+
   theme(strip.text = element_text() # For facet labels
   )->model_fA
 
@@ -773,7 +792,7 @@ SummaryOfContrasts_2methods%>%
                       breaks=c("FALSEFALSE","FALSETRUE","TRUEFALSE","TRUETRUE"),
                       labels=c("Neither","Focal Local only","NS Global only","Both"))+
   ylab("")+
-  theme(text=element_text(size=6),
+  theme(#text=element_text(size=6),
         axis.text.x = element_text(angle = 45, hjust =1),
     #axis.title = element_text(face = "bold"),
     #axis.text = element_text(face = "bold"),
@@ -782,9 +801,9 @@ SummaryOfContrasts_2methods%>%
     legend.position="none",
     #plot.tag = element_text(face = "bold"),
     strip.background = element_rect(fill='white'),
-    axis.title=element_blank(),
+   # axis.title=element_blank(),
     #strip.text = element_text(face = "bold") # For facet labels
-  )->barplot_models
+  )+xlab("Direction of Contrast")+ylab("Count")->barplot_models
 
 #grid.arrange(ncol=2,
 #             emmeans_2models+labs(tag="A "),
@@ -808,14 +827,14 @@ ggsave("H5_betafigure_cherry3.png",inlay_cherry,width=15.5,height=7)
 #                      breaks=c("FALSEFALSE","FALSETRUE","TRUEFALSE","TRUETRUE"),
 #                      labels=c("Neither","OG only","NS only","Both"))
 
-grid.arrange(ContrastVirus+labs(tag="C")+theme(legend.position='none'),inlay_cherry+labs(tag="D"),ncol=2)->bottomRowModel
+grid.arrange(emmeans_2models+labs(tag="D"),barplot_models+labs(tag="E"),ncol=2,widths=c(2,1))->bottomRowModel
 
-grid.arrange(model_fA+labs(tag="A"),ContrastHost+labs(tag="B"),bottomRowModel,
-       heights=c(.6,0.8,0.7))->modelFigure4
+grid.arrange(model_fA+labs(tag="A"),ContrastHost+labs(tag="B"),ContrastVirus+labs(tag="C"),bottomRowModel,
+       heights=c(.6,0.8,0.7,.7))->modelFigure4
 
 #This is the published beta regression figure
-ggsave("Fig4_BetaRegression.pdf",modelFigure4,width=18,height=22,units="cm",device = cairo_pdf,dpi=300)
-
+ggsave("Fig4_BetaRegression.pdf",modelFigure4,width=18,height=30,units="cm",device = cairo_pdf,dpi=300)
+ggsave("Fig4_BetaRegression.png",modelFigure4,width=18,height=30,units="cm",dpi=300)
 ```
 
 ```{r}
@@ -844,101 +863,6 @@ ggsave("Beta_fit.png",fit_to_data,units="in",width=22,height=12)
 ```
 
 ```{r}
-#| label: Figure S2
-
-AllDVGnessMethods_max.copack.random%>%
-  dplyr::group_by(HostGroup,VirusGenotype)%>%
-  tally()%>%subset(n>30*3&(!is.na(HostGroup))&(!grepl('assigned',VirusGenotype)))->BigGroups2
-
-AllDVGnessMethods_max.copack.random%>%subset(paste0(HostGroup,VirusGenotype)%in%
-                           paste0(BigGroups2$HostGroup,BigGroups2$VirusGenotype))%>% 
-  dplyr::arrange(dplyr::desc(DVG_abundance),Run,HostGroup,VirusGenotype,Method)%>%
-  dplyr::ungroup()%>%
-  dplyr::group_by(Method,HostGroup,VirusGenotype)%>%
-  dplyr::mutate(rank = dplyr::row_number())->report3.allmeth.plot2
-
-report3.allmeth.plot2%<>%dplyr::group_by(HostGroup,VirusGenotype)%>%dplyr::summarise(max=max(rank))%>%
-  merge(report3.allmeth.plot2,by=c("HostGroup","VirusGenotype"))
-
-report3.allmeth.plot2%<>%mutate(Facet=paste(HostGroup,VirusGenotype))
-  
-report3.allmeth.plot2%>%dplyr::select(Facet,max,Method)%>%distinct()->text.2
-text.2$lower_CI<-NA
-text.2$upper_CI<-NA
-text.2$value<-NA
-for(j in 1:nrow(text.2)){
-  
-  c()->boot_NdvgDom
-  
-  report3.allmeth.plot2%>%subset(Facet==text.2$Facet[j]&
-                                  Method==text.2$Method[j])->maxDF
-  100*length(maxDF$DVG_abundance[maxDF$DVG_abundance>10])/text.2$max[j]->text.2$value[j]
-  for(i in 1:1e4){
-    sample(maxDF$DVG_abundance,nrow(maxDF),replace=T)->resample
-    c(boot_NdvgDom,length(resample[resample>10]))->boot_NdvgDom}
-  
-  quantile(boot_NdvgDom, probs = c(0.025, 0.975))->bootstrapCI.90
-  100*bootstrapCI.90/text.2$max[j]->bootstrapCI.90
-  bootstrapCI.90[1]->text.2$lower_CI[j]
-  bootstrapCI.90[2]->text.2$upper_CI[j]
-  
-}
-text.2$Facet%<>%as.factor()
-text.2%<>%mutate(FacetFct=fct_reorder(Facet,  dplyr::desc(max)))
-text.2$Method%<>%as.factor()
-
-report3.allmeth.plot2$Facet<-paste(report3.allmeth.plot2$HostGroup, report3.allmeth.plot2$VirusGenotype)
-report3.allmeth.plot2$Facet<-factor(report3.allmeth.plot2$Facet,levels=levels(text.2$FacetFct))
-
-ggplot(report3.allmeth.plot2,
-       aes(100*rank/max,
-           DVG_abundance,
-           col=Method))+
-  geom_rect(data=text.2 ,
-            inherit.aes=F,
-            aes(ymin=-Inf,ymax=10,xmin=lower_CI,xmax=upper_CI,fill=Method),
-            alpha=0.4)+
-  facet_wrap(~Facet,ncol=6)+
-  geom_line()+
-  geom_hline(yintercept=10)+
-  xlab("Rank Percentile")+
-  ylab("DVG Abundance (%)")+
-  scale_colour_manual(values=c( "#3969AC" , "#11A579","#E68310"),
-                      name="Method",
-                      breaks=rev(c("DVG_abundance_corNS_random",
-                               "DVG_abundance_corSelf_random",
-                               "DVG_abundance_locSelf_random")),
-                      labels=rev(c("NS global adjusted",
-                                   "Focal global adjusted",
-                                   "Focal local adjusted"    )))+
-  scale_fill_manual(values=c( "#3969AC" , "#11A579","#E68310"),
-                      name="Method",
-                      breaks=rev(c("DVG_abundance_corNS_random",
-                               "DVG_abundance_corSelf_random",
-                               "DVG_abundance_locSelf_random")),
-                      labels=rev(c("NS global adjusted",
-                                   "Focal global adjusted",
-                                   "Focal local adjusted"    )))+
-  scale_y_continuous(breaks=seq(0,100,by=20))+
-  theme(axis.title = element_text(face = "bold"),
-    axis.text = element_text(face = "bold"),
-    legend.title = element_text(face = "bold"),
-    legend.text = element_text(face = "bold"),
-    strip.text = element_text(face = "bold",size=10),
-    strip.background = element_rect(fill='white'),
-    plot.tag = element_text(face = "bold"))+
-  labs(tag="C")+
-  geom_text(data=text.2%>%subset(Method=="DVG_abundance_corSelf_random"),
-            x=85,y=85,aes(label=max),col='black',fontface='bold')->fig3sup
-  
-
-
-ggsave("Figure3Sup_allgroupsover30.png",
-       fig3sup,units="in",width=24,height=14)
-
-```
-
-```{r}
 #| label: stats on fig 3 supplement for main text
 
 text.2$value50<-NA
@@ -955,8 +879,16 @@ for(j in 1:nrow(text.2)){
 ```{r}
 #| label: Which Pol Segment Dominates Cheats
 
+#The NP deletion
+read_csv("NP_DeletionsSummary_over4.csv",
+           col_names=F)->NPS
+read_csv("NP_100_highest_RC.csv",col_names=F)->NP_100_RC
+NP_100_RC%>%ggplot(aes(X3,X5))+geom_point()+scale_x_log10()
+
 #1. Filter out samples with poor coverage
-report3.allmeth.plot2%>%subset(Method=="DVG_abundance_locSelf_random")->report4_over30
+AllDVGnessMethods_max.copack.random%>%subset(paste0(HostGroup,VirusGenotype)%in%
+                           paste0(BigGroups$HostGroup,BigGroups$VirusGenotype)&Method=="DVG_abundance_locSelf_random")%>%
+  dplyr::ungroup()->report4_over30
 report4_over30%>%
   dplyr::select(starts_with("DVGness_locSelf"))->DVGness_locSelf
 max_col_names <- apply(DVGness_locSelf, 1, function(x) colnames(DVGness_locSelf)[which.max(x)])
@@ -1121,9 +1053,9 @@ ha = rowAnnotation(
 library(circlize)
 col_fun = colorRamp2(c(0,0.5, 1), c( "white",'orange',"red"))
 
-pdf(file="Figure5_Heatmap.pdf",
-        width=18/2.5,height=14/2.5)
+png(file="Figure5_Heatmap2.png",width=7,height=4.5,units="in",res=1200)
 #pushViewport(viewport(gp = gpar(fontfamily = "Arial")))
+set.seed(123)
 ht1 = Heatmap(DominantDVG.matrix, 
         left_annotation = ha,
         col=col_fun,
@@ -1154,6 +1086,11 @@ HighestJfreqDel%>%subset(!Sample%in%MultiMaxDVGSample$Sample)%>%
   dplyr::rename("Nreads_DVGOfHighestJfreq"=n,Run=Sample,
                 SegmentOfHighestJfreq=Segment)%>%
   merge(report4_over30,by="Run")->PolMod.df.2
+
+#Does the 80-1203 NP del appear in any other hostthan cattle?
+PolMod.df.2%>%subset(Start==80&End==1203&SegmentOfHighestJfreq=="NP")%>%
+  dplyr::group_by(HostGroup)%>%
+  tally()
 
 #How often does the highest Jfreq seg = the highest DVGness seg?
 #If more common that by chance then not only does highest generation but also higher selective success drive highest DVGness segment

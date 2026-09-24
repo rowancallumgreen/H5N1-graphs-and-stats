@@ -24,6 +24,10 @@ editor_options:
 
 "/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/N_unique_dels.txt"->SaveNdels
 
+"/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/VariantQuantiles_DelVG_SNP.csv"->VariantQuantilesFile
+
+"/scratch/st-aleeks02-1/Rowan/QuartoTesting/PaperText.csv"->PaperTextFile
+
 #For local
 getwd()->WD
 if(grepl('GitHub',WD)){
@@ -38,6 +42,8 @@ if(grepl('GitHub',WD)){
  "CountSnpsOver10.txt"->MismatchesLocation
  "100_depth_SRAs.txt"->filt_100_depth_SRAs
  "N_unique_dels.txt"->SaveNdels
+ "VariantQuantiles_DelVG_SNP.csv"->VariantQuantilesFile
+ "PaperText.csv"->PaperTextFile
 }
 ```
 
@@ -45,7 +51,7 @@ if(grepl('GitHub',WD)){
 #| label: libraries etc
 
 #This script makes a comparison boxplot of nsSNPs vs recombination events
-#This script prints the number of distinct delVGs identified following filtering
+#This script prints the number of distinct DelVGs identified following filtering
 #This script makes a barplot and heatmap of all recombination events
 #This script makes the devils horns plot of deletion length ~ Jfreq
 #This script makes plots of all large del and dup events by linkage status
@@ -209,7 +215,20 @@ ggplot(AllVariants,
   geom_boxplot(aes(fill=Segment),linewidth=.5)+
   geom_hline(yintercept=0.5,lwd=.5,lty=2)+
   scale_fill_manual(values=rev(Colours))+
-  ylab("Proportion of unique delVGs vs\nunique SNPs per sample")->figXA
+  ylab("Proportion of unique DelVGs vs\nunique SNPs per sample")->figXA
+
+#proportion of samples with more DelVGs than SNPs in each of PA, PB1 & PB2
+paste("Unique DelVGs outnumber unique SNPs in PA for",
+      100*((AllVariants%>%subset(Segment=="PA"&delVG_of_all>.5)%>%nrow())/
+        AllVariants%>%subset(Segment=="PA")%>%nrow())%>%signif(3),"% of samples")->PaperText
+
+c(paste("Unique DelVGs outnumber unique SNPs in PB1 for",
+      100*((AllVariants%>%subset(Segment=="PB1"&delVG_of_all>.5)%>%nrow())/
+        AllVariants%>%subset(Segment=="PB1")%>%nrow())%>%signif(3),"% of samples"),PaperText)->PaperText
+
+c(paste("Unique DelVGs outnumber unique SNPs in PB2 for",
+      100*((AllVariants%>%subset(Segment=="PB2"&delVG_of_all>.5)%>%nrow())/
+        AllVariants%>%subset(Segment=="PB2")%>%nrow())%>%signif(3),"% of samples"),PaperText)->PaperText
 
 #Making a supplement of median Recombinant Fraction by cutoff
 AllVariants$Cutoff<-5
@@ -250,7 +269,7 @@ AllVariants%>%dplyr::group_by(Cutoff,Segment)%>%
 
 ggplot(VariantQuantiles,aes(Cutoff,q2))+
   geom_line(aes(col=Segment))+
-  ylab("Recombinant Fraction\namong all unique\nrecombination and SNP events")+
+  ylab("Proportion of unique DelVGs vs\nunique SNPs per sample")+
   scale_colour_manual(values=rev(Colours))+
   #theme(legend.text=element_text(face = "bold"),
   #  title = element_text(face = "bold"),
@@ -263,8 +282,9 @@ ggplot(VariantQuantiles,aes(Cutoff,q2))+
   geom_line(aes(col=Segment,y=q1),lty=2)+
   geom_line(aes(col=Segment,y=q3),lty=2)->SupFigSNP
 
-ggsave("H5_SupFigSNP.png",SupFigSNP,width=28,height=21,units="in",limitsize = FALSE)
+ggsave("H5_SupFigSNP.png",SupFigSNP,width=7,height=5.25,units="in",limitsize = FALSE)
   
+write_csv(VariantQuantiles,VariantQuantilesFile)
 ```
 
 ```{r}
@@ -273,7 +293,7 @@ ggsave("H5_SupFigSNP.png",SupFigSNP,width=28,height=21,units="in",limitsize = FA
 #This is NOT filtered for linkage
 
 #head(subplot1)
-subplot1%>%dplyr::group_by(Type,Segment)%>%dplyr::summarise(totalJfreq=sum(Jfreq))->subplot1.df
+subplot1%>%subset(n>4)%>%dplyr::group_by(Type,Segment)%>%dplyr::summarise(totalJfreq=sum(Jfreq))->subplot1.df
 subplot1.df$Segment<-factor(subplot1.df$Segment,levels=c("PB2","PB1","PA","HA",
                                                     "NP","NA","MP","NS","Mixed"))
 
@@ -296,6 +316,13 @@ subplot1.df%>%
   #  strip.text = element_text(face = "bold"),# For facet labels
   #  strip.background = element_rect(fill = "white", color = "black"))+ 
   guides(fill = guide_legend(override.aes = list(size = 1,shape=23)))->figXB
+
+subplot1.df%>%subset(Type=="Del")->subplot1.df.del
+
+c(PaperText,paste("DelVGs account for",
+      signif(100*sum(subplot1.df.del$PropAllEventsJfreq),3),
+      "% of all DVG abundance"))->PaperText
+
 ```
 
 ```{r}
@@ -303,7 +330,24 @@ subplot1.df%>%
 
 subplot1%>%subset(Type=="Del")%>%mutate(length=End-Start)->DVGs
 DVGs%>%subset(n>4)%>%dplyr::select(Start,End,Segment)%>%distinct()%>%nrow()->DelVG_over4reads
-DVGs%>%dplyr::select(Start,End,Segment)%>%distinct()%>%nrow()%>%paste0("N unique delVGs = ",.,". N unique delVGs over 4 reads = ",DelVG_over4reads)%>%write.table(file=SaveNdels,col.names=F,row.names=F)
+
+#Paper text: number of unique DelVGs and number passing 4 read threshold
+c(PaperText,DVGs%>%dplyr::select(Start,End,Segment)%>%distinct()%>%nrow()%>%paste0("N unique DelVGs = ",.,". N unique DelVGs over 4 reads = ",DelVG_over4reads))->PaperText
+
+#Paper text: Range, IQR and median values of N DelVGs per sample
+DVGs%>%subset(n>4)->DVGs_over4
+DVGs_over4%>%dplyr::group_by(Sample)%>%tally()->DVGs_over4_persample
+c(PaperText,paste("Unique DelVGs per sample: minimum = ",
+                  min(DVGs_over4_persample$n),
+                  ", q25 = ",
+                  quantile(DVGs_over4_persample$n,.25),
+                  ", q50 = ",
+                  quantile(DVGs_over4_persample$n,.5),
+                  ", q75 = ",
+                  quantile(DVGs_over4_persample$n,.75),
+                  ", max = ",
+                  max(DVGs_over4_persample$n)))->PaperText
+
 
 DVGs$Segment<-factor(DVGs$Segment,levels=c("PB2","PB1","PA","HA",
                                                     "NP","NA","MP","NS"))
@@ -318,9 +362,9 @@ DVGs2$DeletedQuartile[DVGs2$propDeleted>=0.25]<-'25%-<50%'
 DVGs2$DeletedQuartile[DVGs2$propDeleted>=0.5]<-'50%-<75%'
 DVGs2$DeletedQuartile[DVGs2$propDeleted>=0.75]<-'75%-100%'
 
-DVGs%>%dplyr::group_by(Segment)%>%dplyr::summarise(totalJfreq=sum(Jfreq))->SumJfreq
+DVGs%>%subset(n>4)%>%dplyr::group_by(Segment)%>%dplyr::summarise(totalJfreq=sum(Jfreq))->SumJfreq
 
-DVGs2%>%dplyr::group_by(Segment,DeletedQuartile)%>%dplyr::summarise(totalJfreqQ=sum(Jfreq))%>%
+DVGs2%>%subset(n>4)%>%dplyr::group_by(Segment,DeletedQuartile)%>%dplyr::summarise(totalJfreqQ=sum(Jfreq))%>%
   merge(SumJfreq,by="Segment")->SumJfreq2
 SumJfreq2$Segment<-factor(SumJfreq2$Segment,levels=c("PB2","PB1","PA","HA",
                                                     "NP","NA","MP","NS"))
@@ -333,7 +377,7 @@ ggplot(SumJfreq2,
        aes(Segment,PropAllDelsJfreq,
            fill=DeletedQuartile))+
   geom_col()+
-  ylab(expression("Proportion of normalised delVG abundance"))+
+  ylab(expression("Proportion of normalised DelVG abundance"))+
   scale_fill_manual(values=shorttolong,name="Proportion of\nCoding Sequence\nDeleted")+
   theme(#legend.position="none",
         #legend.text=element_text(face = "bold"),
@@ -345,23 +389,15 @@ ggplot(SumJfreq2,
     #strip.background = element_rect(fill = "white", color = "black")
     )->figXC
 
-ggplot(SumJfreq2,aes(Segment,totalJfreqQ/totalJfreq,fill=DeletedQuartile))+
-  geom_point(x=NA)+
-  geom_col()+
-  ylab(expression("Within segment proportion of normalised delVG abundance"))+
-  scale_fill_manual(values=shorttolong,name="Proportion of\nCoding Sequence\nDeleted")+
-  #theme(legend.text=element_text(face = "bold"),
-  #  title = element_text(face = "bold"),
-  #  axis.title = element_text(face = "bold"),
-  #  plot.tag=element_text(face = "bold"),
-  #  axis.text = element_text(face = "bold"),
-  #  strip.text = element_text(face = "bold"),# For facet labels
-  #  strip.background = element_rect(fill = "white", color = "black"))+ 
-  guides(fill = guide_legend(override.aes = list(size = 1,shape=15)))->figXD
+#For text prop of DVG abundance made by >75% pol deletions:
+SumJfreq2%>%subset(DeletedQuartile=="75%-100%"&
+                     substr(Segment,1,1)=="P")->Pol75
 
-ggsave("H5_PropCodingDel_1.png",figXD,width=7,height=5,units="in",limitsize = FALSE)
+c(PaperText,paste("Pol DelVGs with >75% deletions account for",
+      signif(100*sum(subplot1.df.del$PropAllEventsJfreq)*
+               sum(Pol75$PropAllDelsJfreq),3),
+      "% of all DVG abundance"))->PaperText
 
-grid.arrange(figXB+labs(tag="A"),figXC+labs(tag="B"),figXD+labs(tag="C"),figXA+labs(tag="D"),widths=c(1.2,1),nrow=2)->subplots
 #ggsave("H5_subplots_heatmap.ABCD.png",subplots,width=45,height#=41,units="in",limitsize = FALSE)
 ```
 
@@ -413,7 +449,7 @@ recombs_onlysingle$Segment<-factor(recombs_onlysingle$Segment,
                                            levels=c("PB2","PB1","PA","HA",
                                                     "NP","NA","MP","NS"))
 recombs_onlysingle%>%dplyr::group_by(Start,End,Segment,Sample)%>%
-  tally()%>%subset(n>5)%>%
+  tally()%>%subset(n>4)%>%
   merge(recombs_onlysingle,
         by=c("Start","End","Segment","Sample"))->recombs_onlysingle_over5reads
 
@@ -443,21 +479,23 @@ ggplot(recombs_onlysingle_over5reads,
   #  strip.text = element_text(face = "bold"),# For facet labels
   #  strip.background = element_rect(fill = "white", color = "black"))+ 
   scale_fill_viridis_c(option = "magma",trans='log10',
-                       breaks=c(10,10000),
-                       labels=c("10","10,000"),
+                       breaks=c(10,100,1000,10000),
+                       labels=c("10","100","1,000","10,000"),
                        name="Total Read Count") +
   guides(fill=guide_colorbar(theme = theme(
   legend.key.width  = unit(12, "lines"),
   legend.key.height = unit(.5, "lines"))))+
-    theme(legend.position="bottom")->HeatMapPlot_yellowF
+    theme(legend.position="bottom")+
+  xlab("5' breakpoint")+
+  ylab("3' breakpoint")->HeatMapPlot_yellowF
 
-ggsave("FinalHeatMap_ViridisMagma_over5reads_unlinked.png",HeatMapPlot_yellowF,
+ggsave("FinalHeatMap_ViridisMagma_over4reads_unlinked.png",HeatMapPlot_yellowF,
        width=20,height=10,units="in")
 
-grid.arrange(subplots,HeatMapPlot_yellowF,ncol=1,heights=c(3,1.8))->FullFig2
-
-ggsave("Figure2Full_heatmap_over5reads_unlinked.png",FullFig2,
-       width=64,height=75,units="in",limitsize = F)
+# grid.arrange(subplots,HeatMapPlot_yellowF,ncol=1,heights=c(3,1.8))->FullFig2
+# 
+# ggsave("Figure2Full_heatmap_over5reads_unlinked.png",FullFig2,
+#        width=64,height=75,units="in",limitsize = F)
 
 ```
 
@@ -476,13 +514,21 @@ CombinedSummaryTab$Facet<-factor(CombinedSummaryTab$Facet,
                                                     "NP","NA","MP","NS"),each=2)," ",
                                                rep(c("Unlinked","Linked"),8)))
 
-CombinedSummaryTab%>%dplyr::select(RecombEvent,Type, linked, Facet)%>%distinct()%>%
-  dplyr::group_by(Type, linked, Facet)%>%tally()->LinkageEventsSummary
+CombinedSummaryTab%>%
+  dplyr::group_by(Start,End,Facet,Sample)%>%
+  dplyr::mutate(RC=n())%>%
+  subset(RC>4)%>%
+  ungroup()%>%
+  dplyr::select(RecombEvent,Type, linked, Facet)%>%
+  distinct()%>%
+  dplyr::group_by(Type, linked, Facet)%>%
+  tally()->LinkageEventsSummary
 LinkageEventsSummary$Segment<-factor(str_split_i(LinkageEventsSummary$Facet," ",1),
                                      levels=c("PB2","PB1","PA","HA",
                                                     "NP","NA","MP","NS"))
 #This plot plots a separate point for every read but reads are assigned to linked vs unlinked on the status of their whole event!
-ggplot(CombinedSummaryTab,aes(Start,End))+
+ggplot(CombinedSummaryTab%>%dplyr::group_by(Start,End,Facet,Sample)%>%dplyr::mutate(RC=n())%>%subset(RC>4),
+       aes(Start,End))+
   geom_point(alpha=0.2,shape='.')+
   scale_x_continuous(n.breaks = 4)+
   scale_y_continuous(n.breaks = 4)+
@@ -511,7 +557,9 @@ LinkageEventsSummary%>%ggplot(aes(Type,n,fill=linked))+
   scale_fill_discrete(name="")->side1
 ggsave("side1.png",side1,width=10,height=36,units="in")
 
-LinkageEventsSummary%>%dplyr::group_by(Segment,Type)%>%dplyr::summarise(totalN=sum(n))%>%
+LinkageEventsSummary%>%
+  dplyr::group_by(Segment,Type)%>%
+  dplyr::summarise(totalN=sum(n))%>%
   merge(LinkageEventsSummary,by=c("Segment","Type"))->LinkageEventsSummary2
 
 LinkageEventsSummary2%>%ggplot(aes(Type,n/totalN))+
@@ -537,7 +585,11 @@ recombdata2$linked[recombdata2$Reads%in%singlemappingreads$Reads]<-"Unlinked"
 recombdata2$Segment<-factor(str_split_i(recombdata2$Library2,"_",3),
                                      levels=c("PB2","PB1","PA","HA",
                                                     "NP","NA","MP","NS"))
-recombdata2%>%dplyr::group_by(Type,Segment,linked)%>%tally()->recombdata2_tally
+recombdata2%>%dplyr::group_by(Start,End,Sample,Segment)%>%
+  dplyr::mutate(RC=n())%>%
+  subset(RC>4)%>%
+  dplyr::ungroup()%>%
+  dplyr::group_by(Type,Segment,linked)%>%tally()->recombdata2_tally
 recombdata2_tally%>%ggplot(aes(Type,n,fill=linked))+
   geom_col()+facet_wrap(~Segment,ncol=1)+
   theme(#legend.text=element_text(face = "bold"),
@@ -572,7 +624,7 @@ recombdata2_tally2%>%ggplot(aes(Type,n/totalN))+
 ggsave("side4.png",side4,width=10,height=36,units="in")
 
 grid.arrange(unlpng.1.u,side3,side4,side1,side2,ncol=5,widths=c(2,1,1,1,1.7))->mainlinkagething
-ggsave("F_linkage-all-5panel.summary.png",mainlinkagething,width=75,height=40,
+ggsave("F_linkage-all-5panel.summary.png",mainlinkagething,width=20,height=12,
        units="in",limitsize = FALSE)
 ```
 
@@ -593,23 +645,25 @@ write_csv(HighestJfreqDel,"HighestJfreqDel.csv")
 ```{r}
 #| label: Save all plots to RData for aesthetic editing
 
-save(SupFigSNP, subplots, Horns,
+save(SupFigSNP, #subplots, 
+     Horns,
      HeatMapPlot_yellowF,
-     FullFig2,
+     #FullFig2,
      unlpng.1.u,
      side1,
      side2,
      side3,
      side4,
-     figXA,figXB,figXC,figXD,
+     figXA,figXB,figXC,
      mainlinkagething,
      file = "Figures_H5N1_Identity.RData")
 
-
+write.table(PaperText,file=PaperTextFile,col.names=F,row.names=F,quote=F)
 ```
 
 ```{r}
 #| label: multinomial of base composition at breakpoints
+#| eval: false
 
 #This is only run locally - if statement tests if local (T) or on HPC (F)
 if(grepl('GitHub',WD)){
