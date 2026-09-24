@@ -402,7 +402,9 @@ c(PaperText,paste("Pol DelVGs with >75% deletions account for",
 ```
 
 ```{r}
-#| label: Devils horns plot -- supplementary
+#| label: Devils horns plot & JFreq enrichemnt -- supplementary
+
+#These are NOT subset for >4 reads
 
 #DVGs2%>%head()
 DVGs2$Segment<-factor(DVGs2$Segment,levels=c("PB2","PB1","PA","HA",
@@ -423,6 +425,26 @@ ggplot(DVGs2,aes(propDeleted,Jfreq))+geom_point(shape='.',alpha=.5)+
     #strip.text = element_text(face = "bold") # For facet labels
   )->Horns
 ggsave("SupHorns.png",Horns,width=50,height=21,units="in",limitsize = FALSE)
+
+min(DVGs2$Jfreq)
+DVGs2%<>%mutate(DI=DeletedQuartile=="75%-100%"&Segment%in%c("PA","PB1","PB2"))
+DVGs2%>%subset(Jfreq>1e-6)%>%dplyr::group_by(DI)%>%dplyr::summarise(prop=n()/nrow(.),
+                                                                    N=nrow(.))%>%mutate(threshold=1e-6)%>%
+  rbind(DVGs2%>%subset(Jfreq>1e-5)%>%dplyr::group_by(DI)%>%dplyr::summarise(prop=n()/nrow(.),
+                                                                    N=nrow(.))%>%mutate(threshold=1e-5))%>%
+  rbind(DVGs2%>%subset(Jfreq>1e-4)%>%dplyr::group_by(DI)%>%dplyr::summarise(prop=n()/nrow(.),
+                                                                    N=nrow(.))%>%mutate(threshold=1e-4))%>%
+  rbind(DVGs2%>%subset(Jfreq>1e-3)%>%dplyr::group_by(DI)%>%dplyr::summarise(prop=n()/nrow(.),
+                                                                    N=nrow(.))%>%mutate(threshold=1e-3))%>%
+  rbind(DVGs2%>%subset(Jfreq>1e-2)%>%dplyr::group_by(DI)%>%dplyr::summarise(prop=n()/nrow(.),
+                                                                    N=nrow(.))%>%mutate(threshold=1e-2))%>%
+  subset(DI==T)%>%
+  ggplot(aes(threshold,100*prop))+geom_line()+scale_x_log10(limits=c(8e-7,1.5e-2),
+                                                            name="Jfreq > X")+
+  ylim(c(0,100))+geom_point(size=3)+
+  geom_text(aes(y=100*prop-10,label=paste0("N = ",N)))+
+  geom_text(aes(y=100*prop+10,label=paste0(signif(100*prop,2),"%")))+
+  ylab("Proportion of DelVGs DI-like")->Enrich
 ```
 
 ```{r}
@@ -656,6 +678,7 @@ save(SupFigSNP, #subplots,
      side4,
      figXA,figXB,figXC,
      mainlinkagething,
+     Enrich,
      file = "Figures_H5N1_Identity.RData")
 
 write.table(PaperText,file=PaperTextFile,col.names=F,row.names=F,quote=F)

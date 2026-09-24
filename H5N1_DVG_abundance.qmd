@@ -504,11 +504,11 @@ ggsave("Fig3_MultMethods.png",print3,width=18,height=20,units="cm",dpi=300)
 
 ```{r}
 #| label: creating a year column -- this can probably be lost at some point
-report3$Collection_Year<-NA
-report3$Collection_Date->Dates
-Dates[!grepl("/",Dates)&substr(Dates,1,1)=="2"]->report3$Collection_Year[!grepl("/",Dates)&substr(Dates,1,1)=="2"]
-(Dates[str_count(Dates,pattern="/")==1]%>%str_split_i("-",1))->report3$Collection_Year[str_count(Dates,pattern="/")==1]
-(Dates[str_count(Dates,pattern="/")==2]%>%str_split_i("/",3))->report3$Collection_Year[str_count(Dates,pattern="/")==2]
+report4$Collection_Year<-NA
+report4$Collection_Date->Dates
+Dates[!grepl("/",Dates)&substr(Dates,1,1)=="2"]->report4$Collection_Year[!grepl("/",Dates)&substr(Dates,1,1)=="2"]
+(Dates[str_count(Dates,pattern="/")==1]%>%str_split_i("-",1))->report4$Collection_Year[str_count(Dates,pattern="/")==1]
+(Dates[str_count(Dates,pattern="/")==2]%>%str_split_i("/",3))->report4$Collection_Year[str_count(Dates,pattern="/")==2]
 
 ```
 
@@ -765,8 +765,8 @@ cherryblossom+
   #                    name="Significant\nContrast",
   #                    breaks=c("FALSEFALSE","FALSETRUE","TRUEFALSE","TRUETRUE"),
   #                    labels=c("Neither","Focal local","NS","Both"))+
-  xlab("Contrast (Focal local adjusted)")+
-  ylab("Contrast (NS adjusted)")+
+  xlab("Contrast (Locus-adjusted)")+
+  ylab("Contrast (NS-adjusted)")+
      guides(fill = guide_legend(override.aes = list(shape = 21) ) )->emmeans_2models
 
 #Make a little bar graph to go beside panel C
@@ -834,7 +834,7 @@ grid.arrange(model_fA+labs(tag="A"),ContrastHost+labs(tag="B"),ContrastVirus+lab
 
 #This is the published beta regression figure
 ggsave("Fig4_BetaRegression.pdf",modelFigure4,width=18,height=30,units="cm",device = cairo_pdf,dpi=300)
-ggsave("Fig4_BetaRegression.png",modelFigure4,width=18,height=30,units="cm",dpi=300)
+ggsave("Fig4_BetaRegression.png",modelFigure4,width=18,height=30,units="cm",dpi=600)
 ```
 
 ```{r}
@@ -864,7 +864,7 @@ ggsave("Beta_fit.png",fit_to_data,units="in",width=22,height=12)
 
 ```{r}
 #| label: stats on fig 3 supplement for main text
-
+#This may not be needed
 text.2$value50<-NA
 for(j in 1:nrow(text.2)){
     
@@ -880,131 +880,138 @@ for(j in 1:nrow(text.2)){
 #| label: Which Pol Segment Dominates Cheats
 
 #The NP deletion
-read_csv("NP_DeletionsSummary_over4.csv",
-           col_names=F)->NPS
-read_csv("NP_100_highest_RC.csv",col_names=F)->NP_100_RC
-NP_100_RC%>%ggplot(aes(X3,X5))+geom_point()+scale_x_log10()
+#read_csv("NP_DeletionsSummary_over4.csv",
+#           col_names=F)->NPS
+#read_csv("NP_100_highest_RC.csv",col_names=F)->NP_100_RC
+#NP_100_RC%>%ggplot(aes(X3,X5))+geom_point()+scale_x_log10()
 
 #1. Filter out samples with poor coverage
+
 AllDVGnessMethods_max.copack.random%>%subset(paste0(HostGroup,VirusGenotype)%in%
-                           paste0(BigGroups$HostGroup,BigGroups$VirusGenotype)&Method=="DVG_abundance_locSelf_random")%>%
-  dplyr::ungroup()->report4_over30
+                           paste0(BigGroups$HostGroup,BigGroups$VirusGenotype))%>% 
+  dplyr::arrange(dplyr::desc(DVG_abundance),Run,HostGroup,VirusGenotype,Method)%>%
+  dplyr::ungroup()%>%
+  dplyr::group_by(Method,HostGroup,VirusGenotype)%>%
+  dplyr::mutate(rank = dplyr::row_number())%>%
+  subset(Method=="DVG_abundance_locSelf_random")%>%
+  dplyr::ungroup()->report4_over30 #Locus-adjusted random DVG abundance for all samples form groups with >30 samples (8535/9555 samples)
+
 report4_over30%>%
   dplyr::select(starts_with("DVGness_locSelf"))->DVGness_locSelf
 max_col_names <- apply(DVGness_locSelf, 1, function(x) colnames(DVGness_locSelf)[which.max(x)])
 str_split_i(max_col_names,"_",3)->report4_over30$MostDefectiveSegment_locSelf
 
 #Plot: Is NP more likely to dominate when overall DelVG abundance is low
-report4_over30%>%
-  mutate(MostDefectiveSegment_locSelf_fct
-         =as.factor(
-           MostDefectiveSegment_locSelf))%>%
-  mutate(MostDefectiveSegment_locSelf_fct=
-           fct_relevel(
-             MostDefectiveSegment_locSelf_fct,
-             c(RefLengths$Segment)))%>%
-  subset(HostGroup==
-           "Hoofed Ruminants (Bovidae)")->Bovidae_NP
-Bovidae_NP%>%
-  ggplot(aes(x=MostDefectiveSegment_locSelf_fct,
-             y=DVG_abundance))+
-  geom_boxplot()+
-  geom_jitter(alpha=.2,width=.3,height=0,
-              aes(col=VirusGenotype))+
-  ylab("Total DelVG abundance (%)")+
-  xlab("Segment of Greatest DelVG Abundance")+
-  guides(colour=guide_legend(override.aes = 
-                               list(alpha = 1,
-                                   size=3) ))+
-  theme(legend.title = element_blank())+
-  ggtitle("Hoofed Ruminants (Bovidae)")
-
-#As total DelVG abundance increases does NP? Do this categorically as continuous is a mess
-Bovidae_NP%<>%
-  mutate(B = findInterval(DVG_abundance, quantile(DVG_abundance, probs = seq(.1,1,by=.1))))
-
-Bovidae_NP%>%
-  ggplot(aes(y=DVGness_locSelf_NP,
-             x=as.factor(B)))+
-  geom_boxplot()+
-  xlab("Total DelVG abundance (decile)")+
-  ylab("NP DelVG abundance (%)")+
-  ggtitle("Hoofed Ruminants (Bovidae)")
-
-#Distribution of DelVG abundance by segment
-Bovidae_NP%>%
-  dplyr::select(starts_with("DVGness_locSelf_"))%>%
-  pivot_longer(cols=everything())%>%
-  mutate(Segment=str_split_i(name,"_",3))->Bovidae_NP_long
-Bovidae_NP_long%>%
-  ggplot(aes(value))+
-  facet_wrap(~Segment)+
-  geom_histogram()
-
-#Does phi vary between pol segments and NP?
-#I expect phi to be lower for NP as this means less variation (I think)
-betareg(NP ~ 1, 
-        data = Bovidae_NP%>%
-          mutate(NP=DVGness_locSelf_NP/100)%>%
-          subset(NP>0&NP<1),link="logit")->B_NP
-# Estimate Std. Error z value Pr(>|z|)    
-# (phi)  22.7513     0.5955   38.21   <2e-16 ***
-betareg(PB1 ~ 1, 
-        data = Bovidae_NP%>%
-          mutate(PB1=DVGness_locSelf_PB1/100)%>%
-          subset(PB1>0&PB1<1),link="logit")->B_PB1
-#Estimate Std. Error z value Pr(>|z|)    
-#(phi)  1.54206    0.03198   48.21   <2e-16 ***
-betareg(PB2 ~ 1, 
-        data = Bovidae_NP%>%
-          mutate(PB2=DVGness_locSelf_PB2/100)%>%
-          subset(PB2>0&PB2<1),link="logit")->B_PB2
-#Estimate Std. Error z value Pr(>|z|)    
-#(phi)  1.96914    0.04614   42.68   <2e-16 ***
-betareg(PA ~ 1, 
-        data = Bovidae_NP%>%
-          mutate(PA=DVGness_locSelf_PA/100)%>%
-          subset(PA>0&PA<1),link="logit")->B_PA
-#Estimate Std. Error z value Pr(>|z|)    
-#(phi)  1.61042    0.03503   45.97   <2e-16 ***
-  
-
-#Can I model mean and phi for all segments
-Segment_phi <- betareg(value ~ Segment_fct -1 | 
-                         Segment_fct -1,
-                   data = Bovidae_NP_long%>%
-                     mutate(value=value/100)%>%
-                     subset(value>0&value<1)%>%
-                     mutate(Segment_fct=
-                              as.factor(Segment))%>%
-                     mutate(Segment_fct=fct_relevel(
-                       Segment_fct,"NP"
-                     )), 
-                   hessian = TRUE)
-coef(summary(Segment_phi))->coefs
-coefs$mean%>%as.data.frame()->coefs_mu
-coefs$precision%>%as.data.frame()->coefs_phi
-cbind(coefs_mu%>% rename_with(~ paste(., "mu", sep = "_")),
-      coefs_phi%>% rename_with(~ paste(., "phi", sep = "_")))%>%
-  rownames_to_column()%>%
-  mutate(Segment=gsub("Segment_fct","",rowname))->model_coef_seg
-#model_coef_seg$Segment[model_coef_seg$Segment=="(Intercept)"]<-"NP"
-ggplot(model_coef_seg,aes(Estimate_mu,Estimate_phi))+
-  geom_point(aes(col=Segment),size=3)+
-  scale_colour_manual(breaks=RefLengths$Segment,
-                        values=Colours)+
-  xlab("Mean (mu - logit)")+
-  ylab("Variance (phi)")+
-  scale_y_reverse()+
-  geom_errorbar(aes(ymin=Estimate_phi-2*`Std. Error_phi`,
-                    ymax=Estimate_phi+2*`Std. Error_phi`),
-                width=0)+
-  geom_errorbar(aes(xmin=Estimate_mu-2*`Std. Error_mu`,
-                    xmax=Estimate_mu+2*`Std. Error_mu`),
-                height=0)
+# report4_over30%>%
+#   mutate(MostDefectiveSegment_locSelf_fct
+#          =as.factor(
+#            MostDefectiveSegment_locSelf))%>%
+#   mutate(MostDefectiveSegment_locSelf_fct=
+#            fct_relevel(
+#              MostDefectiveSegment_locSelf_fct,
+#              c(RefLengths$Segment)))%>%
+#   subset(HostGroup==
+#            "Hoofed Ruminants (Bovidae)")->Bovidae_NP
+# Bovidae_NP%>%
+#   ggplot(aes(x=MostDefectiveSegment_locSelf_fct,
+#              y=DVG_abundance))+
+#   geom_boxplot()+
+#   geom_jitter(alpha=.2,width=.3,height=0,
+#               aes(col=VirusGenotype))+
+#   ylab("Total DelVG abundance (%)")+
+#   xlab("Segment of Greatest DelVG Abundance")+
+#   guides(colour=guide_legend(override.aes = 
+#                                list(alpha = 1,
+#                                    size=3) ))+
+#   theme(legend.title = element_blank())+
+#   ggtitle("Hoofed Ruminants (Bovidae)")
+# 
+# #As total DelVG abundance increases does NP? Do this categorically as continuous is a mess
+# Bovidae_NP%<>%
+#   mutate(B = findInterval(DVG_abundance, quantile(DVG_abundance, probs = seq(.1,1,by=.1))))
+# 
+# Bovidae_NP%>%
+#   ggplot(aes(y=DVGness_locSelf_NP,
+#              x=as.factor(B)))+
+#   geom_boxplot()+
+#   xlab("Total DelVG abundance (decile)")+
+#   ylab("NP DelVG abundance (%)")+
+#   ggtitle("Hoofed Ruminants (Bovidae)")
+# 
+# #Distribution of DelVG abundance by segment
+# Bovidae_NP%>%
+#   dplyr::select(starts_with("DVGness_locSelf_"))%>%
+#   pivot_longer(cols=everything())%>%
+#   mutate(Segment=str_split_i(name,"_",3))->Bovidae_NP_long
+# Bovidae_NP_long%>%
+#   ggplot(aes(value))+
+#   facet_wrap(~Segment)+
+#   geom_histogram()
+# 
+# #Does phi vary between pol segments and NP?
+# #I expect phi to be lower for NP as this means less variation (I think)
+# betareg(NP ~ 1, 
+#         data = Bovidae_NP%>%
+#           mutate(NP=DVGness_locSelf_NP/100)%>%
+#           subset(NP>0&NP<1),link="logit")->B_NP
+# # Estimate Std. Error z value Pr(>|z|)    
+# # (phi)  22.7513     0.5955   38.21   <2e-16 ***
+# betareg(PB1 ~ 1, 
+#         data = Bovidae_NP%>%
+#           mutate(PB1=DVGness_locSelf_PB1/100)%>%
+#           subset(PB1>0&PB1<1),link="logit")->B_PB1
+# #Estimate Std. Error z value Pr(>|z|)    
+# #(phi)  1.54206    0.03198   48.21   <2e-16 ***
+# betareg(PB2 ~ 1, 
+#         data = Bovidae_NP%>%
+#           mutate(PB2=DVGness_locSelf_PB2/100)%>%
+#           subset(PB2>0&PB2<1),link="logit")->B_PB2
+# #Estimate Std. Error z value Pr(>|z|)    
+# #(phi)  1.96914    0.04614   42.68   <2e-16 ***
+# betareg(PA ~ 1, 
+#         data = Bovidae_NP%>%
+#           mutate(PA=DVGness_locSelf_PA/100)%>%
+#           subset(PA>0&PA<1),link="logit")->B_PA
+# #Estimate Std. Error z value Pr(>|z|)    
+# #(phi)  1.61042    0.03503   45.97   <2e-16 ***
+#   
+# 
+# #Can I model mean and phi for all segments
+# Segment_phi <- betareg(value ~ Segment_fct -1 | 
+#                          Segment_fct -1,
+#                    data = Bovidae_NP_long%>%
+#                      mutate(value=value/100)%>%
+#                      subset(value>0&value<1)%>%
+#                      mutate(Segment_fct=
+#                               as.factor(Segment))%>%
+#                      mutate(Segment_fct=fct_relevel(
+#                        Segment_fct,"NP"
+#                      )), 
+#                    hessian = TRUE)
+# coef(summary(Segment_phi))->coefs
+# coefs$mean%>%as.data.frame()->coefs_mu
+# coefs$precision%>%as.data.frame()->coefs_phi
+# cbind(coefs_mu%>% rename_with(~ paste(., "mu", sep = "_")),
+#       coefs_phi%>% rename_with(~ paste(., "phi", sep = "_")))%>%
+#   rownames_to_column()%>%
+#   mutate(Segment=gsub("Segment_fct","",rowname))->model_coef_seg
+# #model_coef_seg$Segment[model_coef_seg$Segment=="(Intercept)"]<-"NP"
+# ggplot(model_coef_seg,aes(Estimate_mu,Estimate_phi))+
+#   geom_point(aes(col=Segment),size=3)+
+#   scale_colour_manual(breaks=RefLengths$Segment,
+#                         values=Colours)+
+#   xlab("Mean (mu - logit)")+
+#   ylab("Variance (phi)")+
+#   scale_y_reverse()+
+#   geom_errorbar(aes(ymin=Estimate_phi-2*`Std. Error_phi`,
+#                     ymax=Estimate_phi+2*`Std. Error_phi`),
+#                 width=0)+
+#   geom_errorbar(aes(xmin=Estimate_mu-2*`Std. Error_mu`,
+#                     xmax=Estimate_mu+2*`Std. Error_mu`),
+#                 height=0)
 
 #3. Which segs dominate?
-max_col_names%>%table() #93% are dominated by a polymerase segment 
+max_col_names%>%table() #92.4% are dominated by a polymerase segment 
 length(max_col_names[max_col_names%>%substr(17,17)=="P"])/length(max_col_names)
 
 report4_over30%>%dplyr::group_by(MostDefectiveSegment_locSelf,VirusGenotype,HostGroup)%>%
@@ -1053,13 +1060,14 @@ ha = rowAnnotation(
 library(circlize)
 col_fun = colorRamp2(c(0,0.5, 1), c( "white",'orange',"red"))
 
-png(file="Figure5_Heatmap2.png",width=7,height=4.5,units="in",res=1200)
+png(file="Figure5_Heatmap2.png",width=9,height=4.5,units="in",res=1200)
 #pushViewport(viewport(gp = gpar(fontfamily = "Arial")))
 set.seed(123)
 ht1 = Heatmap(DominantDVG.matrix, 
         left_annotation = ha,
         col=col_fun,
-        show_heatmap_legend = F,
+        show_heatmap_legend = T,
+        heatmap_legend_param = list(title = "Proportion"),
         row_names_max_width = unit(8, "cm"),
         row_km = 8,
         #row_km_repeats = 10,
@@ -1098,50 +1106,50 @@ table(PolMod.df.2$SegmentOfHighestJfreq==PolMod.df.2$MostDefectiveSegment_locSel
 #In 58% of cases the segment with highest DVGness = the segment with highest Jfreq DVG
 
 #Looking for that super common NP DelVG, is it the same breakpoints in D1.1 & B3.13?
-PolMod.df.2%>%
-  subset(HostGroup=="Hoofed Ruminants (Bovidae)")->Bovidae_NP2
-
-Bovidae_NP2%>%
-  dplyr::group_by(Start,End,SegmentOfHighestJfreq,VirusGenotype)%>%
-  tally()%>%
-  arrange(desc(n))%>%
-  head(n=30)%>%
-  dplyr::ungroup()%>%
-  mutate(DelVG=paste(SegmentOfHighestJfreq,Start,End))%>%
-  mutate(DelVG=as.factor(DelVG))%>%
-  mutate(DelVG=fct_reorder(DelVG,n))->topDelBov
-
-ggplot(topDelBov,
-       aes(n,DelVG))+
-  geom_col(aes(fill=VirusGenotype))
-
-#Repeat just for segments
-Bovidae_NP2%>%
-  dplyr::group_by(SegmentOfHighestJfreq,VirusGenotype)%>%
-  tally()%>%
-  arrange(desc(n))%>%
-  head(n=16)%>%
-  dplyr::ungroup()%>%
-  mutate(Segment=as.factor(SegmentOfHighestJfreq))%>%
-  mutate(Segment=fct_reorder(Segment,n))->topSegBov
-
-ggplot(topSegBov,
-       aes(n,Segment))+
-  geom_col(aes(fill=VirusGenotype))
-
-Bovidae_NP2%>%
-  mutate(NP_80_1203=grepl("80_1203_",RecombEvent)&
-           SegmentOfHighestJfreq=="NP")%>%
-  dplyr::group_by(NP_80_1203,VirusGenotype)%>%
-  tally()
+# PolMod.df.2%>%
+#   subset(HostGroup=="Hoofed Ruminants (Bovidae)")->Bovidae_NP2
+# 
+# Bovidae_NP2%>%
+#   dplyr::group_by(Start,End,SegmentOfHighestJfreq,VirusGenotype)%>%
+#   tally()%>%
+#   arrange(desc(n))%>%
+#   head(n=30)%>%
+#   dplyr::ungroup()%>%
+#   mutate(DelVG=paste(SegmentOfHighestJfreq,Start,End))%>%
+#   mutate(DelVG=as.factor(DelVG))%>%
+#   mutate(DelVG=fct_reorder(DelVG,n))->topDelBov
+# 
+# ggplot(topDelBov,
+#        aes(n,DelVG))+
+#   geom_col(aes(fill=VirusGenotype))
+# 
+# #Repeat just for segments
+# Bovidae_NP2%>%
+#   dplyr::group_by(SegmentOfHighestJfreq,VirusGenotype)%>%
+#   tally()%>%
+#   arrange(desc(n))%>%
+#   head(n=16)%>%
+#   dplyr::ungroup()%>%
+#   mutate(Segment=as.factor(SegmentOfHighestJfreq))%>%
+#   mutate(Segment=fct_reorder(Segment,n))->topSegBov
+# 
+# ggplot(topSegBov,
+#        aes(n,Segment))+
+#   geom_col(aes(fill=VirusGenotype))
+# 
+# Bovidae_NP2%>%
+#   mutate(NP_80_1203=grepl("80_1203_",RecombEvent)&
+#            SegmentOfHighestJfreq=="NP")%>%
+#   dplyr::group_by(NP_80_1203,VirusGenotype)%>%
+#   tally()
 #D1.1 actually has this specific deletion a higher percent of the time than B3.13 as the most abundant by Jfreq (30% vs 22%)
 
 #Does this NP thing continue into the other genotypes of bovidae
-HighestJfreqDel%>%subset(!Sample%in%MultiMaxDVGSample$Sample)%>%
-  dplyr::rename("Nreads_DVGOfHighestJfreq"=n,Run=Sample,
-                SegmentOfHighestJfreq=Segment)%>%
-  merge(report3,by="Run")%>%
-  subset(HostGroup=="Hoofed Ruminants (Bovidae)")->PolMod.df.3
+# HighestJfreqDel%>%subset(!Sample%in%MultiMaxDVGSample$Sample)%>%
+#   dplyr::rename("Nreads_DVGOfHighestJfreq"=n,Run=Sample,
+#                 SegmentOfHighestJfreq=Segment)%>%
+#   merge(report3,by="Run")%>%
+#   subset(HostGroup=="Hoofed Ruminants (Bovidae)")->PolMod.df.3
 #It is seen once for B3.6 but we dont really have much data for that or any other genotypes
 #Basically, any genotype in which we have cow samples, it is seen
 #Can we align the break point for these 3 genotypes?
@@ -1188,31 +1196,27 @@ NullDistribution%>%pivot_wider(names_from=Var1,values_from=Freq)%>%mutate(propMa
 quantile(NullDistribution.wide$propMatch,c(0.025,0.975))
 
 #Want to be able to centre to normalised, log transformed log NS coverage
-PolMod.df.2%<>%mutate(logCentred_NSreads=log10(`ReadCounts:NS`)-mean(log10(`ReadCounts:NS`)))
+PolMod.df.2%<>%mutate(Segment=MostDefectiveSegment_locSelf,
+                      HostFig=str_split_i(HostGroup,"\\(",1))
 
       #Fit multinomials
       multinom(data=PolMod.df.2,
-    formula=MostDefectiveSegment_locSelf~HostGroup+VirusGenotype)->mod_mn.1
-      
+    formula=Segment~HostFig+VirusGenotype)->mod_mn.1
       multinom(data=PolMod.df.2,
-    formula=MostDefectiveSegment_locSelf~HostGroup+VirusGenotype+`ReadCounts:NS`)->mod_mn.1.cov
+    formula=Segment~1)->mod_mn.null
       multinom(data=PolMod.df.2,
-    formula=MostDefectiveSegment_locSelf~HostGroup+VirusGenotype+logCentred_NSreads)->mod_mn.1.covlog
-       multinom(data=PolMod.df.2,
-    formula=MostDefectiveSegment_locSelf~HostGroup*VirusGenotype+logCentred_NSreads)->mod_mn.2.covlog
-      multinom(data=PolMod.df.2,
-    formula=MostDefectiveSegment_locSelf~1)->mod_mn.null
-      multinom(data=PolMod.df.2,
-    formula=MostDefectiveSegment_locSelf~HostGroup*VirusGenotype)->mod_mn.2
+    formula=Segment~HostFig*VirusGenotype)->mod_mn.2
       anova(mod_mn.1,mod_mn.null)#P<0.001
-      AIC(mod_mn.1,mod_mn.1.cov)#P<0.001 -- AIC is lower with covariate of ReadCounts:MP
-      AIC(mod_mn.1.cov,mod_mn.1.covlog)#P<0.001 -- AIC is lower with covariate of log ReadCounts:MP
-      AIC(mod_mn.2.covlog,mod_mn.1.covlog)#P<0.001 -- AIC is higher with interaction
       summary(mod_mn.1)
       anova(mod_mn.1,mod_mn.2)#P=0.02
       AIC(mod_mn.1,mod_mn.2)#mod 1 has lower AIC and is more interpretable!
-      Anova(mod_mn.1.covlog)
 
+      #Plot multinomial model
+png("AllEffectsMultinomial.png",width = 20, height = 10,units="in",res=1200)
+plot(allEffects(mod_mn.1), main = list(label = "Predicted Probabilities by Host and Virus Genotype", cex =1), ylab = list(label="Probability",cex=1) , xlab = "")
+dev.off()
+      #Anova(mod_mn.1)%>%as.data.frame()%>%signif(3)%>%write_clip()
+#coef(summary(mod_mn.1))%>%as.data.frame()%>%signif(3)%>%write_clip()
 #To get stats and CI just do binomial models?
 PolMod.df.2%<>%mutate(isPB2=(MostDefectiveSegment_locSelf=="PB2"))
 glm(family=binomial,
@@ -1221,8 +1225,21 @@ glm(family=binomial,
 emmeans(PB2, pairwise ~ HostGroup | VirusGenotype,adjust="none",type="response")
 emmeans(PB2, pairwise ~ VirusGenotype | HostGroup ,adjust="none",type="response")->Virus_PB2_effect
 Virus_PB2_effect$contrasts%>%as.data.frame()%>%
+  add_column(p.fdr=p.adjust(.$`p.value`,method='fdr'))%>%
   subset(grepl('Landfowl',HostGroup)&
            contrast=="A1 / D1.1")
+Virus_PB2_effect$emmeans%>%as.data.frame()%>%
+  subset(grepl('Landfowl',HostGroup)&
+           (VirusGenotype=="A1"|
+            VirusGenotype=="D1.1"))
+binom.test(
+  nrow(PolMod.df.2%>%subset(grepl('Landfowl',HostGroup)&VirusGenotype=="A1"&isPB2==T)),
+  nrow(PolMod.df.2%>%subset(grepl('Landfowl',HostGroup)&VirusGenotype=="A1")))
+binom.test(
+  nrow(PolMod.df.2%>%subset(grepl('Landfowl',HostGroup)&VirusGenotype=="D1.1"&isPB2==T)),
+  nrow(PolMod.df.2%>%subset(grepl('Landfowl',HostGroup)&VirusGenotype=="D1.1")))
+
+
 
 
 PolMod.df.2%<>%mutate(isPB1=(MostDefectiveSegment_locSelf=="PB1"))
@@ -1232,14 +1249,18 @@ glm(family=binomial,
 emmeans(PB1, pairwise ~ HostGroup | VirusGenotype,adjust="none",type="response")->Host_PB1_effect
 Host_PB1_effect$contrasts%>% as.data.frame()%>%
   subset(grepl('Hoofed',contrast)&
-           grepl('Landfowl',contrast)&
-           VirusGenotype=="B3.13")
+           grepl('Hawk',contrast)&
+           VirusGenotype=="D1.1")
 Host_PB1_effect$emmeans%>%as.data.frame()%>%
   subset((grepl('Hoofed',HostGroup)|
-           grepl('Landfowl',HostGroup))&
-           VirusGenotype=="B3.13")
+           grepl('Hawk',HostGroup))&
+           VirusGenotype=="D1.1")
 
+#NP in cows
 
+report4_over30%>%subset(HostGroup=="Hoofed Ruminants (Bovidae)")%>%
+  dplyr::group_by(MostDefectiveSegment_locSelf=="NP")%>%
+  tally()
 ```
 
 ```{r}
