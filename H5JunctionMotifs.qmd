@@ -19,33 +19,275 @@ library(ggseqlogo)
 library(Biostrings)
 library(DescTools)
 
+vals<-c('#66c2a5',	#A
+        '#3288bd',  #C
+        '#fde08b',	#G
+        '#d5404f',  #T
+        '#bebebe')
+
+theme_set(theme_bw(base_family="Arial",
+                   base_size=20))
+
+update_theme(#legend.text=element_text(face = "bold"),
+#title = element_text(face = "bold"),
+#axis.title = element_text(face = "bold"),
+plot.tag=element_text(face = "bold"),
+#axis.text = element_text(face = "bold"),
+#strip.text = element_text(face = "bold"),# For facet labels
+strip.background = element_rect(fill = "white", color = "black"))
+
+options(ggplot2.discrete.colour= list(c("red", "blue"), 
+                                      vals,
+                                      colors()),
+        ggplot2.discrete.fill= list(c("red", "blue"), 
+                                      vals,
+                                      colors()))
+
+#read in all data for pol segs in d1.1,d1.3&B3.13
 list.files(path="JunctionMotifs",full.names=T)->Motifs
 
 motifdata<-tibble(File = Motifs)  %>%
    mutate(Data = lapply(File, read_csv,col_names = T)) %>%
    unnest(Data)%>%
-  mutate(Segment=basename(File)%>%str_split_i("_",2),
+   mutate(Segment=basename(File)%>%str_split_i("_",2),
          VirusGenotype=basename(File)%>%str_split_i("_",1))
 
+#Filter for groups with >100 events 
 motifdata%<>%mutate(total_events=A+C+G+`T`)%>%
   subset(total_events>100)
 
+#Filter for +/- 10bp
 motifdata%<>%subset(position>9&position<30)
+
+#renumber positions relative to break
 motifdata$position[motifdata$position<20]<-motifdata$position[motifdata$position<20]-20
 motifdata$position[!motifdata$position<20]<-motifdata$position[!motifdata$position<20]-19
 
+#check all positions have = rep
 motifdata$position%>%table()
 ```
 
 ```{r}
-#| label: Select Groups for analysis & make logo plots
+#| label: overall model of break points across all samples
+
+motifdata%>%subset(group=="All")->motif_all
+
+motif_all%>%
+  pivot_longer(cols=c(A,C,G,`T`),
+               names_to="base",
+               values_to="count")->motif_all_long
+
+motif_all_long%>%dplyr::group_by(site,position,base,Segment,VirusGenotype)%>%
+  dplyr::summarise(count=sum(count))->mofit_all_plot
+
+ggplot(mofit_all_plot,
+       aes(as.factor(position),count,fill=base))+
+  geom_col(position = "fill"
+    )+
+  facet_grid(Segment~site)+
+  geom_vline(xintercept=20.5,lwd=2)
+
+ggplot(mofit_all_plot%>%subset(Segment=="PB2"),
+       aes(as.factor(position),count,fill=base))+
+  geom_col(position = "fill")+
+  facet_grid(VirusGenotype~site)+
+  geom_vline(xintercept=20.5,lwd=2)
+
+ggplot(mofit_all_plot%>%mutate(
+  cg = case_when(base%in%c("A","T") ~ "A/U",
+                 base%in%c("C","G") ~ "C/G")),
+       aes(as.factor(position),count,fill=cg))+
+  geom_col(position = "fill")+
+  facet_wrap(~site)+
+  geom_vline(xintercept=10.5,lwd=2)
+
+
+motif_all_long%<>%mutate(pos=paste0("POS_",position))
+
+#How good is our prediction of base by 
+#1+position
+#2+site
+#3+segment
+model_1 = vglm(base ~ 1,
+             family=multinomial(refLevel="A"),
+             weights = count,
+             data = motif_all_long)
+nagelkerke(model_1)$Pseudo.R.squared.for.model.vs.null
+model_2 = vglm(base ~ pos,
+             family=multinomial(refLevel="A"),
+             weights = count,
+             data = motif_all_long)
+nagelkerke(model_2)$Pseudo.R.squared.for.model.vs.null
+Anova(model_2)
+model_3 = vglm(base ~ pos+site,
+             family=multinomial(refLevel="A"),
+             weights = count,
+             data = motif_all_long)
+nagelkerke(model_3)$Pseudo.R.squared.for.model.vs.null
+Anova(model_3)
+model_4 = vglm(base ~ pos+site+Segment,
+             family=multinomial(refLevel="A"),
+             weights = count,
+             data = motif_all_long)
+nagelkerke(model_4)$Pseudo.R.squared.for.model.vs.null
+Anova(model_4)
+model_5 = vglm(base ~ pos+site+Segment+VirusGenotype,
+             family=multinomial(refLevel="A"),
+             weights = count,
+             data = motif_all_long)
+nagelkerke(model_5)$Pseudo.R.squared.for.model.vs.null
+Anova(model_5)
+#Perhaps should get pseudo rqsuared on each by removing from full model 
+#For next section also add
+#4+virus
+#5+host
+
+
+
+
+
+```
+
+```{r}
+#| label: Add in hosts and subtract things one by one collecting Rsq
+
 
 motifdata%>%subset(!group%in%c("All","other"))->motif_group
 
+motif_group%<>%mutate(pos=paste0("POS_",position))
 motif_group%>%
   pivot_longer(cols=c(A,C,G,`T`),
                names_to="base",
                values_to="count")->motif_long
+
+model_6 = vglm(base ~ pos+site+Segment+VirusGenotype+group,
+             family=multinomial(refLevel="A"),
+             weights = count,
+             data = motif_long)
+nagelkerke(model_6)$Pseudo.R.squared.for.model.vs.null[1,1]->McFadden
+"None"->factor
+NA->N_levels
+
+model_pos = vglm(base ~ site+Segment+VirusGenotype+group,
+             family=multinomial(refLevel="A"),
+             weights = count,
+             data = motif_long)
+c(McFadden,
+  nagelkerke(model_pos)$Pseudo.R.squared.for.model.vs.null[1,1])->McFadden
+c(N_levels,length(unique(motif_long$pos)))->N_levels
+c(factor,"Position")->factor
+
+model_site = vglm(base ~ pos+Segment+VirusGenotype+group,
+             family=multinomial(refLevel="A"),
+             weights = count,
+             data = motif_long)
+c(McFadden,
+  nagelkerke(model_site)$Pseudo.R.squared.for.model.vs.null[1,1])->McFadden
+c(N_levels,length(unique(motif_long$site)))->N_levels
+c(factor,"Acceptor v Donor")->factor
+
+model_seg = vglm(base ~ pos+site+VirusGenotype+group,
+             family=multinomial(refLevel="A"),
+             weights = count,
+             data = motif_long)
+c(McFadden,
+  nagelkerke(model_seg)$Pseudo.R.squared.for.model.vs.null[1,1])->McFadden
+c(N_levels,length(unique(motif_long$Segment)))->N_levels
+c(factor,"Segment")->factor
+
+model_virus = vglm(base ~ pos+site+Segment+group,
+             family=multinomial(refLevel="A"),
+             weights = count,
+             data = motif_long)
+c(McFadden,
+  nagelkerke(model_virus)$Pseudo.R.squared.for.model.vs.null[1,1])->McFadden
+c(N_levels,length(unique(motif_long$VirusGenotype)))->N_levels
+c(factor,"Virus Genotype")->factor
+
+model_host = vglm(base ~ pos+site+Segment+VirusGenotype,
+             family=multinomial(refLevel="A"),
+             weights = count,
+             data = motif_long)
+c(McFadden,
+  nagelkerke(model_host)$Pseudo.R.squared.for.model.vs.null[1,1])->McFadden
+c(N_levels,length(unique(motif_long$group)))->N_levels
+c(factor,"Host Group")->factor
+
+cbind(McFadden,factor,N_levels)%>%
+  as.data.frame()%>%
+  mutate(factor2=as.factor(paste0(factor," (N = ",N_levels,")")))%>%
+  ggplot(aes(as.numeric(McFadden),
+             fct_reorder(factor2,McFadden)))+
+  geom_point(size=3)+
+  xlab("Pseudo R-squared (McFadden)")+
+  ylab("Removed Variable")
+  
+
+
+
+
+######
+#everything interacting with position
+
+model_6pos = vglm(base ~ pos+pos:site+pos:Segment+pos:VirusGenotype+pos:group+
+                    Segment+site,
+             family=multinomial(refLevel="A"),
+             weights = count,
+             data = motif_long)
+nagelkerke(model_6pos)$Pseudo.R.squared.for.model.vs.null[1,1]->McFadden
+"None"->factor
+NA->N_levels
+
+
+model_site = vglm(base ~ pos+Segment+VirusGenotype+group,
+             family=multinomial(refLevel="A"),
+             weights = count,
+             data = motif_long)
+c(McFadden,
+  nagelkerke(model_site)$Pseudo.R.squared.for.model.vs.null[1,1])->McFadden
+c(N_levels,length(unique(motif_long$site)))->N_levels
+c(factor,"Acceptor v Donor")->factor
+
+model_seg = vglm(base ~ pos+site+VirusGenotype+group,
+             family=multinomial(refLevel="A"),
+             weights = count,
+             data = motif_long)
+c(McFadden,
+  nagelkerke(model_seg)$Pseudo.R.squared.for.model.vs.null[1,1])->McFadden
+c(N_levels,length(unique(motif_long$Segment)))->N_levels
+c(factor,"Segment")->factor
+
+model_virus = vglm(base ~ pos+site+Segment+group,
+             family=multinomial(refLevel="A"),
+             weights = count,
+             data = motif_long)
+c(McFadden,
+  nagelkerke(model_virus)$Pseudo.R.squared.for.model.vs.null[1,1])->McFadden
+c(N_levels,length(unique(motif_long$VirusGenotype)))->N_levels
+c(factor,"Virus Genotype")->factor
+
+model_host = vglm(base ~ pos+site+Segment+VirusGenotype,
+             family=multinomial(refLevel="A"),
+             weights = count,
+             data = motif_long)
+c(McFadden,
+  nagelkerke(model_host)$Pseudo.R.squared.for.model.vs.null[1,1])->McFadden
+c(N_levels,length(unique(motif_long$group)))->N_levels
+c(factor,"Host Group")->factor
+
+cbind(McFadden,factor,N_levels)%>%
+  as.data.frame()%>%
+  mutate(factor2=as.factor(paste0(factor," (N = ",N_levels,")")))%>%
+  ggplot(aes(as.numeric(McFadden),
+             fct_reorder(factor2,McFadden)))+
+  geom_point(size=3)+
+  xlab("Pseudo R-squared (McFadden)")+
+  ylab("Removed Variable")
+  
+```
+
+```{r}
+#| label: Select Groups for analysis & make logo plots
 max(motif_long$N/motif_long$total_events)
 #At no position in any group do Ns make up >3.2% of bases - should not be a major source of skew
 
