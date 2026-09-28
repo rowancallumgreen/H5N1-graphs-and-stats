@@ -229,21 +229,29 @@ cbind(McFadden,factor,N_levels)%>%
 #everything interacting with position
 factorsMod<-c( " - pos:site"               ,
                 " - pos:Segment"           ,
-                " - pos:VirusGenotype"     ,
-                " - pos:group"             ,
+                " - pos:VirusGenotype - VirusGenotype"     ,
+                " - pos:group - group"             ,
                 " - pos:Segment - Segment" ,
-                " - pos:site - site")
-
+                " - pos:site - site",
+               " - pos:group",
+               " - pos:VirusGenotype")
+#or load back in mod 6
 model_6pos = vglm(base ~ pos+
                     pos:site+
                     pos:Segment+
                     pos:VirusGenotype+
                     pos:group+
                     Segment+
-                    site,
+                    site+
+                    VirusGenotype+
+                    group,
              family=multinomial(refLevel="A"),
              weights = count,
              data = motif_long)
+
+save(model_6pos,
+     file = "mod6_save.RData")
+
 nagelkerke(model_6pos)$Pseudo.R.squared.for.model.vs.null[1,1]->McFadden
 "None"->factor
 NA->N_levels
@@ -261,6 +269,10 @@ for(i in factorsMod){
 c("None",factorsMod)->FC
 cbind(FC,McFadden,AICs)%>%as.data.frame()->dd
 ggplot(dd,aes(McFadden%>%as.numeric(),FC))+geom_point()
+
+
+###################################
+
 
 Anova(model_6pos)
 
@@ -352,8 +364,6 @@ motif_long%>%
   ggplot(aes(Base,relative_prop))+
   geom_boxplot()+
   facet_grid(site~position)
-
-
 ```
 
 ```{r}
