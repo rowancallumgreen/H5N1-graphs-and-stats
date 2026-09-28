@@ -236,6 +236,7 @@ factorsMod<-c( " - pos:site"               ,
                " - pos:group",
                " - pos:VirusGenotype")
 #or load back in mod 6
+load("mod6_save.RData")
 model_6pos = vglm(base ~ pos+
                     pos:site+
                     pos:Segment+
@@ -249,8 +250,8 @@ model_6pos = vglm(base ~ pos+
              weights = count,
              data = motif_long)
 
-save(model_6pos,
-     file = "mod6_save.RData")
+#save(model_6pos,
+#     file = "mod6_save.RData")
 
 nagelkerke(model_6pos)$Pseudo.R.squared.for.model.vs.null[1,1]->McFadden
 "None"->factor
@@ -326,14 +327,31 @@ ref%<>%mutate(prop_A=str_count(x,"A")/length,
               prop_T=str_count(x,"T")/length,
               prop_G=str_count(x,"G")/length)
 ref%<>%pivot_longer(cols=starts_with("prop_"),names_to="Base",values_to="propExp")
-ref%>%mutate(Base=gsub("prop_","",Base))%>%dplyr::select(Segment,Base,propExp)%>%
-  merge(motif_long,by.x=c("Segment","Base"),by.y=c("Segment","base"))->motif_long
+ref%>%mutate(Base=gsub("prop_","",Base))%>%
+  dplyr::select(Segment,Base,propExp)%>%
+  merge(motif_long,
+          by.x=c("Segment","Base"),by.y=c("Segment","base"))->motif_long
 #To plot sequence logos ggseqlogo wants a list of matrices
+
+
+#motif_long%<>%mutate(prop=count/total_events)%>%mutate(o_e2=log2(prop/propExp))
+#  motif_long%>%
+#    dplyr::select(o_e2,position,Base)%>%
+#    arrange(position)%>%
+#    pivot_wider(names_from=position,values_from=o_e2)%>%
+#    as.data.frame()->temp
+#  rownames(temp)<-temp$Base
+#  as.matrix(temp[,-1])->mat
+#ggseqlogo(mat,method='custom')+geom_hline(yintercept=0)+
+#    scale_x_continuous(breaks=1:20,
+#                       labels=c(-10:-1,1:10))+
+#    geom_vline(xintercept=10.5)+ylab("Enrichment (log2 transformed)")
+#    
+motif_long%<>%subset(Segment=="PA"&VirusGenotype=="D1.1"&site=="Donor")
 names_logos<-unique(paste(motif_long$group,
                           motif_long$site,
                           motif_long$VirusGenotype,
                           motif_long$Segment,sep="_"))
-
 motif_long%<>%mutate(Name=paste(group,
 site,
 VirusGenotype,
@@ -350,7 +368,11 @@ for(i in 1:length(names_logos)){
   logoList[[i]]<-mat
 }
 names(logoList)<-names_logos
-ggseqlogo(logoList,method="custom")
+ggseqlogo(logoList,method="custom")+
+  geom_vline(xintercept=10.5)+
+    scale_x_continuous(breaks=1:20,
+                       labels=c(-10:-1,1:10))+
+  ylab("log2( observed / expected proportion)")
 logoList[names_logos[grepl("PA",names_logos)&
                        grepl("Donor",names_logos)&
                        grepl("B3.13",names_logos)]]->PA_donors_B3.13
