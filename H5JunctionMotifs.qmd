@@ -82,10 +82,9 @@ motif_all_long%>%dplyr::group_by(site,position,base,Segment,VirusGenotype)%>%
 
 ggplot(mofit_all_plot,
        aes(as.factor(position),count,fill=base))+
-  geom_col(position = "fill"
-    )+
+  geom_col(position = "fill")+
   facet_grid(Segment~site)+
-  geom_vline(xintercept=20.5,lwd=2)
+  geom_vline(xintercept=10.5,lwd=2)
 
 ggplot(mofit_all_plot%>%subset(Segment=="PB2"),
        aes(as.factor(position),count,fill=base))+
@@ -228,52 +227,65 @@ cbind(McFadden,factor,N_levels)%>%
 
 ######
 #everything interacting with position
+factorsMod<-c( " - pos:site"               ,
+                " - pos:Segment"           ,
+                " - pos:VirusGenotype"     ,
+                " - pos:group"             ,
+                " - pos:Segment - Segment" ,
+                " - pos:site - site")
 
-model_6pos = vglm(base ~ pos+pos:site+pos:Segment+pos:VirusGenotype+pos:group+
-                    Segment+site,
+model_6pos = vglm(base ~ pos+
+                    pos:site+
+                    pos:Segment+
+                    pos:VirusGenotype+
+                    pos:group+
+                    Segment+
+                    site,
              family=multinomial(refLevel="A"),
              weights = count,
              data = motif_long)
 nagelkerke(model_6pos)$Pseudo.R.squared.for.model.vs.null[1,1]->McFadden
 "None"->factor
 NA->N_levels
+AIC(model_6pos)->AICs
+for(i in factorsMod){
+  phrase<-paste0( ". ~ . ",i)
+  update(model_6pos, 
+         formula. = 
+           phrase)->model_temp
+  c(McFadden,
+    nagelkerke(model_temp)$Pseudo.R.squared.for.model.vs.null[1,1])->McFadden
+  c(i,"None")->factor
+  c(AICs,AIC(model_temp))->AICs
+}
+c("None",factorsMod)->FC
+cbind(FC,McFadden,AICs)%>%as.data.frame()->dd
+ggplot(dd,aes(McFadden%>%as.numeric(),FC))+geom_point()
+
+Anova(model_6pos)
+
+model_6Host = vglm(base ~ pos+
+                    pos:site+
+                    pos:Segment+
+                    pos:VirusGenotype+
+                    #pos:group+
+                    Segment+
+                    site,
+                  family=multinomial(refLevel="A"),
+                  weights = count,
+                  data = motif_long)
+
+nagelkerke(model_6Host)$Pseudo.R.squared.for.model.vs.null[1,1]->McFadden
+"None"->factor
+NA->N_levels
+
+update(model_6pos, 
+       formula. = 
+         ". ~ . - pos:group")->model_host_2
 
 
-model_site = vglm(base ~ pos+Segment+VirusGenotype+group,
-             family=multinomial(refLevel="A"),
-             weights = count,
-             data = motif_long)
-c(McFadden,
-  nagelkerke(model_site)$Pseudo.R.squared.for.model.vs.null[1,1])->McFadden
-c(N_levels,length(unique(motif_long$site)))->N_levels
-c(factor,"Acceptor v Donor")->factor
 
-model_seg = vglm(base ~ pos+site+VirusGenotype+group,
-             family=multinomial(refLevel="A"),
-             weights = count,
-             data = motif_long)
-c(McFadden,
-  nagelkerke(model_seg)$Pseudo.R.squared.for.model.vs.null[1,1])->McFadden
-c(N_levels,length(unique(motif_long$Segment)))->N_levels
-c(factor,"Segment")->factor
-
-model_virus = vglm(base ~ pos+site+Segment+group,
-             family=multinomial(refLevel="A"),
-             weights = count,
-             data = motif_long)
-c(McFadden,
-  nagelkerke(model_virus)$Pseudo.R.squared.for.model.vs.null[1,1])->McFadden
-c(N_levels,length(unique(motif_long$VirusGenotype)))->N_levels
-c(factor,"Virus Genotype")->factor
-
-model_host = vglm(base ~ pos+site+Segment+VirusGenotype,
-             family=multinomial(refLevel="A"),
-             weights = count,
-             data = motif_long)
-c(McFadden,
-  nagelkerke(model_host)$Pseudo.R.squared.for.model.vs.null[1,1])->McFadden
-c(N_levels,length(unique(motif_long$group)))->N_levels
-c(factor,"Host Group")->factor
+Anova(model_6pos)
 
 cbind(McFadden,factor,N_levels)%>%
   as.data.frame()%>%
