@@ -1061,7 +1061,8 @@ ggsave("covLength.png",covLength,units="cm",width=15,height=10)
 ```{r}
 #| label: Junctions
 
-
+library(Biostrings)
+library(ggseqlogo)
 vals<-c('#66c2a5',	#A
         '#3288bd',  #C
         '#fde08b',	#G
@@ -1069,7 +1070,7 @@ vals<-c('#66c2a5',	#A
         '#bebebe')
 
 theme_set(theme_bw(base_family="Arial",
-                   base_size=20))
+                   base_size=10))
 
 update_theme(#legend.text=element_text(face = "bold"),
 #title = element_text(face = "bold"),
@@ -1216,7 +1217,7 @@ ggseqlogo(Cat_Water,method="custom",ncol=1)+
             aes(xmin=xmin,xmax=xmax,ymin=ymin,ymax=ymax))+
   xlab("Position Relative to Breakpoint")+
   theme_logo(base_family="Arial",
-                   base_size=20)+
+                   base_size=10)+
   theme(plot.tag=element_text(face = "bold"))->Example
 
 ref%>%mutate(Base=gsub("prop_","",Base))%>%
@@ -1247,7 +1248,7 @@ ggseqlogo(mat,method='custom')+
   ylab("Observed / Expected proportion")+
   xlab("Position Relative to Breakpoint")+
   theme_logo(base_family="Arial",
-                   base_size=20)+
+                   base_size=10)+
   theme(plot.tag=element_text(face = "bold"))->FullMotifPlot
 
 grid.arrange(FullMotifPlot+labs(tag="A"),
@@ -1444,4 +1445,7 @@ mod_A_means_e%>%subset(pos=="POS_-1"&
 grid.arrange(top,Contrasts_host_Breakpoint+labs(tag="C"),ncol=1)->BreakPointPlot
 ggsave("BreakPointPlot.png",BreakPointPlot,
        width=14,height=12)
+
+ggsave("Fig6_BreakPointPlot.pdf",BreakPointPlot,width=18,height=14,units="cm",device = cairo_pdf,dpi=300)
+
 ```
