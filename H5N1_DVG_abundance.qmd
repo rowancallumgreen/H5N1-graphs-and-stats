@@ -7,7 +7,7 @@ author: "Rowan Green"
 
 ```{r}
 #| label: libraries & plot options
-
+library(ggpubr)
 library(ggeffects)
 library(tidyverse)
 library(magrittr)
@@ -106,11 +106,30 @@ report3%<>%mutate(Coverage100=MeanDepth_HA>100&
 
 #Make plots of how the abundance metrics corellate
 report3%<>%subset(!is.na(Coverage100))
-ggplot(report3,aes(DVGness_locSelf_PB2,DVGness_corSelf_PB2))+geom_point(alpha=0.5,size=1)+geom_abline(slope=1,intercept=0,col='red')+ylim(c(0,100))+facet_wrap(~Coverage100)+xlab("DVG abundance - Focal Local (%)")+ylab("DVG abundance - Focal Global (%)")->p1
-ggplot(report3,aes(DVGness_corNS_PB2,DVGness_corSelf_PB2))+geom_point(alpha=0.5,size=1)+geom_abline(slope=1,intercept=0,col='red')+ylim(c(0,100))+facet_wrap(~Coverage100)+xlab("DVG abundance - NS Global (%)")+ylab("DVG abundance - Focal Global (%)")->p2
-ggplot(report3,aes(DVGness_corNS_PB2,DVGness_locSelf_PB2))+geom_point(alpha=0.5,size=1)+geom_abline(slope=1,intercept=0,col='red')+ylim(c(0,100))+facet_wrap(~Coverage100)+ylab("DVG abundance - Focal Local (%)")+xlab("DVG abundance - NS Global (%)")->p3
+
+report3$CoverageLabel<-"All Segments >100x Depth"
+report3$CoverageLabel[report3$Coverage100==F]<-">=1 Segment <=100x Depth"
+
+
+ggplot(report3,aes(DVGness_locSelf_PB2,DVGness_corSelf_PB2))+geom_point(alpha=0.5,size=1)+geom_abline(slope=1,intercept=0,col='red')+ylim(c(0,100))+facet_wrap(~CoverageLabel)+xlab("DelVG abundance - Locus-Adjusted (%)")+ylab("DelVG abundance - Same-Segment-Adjusted (%)")+
+  stat_cor(method = "spearman",geom='label',label.x=54,label.y=9,
+           aes(label = ..r.label..),r.accuracy = 0.01)+
+  theme(axis.title.x = element_text(color="#3969AC",face='bold'))+
+  theme(axis.title.y = element_text(color="#11A579",face='bold'))->p1
+
+ggplot(report3,aes(DVGness_corNS_PB2,DVGness_corSelf_PB2))+geom_point(alpha=0.5,size=1)+geom_abline(slope=1,intercept=0,col='red')+ylim(c(0,100))+facet_wrap(~CoverageLabel)+xlab("DelVG abundance - NS-Adjusted (%)")+ylab("DelVG abundance - Same-Segment-Adjusted (%)")+
+  stat_cor(method = "spearman",geom='label',label.x=54,label.y=9,
+           aes(label = ..r.label..),r.accuracy = 0.01)+
+  theme(axis.title.x = element_text(color="#E68310",face='bold'))+
+  theme(axis.title.y = element_text(color="#11A579",face='bold'))->p2
+
+ggplot(report3,aes(DVGness_corNS_PB2,DVGness_locSelf_PB2))+geom_point(alpha=0.5,size=1)+geom_abline(slope=1,intercept=0,col='red')+ylim(c(0,100))+facet_wrap(~CoverageLabel)+ylab("DelVG abundance - Locus-Adjusted (%)")+xlab("DelVG abundance - NS-Adjusted (%)")+
+  stat_cor(method = "spearman",geom='label',label.x=54,label.y=9,
+           aes(label = ..r.label..),r.accuracy = 0.01)+
+  theme(axis.title.x = element_text(color="#E68310",face='bold'))+
+  theme(axis.title.y = element_text(color="#3969AC",face='bold')) ->p3
 grid.arrange(p1,p2,p3,ncol=1)->metrics
-ggsave("Supp_DVG_abundance_metrics.png",metrics,width=9,height=16,units="in")
+ggsave("Supp_DelVG_abundance_metrics.png",metrics,width=9*.68,height=16*.68,units="in")
 
 #Could also require that viral genotype be assigned
 report3%>%subset(Coverage100==T
@@ -232,7 +251,7 @@ median(maxDF$DVG_abundance)->CI_tab_3a$median[j]
 }
 
 write_csv(CI_tab_3a,"PropOver10_and_median_DelVG_abundance.csv")  
-
+read_csv("PropOver10_and_median_DelVG_abundance.csv")  ->CI_tab_3a
 #AllDVGnessMethods_max.copack%>%
 #  dplyr::filter(DVG_abundance>10)%>%
 #  dplyr::group_by(Method)%>%
@@ -327,7 +346,7 @@ for(j in 1:nrow(text.1)){
   
 }
 write_csv(text.1,"DVG_abundances_by_group.csv")
-
+read_csv("DVG_abundances_by_group.csv")->text.1
 #For main text check if the propDVG>10% varies by more than 10 fold
 text.1%>%dplyr::select(Method,Facet,max,value)%>%
   pivot_wider(names_from=Method,values_from=value)%>%
