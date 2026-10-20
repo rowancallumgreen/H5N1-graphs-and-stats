@@ -1,0 +1,64 @@
+---
+title: "Alnaji 2026 TCID qPCR"
+format: html
+editor: visual
+---
+
+```{r}
+#| label: libraries
+
+library(tidyverse)
+library(magrittr)
+theme_set(theme_bw(base_family="Arial",
+                   base_size=10))
+
+update_theme(#legend.text=element_text(face = "bold"),
+#title = element_text(face = "bold"),
+#axis.title = element_text(face = "bold"),
+plot.tag=element_text(face = "bold"),
+#axis.text = element_text(face = "bold"),
+#strip.text = element_text(face = "bold"),# For facet labels
+strip.background = element_rect(fill = "white", color = "black"))
+
+```
+
+```{r}
+#| label: data
+
+read_csv("Alnaji_1a.csv")->fig1A
+
+ggplot(fig1A,aes(passage,TP/TCID50))+geom_line(aes(col=lineage))+scale_y_log10()
+
+read_csv("Alnaji_1b.csv")->NGS
+merge(NGS,fig1A,by=c("passage","lineage"))%>%
+  ggplot(aes(TP/TCID50,total_Jfreq))+
+  geom_point(aes(col=lineage))+
+  scale_x_log10()
+
+ggplot(fig1A,aes(passage,TP/TCID50))+geom_line(aes(col=lineage))+scale_y_log10()+
+  geom_point(aes(col=lineage),shape=8,
+             data=subset(fig1A,paste0(passage,lineage)%in%
+                           paste0(NGS$passage,NGS$lineage)))
+
+```
+
+```{r}
+#| label: fig6c
+
+read_clip_tbl()->fig6c
+
+ggplot(fig6c,aes(tcid50_ml,Ratio..DelVG.Np.,
+                 col=paste(trt,"rep",rep)))+
+  geom_point()+scale_x_log10()+
+  scale_y_log10()+
+  geom_smooth(method="lm",se=F)+
+  geom_smooth(method="lm",inherit.aes=F,
+              aes(tcid50_ml,Ratio..DelVG.Np.),
+              col='black')+
+  ylab("qPCR delVG/NP")+
+  xlab("TCID50 / mL")+
+  scale_color_discrete(name='group')
+
+
+
+```
