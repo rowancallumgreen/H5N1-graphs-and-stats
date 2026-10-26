@@ -160,7 +160,7 @@ report4%<>%
 report4%>%dplyr::select(HostGroup,VirusGenotype,starts_with("DVG_abundance_"),
                 Run)%>%
   subset(DVG_abundance_locSelf_random>0&DVG_abundance_locSelf_random<100)->modDat
-modDat%<>%mutate(DVGness=DVG_abundance_locSelf_random/100)#convert from percent to frequency
+modDat%<>%mutate(DVGness=DVG_abundance_corNS_random/100)#convert from percent to frequency
 
 #Get the overall median DVG abundance
 test_logit_null <- betareg(DVGness ~ 1, 
@@ -408,25 +408,25 @@ text.1%<>%subset(max>233)
 report3.allmeth.plot%<>%subset(Facet%in%text.1$Facet)
 
 report3.allmeth.plot%>%
-  subset(Method=="DVG_abundance_locSelf_random")%>%
-  dplyr::select(Facet,starts_with("DVGness_locSelf"),
-                DVG_abundance)->report3.bysegment.locSelf.plot
+  subset(Method=="DVG_abundance_corNS_random")%>%
+  dplyr::select(Facet,starts_with("DVGness_corNS"),
+                DVG_abundance)->report3.bysegment.corNS.plot
 
-report3.bysegment.locSelf.plot%<>%pivot_longer(cols=c(#DVG_abundance,
-                                                      starts_with("DVGness_locSelf")),
+report3.bysegment.corNS.plot%<>%pivot_longer(cols=c(#DVG_abundance,
+                                                      starts_with("DVGness_corNS")),
                                                names_to="Segment",
-                                               values_to="DVGness_locSelf")
-report3.bysegment.locSelf.plot%<>% 
-  dplyr::arrange(dplyr::desc(DVGness_locSelf),Segment,Facet)%>%
+                                               values_to="DVGness_corNS")
+report3.bysegment.corNS.plot%<>% 
+  dplyr::arrange(dplyr::desc(DVGness_corNS),Segment,Facet)%>%
   dplyr::ungroup()%>%
   dplyr::group_by(Segment,Facet)%>%
   dplyr::mutate(rank = dplyr::row_number())
 
-report3.bysegment.locSelf.plot%<>%dplyr::mutate(max=n())
-report3.bysegment.locSelf.plot%<>%mutate(Segment=str_split_i(Segment,"_",3))
-ggplot(report3.bysegment.locSelf.plot,
+report3.bysegment.corNS.plot%<>%dplyr::mutate(max=n())
+report3.bysegment.corNS.plot%<>%mutate(Segment=str_split_i(Segment,"_",3))
+ggplot(report3.bysegment.corNS.plot,
        aes(100*rank/max,
-           DVGness_locSelf,
+           DVGness_corNS,
            col=Segment))+
   facet_wrap(~Facet)+
   geom_line()+
@@ -440,21 +440,21 @@ ggplot(report3.bysegment.locSelf.plot,
   theme(
     strip.text = element_text(size=6))+
   labs(tag="D",
-       title="Locus-adjusted")->fig3sub
+       title="NS-adjusted")->fig3sub
 
 ggplot(report3.allmeth.plot%>%
-         subset(Method=="DVG_abundance_locSelf_random"),
+         subset(Method=="DVG_abundance_corNS_random"),
        aes(100*rank/max,
            DVG_abundance,
            col=Facet))+
-  geom_rect(data=text.1%>%subset(Method=="DVG_abundance_locSelf_random") ,
+  geom_rect(data=text.1%>%subset(Method=="DVG_abundance_corNS_random") ,
             inherit.aes=F,
             aes(ymin=-Inf,ymax=10,
                 xmin=lower_CI,
                 xmax=upper_CI,
                 fill=FacetFct),
             alpha=0.4)+
-  geom_rect(data=text.1%>%subset(Method=="DVG_abundance_locSelf_random") ,
+  geom_rect(data=text.1%>%subset(Method=="DVG_abundance_corNS_random") ,
             inherit.aes=F,
             aes(ymin=-Inf,ymax=10,
                 xmin=lower_CI,
@@ -474,30 +474,53 @@ ggplot(report3.allmeth.plot%>%
   theme(
     strip.text = element_text(size=6))+
   labs(tag="B",
-       title="Locus-adjusted")->fig3sub_6host
+       title="NS-adjusted")->fig3sub_6host
   
-
+text.1$Facet%<>%as.character()
 ggplot(text.1,
        aes(as.numeric(Method),(value)))+
-  geom_line(aes(group=FacetFct,col=FacetFct))+
-  geom_point(aes(fill=FacetFct,
-                 shape=FacetFct),
+  geom_line(aes(group=Facet,col=Facet))+
+  geom_point(aes(fill=Facet,
+                 shape=Facet),
              col='black',size=3)+
-  scale_shape_manual(values=c(21,24,24,21,24,22),
-                      name="Host Group & IAV Genotype"
-                     )+
+  scale_shape_manual(breaks=rev(c(
+        "Hoofed Ruminants (Bovidae) B3.13",
+        "Landfowl (Galliformes) B3.13",
+        "Waterfowl (Anseriformes) D1.1",
+        "Landfowl (Galliformes) D1.1",
+        "Hawks (Accipitriformes) D1.1",
+        "Landfowl (Galliformes) D1.3"
+      )),
+                      name="Host Group & IAV Genotype",values=
+        rev(c(21,21,24,24,24,22)))+
   geom_errorbar(aes(ymin=lower_CI,ymax=upper_CI,
                     col=FacetFct),alpha=0.7,
                                width=0)+
     scale_x_continuous(breaks=1:3,labels=c("NS-adjusted",
-"Same-segment-adjusted",
-"Locus-adjusted"  ),limits = c(0.7,3.3),minor_breaks = NULL)+theme(panel.grid.major.x=element_blank())+
-  
-    xlab("DVG Abundance Method")+
+      "Same-segment-adjusted",
+      "Locus-adjusted"  ),limits = c(0.7,3.3),minor_breaks = NULL)+
+  theme(panel.grid.major.x=element_blank())+
+  xlab("DVG Abundance Method")+
   ylab("Percentage of samples with\nDelVG fraction >10%")+
-  scale_fill_manual(values=c('#1F77B4','#D62728','#FFE0B2','#FF7F0E','#E377C2','#FDB462'),
+  scale_fill_manual(breaks=rev(c(
+        "Hoofed Ruminants (Bovidae) B3.13",
+        "Landfowl (Galliformes) B3.13",
+        "Waterfowl (Anseriformes) D1.1",
+        "Landfowl (Galliformes) D1.1",
+        "Hawks (Accipitriformes) D1.1",
+        "Landfowl (Galliformes) D1.3"
+      )),
+    values=rev(c('#1F77B4','#FF7F0E','#D62728','#FFE0B2','#E377C2','#FDB462')),
                       name="Host Group & IAV Genotype")+
-  scale_colour_manual(values=c('#1F77B4','#D62728','#FFE0B2','#FF7F0E','#E377C2','#FDB462'),
+  scale_colour_manual(breaks=rev(c(
+        "Hoofed Ruminants (Bovidae) B3.13",
+        "Landfowl (Galliformes) B3.13",
+        "Waterfowl (Anseriformes) D1.1",
+        "Landfowl (Galliformes) D1.1",
+        "Hawks (Accipitriformes) D1.1",
+        "Landfowl (Galliformes) D1.3"
+      )),
+    values=rev(c('#1F77B4','#FF7F0E','#D62728','#FFE0B2','#E377C2','#FDB462')),
                       name="Host Group & IAV Genotype")+
   labs(tag="C")->base_linecompare
 
@@ -559,7 +582,7 @@ test_logit2.2 <- betareg(DVGness ~ (VirusGenotype)*(HostGroup),
                       data = Virus2_nosingles,link="logit")
 
 (cooks.distance(test_logit2.2)>1)%>%table()#No problems
-png("H5N1_diagnosticplots_locSelfGlobal.png", width = 10, height = 6, units = 'in', res = 300) 
+png("H5N1_diagnosticplots_corNSGlobal.png", width = 10, height = 6, units = 'in', res = 300) 
 par(mfrow=c(2,3))
 plot(test_logit2.2,which=c(1:4,6))
 dev.off()
@@ -622,7 +645,7 @@ ggplot(compDVGnessv2.v,aes(-(estimate*100),
   xlab("D1.1 - B3.13 contrast (%)")+
   ylab("Host Group")+
   geom_text(aes(x=x,label=paste0("D1.1: ",ND1.1," | B3.13: ",NB3.13)),size=3)+
-  xlim(c(-.8,1)*100)+
+  xlim(c(-.8,.6)*100)+
   scale_y_reverse(breaks=c(1:nrow(compDVGnessv2.v)),
                      labels=str_split_i(HL,"\\(",1)#,
                   #   limits=c(1,10)
@@ -660,7 +683,9 @@ ggplot(compDVGnessv2.h.p%>%subset(!is.na(estimate)),aes(B,A))+
   scale_colour_manual(values=c('white','black'),na.value = 'white')+
   facet_wrap(~VirusGenotype) +
   scale_fill_distiller(palette = 'RdBu',
-                       name="Host A - Host B\ncontrast (%)",na.value = 'white')+
+                       name="Host A - Host B\ncontrast (%)",na.value = 'white',
+                       limits=100*c(min(compDVGnessv2.h.p$estimate,na.rm=T),
+                                    min(compDVGnessv2.h.p$estimate,na.rm=T)*-1))+
   scale_x_discrete(name="Host Group B",
                    breaks=unique(compDVGnessv2.h.p$B),
                    labels=str_split_i(unique(compDVGnessv2.h.p$B),"\\(",1),
@@ -687,9 +712,9 @@ grid.arrange(model_fA+labs(tag="A"),ContrastVirus+labs(tag="B"),ContrastHost+lab
        heights=c(1,0.6,0.8))->modelFigure
 
 #This is the published beta regression figure
-ggsave("H5_betafigure_rotate.pdf",modelFigure,width=18,height=22,units="cm",device = cairo_pdf,dpi=300)
+ggsave("H5_betafigure_rotate_NS.pdf",modelFigure,width=18,height=22,units="cm",device = cairo_pdf,dpi=300)
 
-ggsave("H5_betafigure_rotate.png",modelFigure,width=15.5,height=19)
+ggsave("H5_betafigure_rotate_NS.png",modelFigure,width=15.5,height=19)
 
 
 
@@ -728,35 +753,35 @@ Ansericomps$estimate2[grepl("Anseri",Ansericomps$B)]<-(-Ansericomps$estimate[gre
 
 #These 3 lines switch out which method is going to be used for modelled DVGness
 
-test_logit2.2.NS <- betareg(DVGness ~ (VirusGenotype)*(HostGroup), 
-                      data = Virus2_nosingles%>%mutate(DVGness=DVG_abundance_corNS_random/100),link="logit")
-broom::glance(test_logit2.2.NS)
-emm_betaregv2.h.NS <-  emmeans(test_logit2.2.NS, pairwise ~ HostGroup | VirusGenotype,adjust="none",type="response")
+test_logit2.2.locSelf <- betareg(DVGness ~ (VirusGenotype)*(HostGroup), 
+                      data = Virus2_nosingles%>%mutate(DVGness=DVG_abundance_locSelf_random/100),link="logit")
+broom::glance(test_logit2.2.locSelf)
+emm_betaregv2.h.locSelf <-  emmeans(test_logit2.2.locSelf, pairwise ~ HostGroup | VirusGenotype,adjust="none",type="response")
 
-emm_betaregv2.h.NS$contrasts%>%as.data.frame()->compDVGnessv2.h.NS
-emm_betaregv2.v.NS <-  emmeans(test_logit2.2.NS, pairwise ~  VirusGenotype|HostGroup ,adjust="none",type="response")
+emm_betaregv2.h.locSelf$contrasts%>%as.data.frame()->compDVGnessv2.h.locSelf
+emm_betaregv2.v.locSelf <-  emmeans(test_logit2.2.locSelf, pairwise ~  VirusGenotype|HostGroup ,adjust="none",type="response")
 
-emm_betaregv2.v.NS$contrasts%>%as.data.frame()->compDVGnessv2.v.NS
+emm_betaregv2.v.locSelf$contrasts%>%as.data.frame()->compDVGnessv2.v.locSelf
 
-compDVGnessv2.v.NS$p.value%>%p.adjust(method="fdr")->compDVGnessv2.v.NS$p.value.fdr
-compDVGnessv2.h.NS$p.value%>%p.adjust(method="fdr")->compDVGnessv2.h.NS$p.value.fdr
-compDVGnessv2.h.NS%<>%
+compDVGnessv2.v.locSelf$p.value%>%p.adjust(method="fdr")->compDVGnessv2.v.locSelf$p.value.fdr
+compDVGnessv2.h.locSelf$p.value%>%p.adjust(method="fdr")->compDVGnessv2.h.locSelf$p.value.fdr
+compDVGnessv2.h.locSelf%<>%
       separate(contrast, into = c("A", "B"), sep = " - ")
 
 names(compDVGnessv2.h)[4:9]<-paste0(names(compDVGnessv2.h)[4:9],"_OG")
-names(compDVGnessv2.h.NS)[4:9]<-paste0(names(compDVGnessv2.h.NS)[4:9],"_NS")
+names(compDVGnessv2.h.locSelf)[4:9]<-paste0(names(compDVGnessv2.h.locSelf)[4:9],"_locSelf")
 
-merge(compDVGnessv2.h,compDVGnessv2.h.NS,by=c("A","B","VirusGenotype"))->compDVGness_meth_host
+merge(compDVGnessv2.h,compDVGnessv2.h.locSelf,by=c("A","B","VirusGenotype"))->compDVGness_meth_host
 compDVGness_meth_host%>%
-  ggplot(aes(100*estimate_OG,100*estimate_NS))+
+  ggplot(aes(100*estimate_OG,100*estimate_locSelf))+
   geom_vline(xintercept=0,lty=2)+
   geom_hline(yintercept=0,lty=2)+
-  geom_point(aes(fill=paste0(p.value.fdr_NS<0.05,p.value.fdr_OG<0.05),shape="Host"),size=2)+
+  geom_point(aes(fill=paste0(p.value.fdr_locSelf<0.05,p.value.fdr_OG<0.05),shape="Host"),size=2)+
   geom_abline(slope=1,intercept=0)+
   scale_fill_manual(values=c('pink','lightblue','dodgerblue2','maroon'),
                       name="Significant\nContrast",
                       breaks=c("FALSEFALSE","FALSETRUE","TRUEFALSE","TRUETRUE"),
-                      labels=c("Neither","Focal local","NS","Both"))+
+                      labels=c("Neither","NS-adjusted","Locus-adjusted","Both"))+
   theme(
     #axis.title = element_text(face = "bold"),
     #axis.text = element_text(face = "bold"),
@@ -770,13 +795,13 @@ compDVGness_meth_host%>%
   
 
 names(compDVGnessv2.v)[3:8]<-paste0(names(compDVGnessv2.v)[3:8],"_OG")
-names(compDVGnessv2.v.NS)[3:8]<-paste0(names(compDVGnessv2.v.NS)[3:8],"_NS")
+names(compDVGnessv2.v.locSelf)[3:8]<-paste0(names(compDVGnessv2.v.locSelf)[3:8],"_locSelf")
 
-merge(compDVGnessv2.v,compDVGnessv2.v.NS,by=c("contrast","HostGroup"))->compDVGness_meth_virus
+merge(compDVGnessv2.v,compDVGnessv2.v.locSelf,by=c("contrast","HostGroup"))->compDVGness_meth_virus
 
 cherryblossom+
   geom_point(data=compDVGness_meth_virus,col='black',
-             aes(fill=paste0(p.value.fdr_NS<0.05,p.value.fdr_OG<0.05),shape="Virus"),size=2)+
+             aes(fill=paste0(p.value.fdr_locSelf<0.05,p.value.fdr_OG<0.05),shape="Virus"),size=2)+
   scale_shape_manual(values=c(21,23),
                      breaks=c("Host","Virus"),
                      name="Contrast")+
@@ -784,18 +809,18 @@ cherryblossom+
   #                    name="Significant\nContrast",
   #                    breaks=c("FALSEFALSE","FALSETRUE","TRUEFALSE","TRUETRUE"),
   #                    labels=c("Neither","Focal local","NS","Both"))+
-  xlab("Contrast (Locus-adjusted)")+
-  ylab("Contrast (NS-adjusted)")+
+  xlab("Contrast (NS-adjusted)")+
+  ylab("Contrast (Locus-adjusted)")+
      guides(fill = guide_legend(override.aes = list(shape = 21) ) )->emmeans_2models
 
 #Make a little bar graph to go beside panel C
 compDVGness_meth_host%>%dplyr::select(p.value.fdr_OG,estimate_OG,
-                                      p.value.fdr_NS,estimate_NS)%>%
+                                      p.value.fdr_locSelf,estimate_locSelf)%>%
   rbind(compDVGness_meth_virus%>%dplyr::select(p.value.fdr_OG,estimate_OG,
-                                      p.value.fdr_NS,estimate_NS))%>%
-  dplyr::group_by(p.value.fdr_NS<0.05,p.value.fdr_OG<0.05,
-                  (estimate_OG>0&estimate_NS>0)|
-                    (estimate_OG<0&estimate_NS<0))%>%
+                                      p.value.fdr_locSelf,estimate_locSelf))%>%
+  dplyr::group_by(p.value.fdr_locSelf<0.05,p.value.fdr_OG<0.05,
+                  (estimate_OG>0&estimate_locSelf>0)|
+                    (estimate_OG<0&estimate_locSelf<0))%>%
   tally()->SummaryOfContrasts_2methods
 
 SummaryOfContrasts_2methods%>%dplyr::group_by(`|...`)%>%
@@ -803,13 +828,13 @@ SummaryOfContrasts_2methods%>%dplyr::group_by(`|...`)%>%
 
 SummaryOfContrasts_2methods%>%
   ggplot(aes(`|...`,n))+
-  geom_col(aes(fill=paste0(`p.value.fdr_NS < 0.05`,`p.value.fdr_OG < 0.05`)))+
+  geom_col(aes(fill=paste0(`p.value.fdr_locSelf < 0.05`,`p.value.fdr_OG < 0.05`)))+
   xlab("Direction")+
   scale_x_discrete(labels=c('Altered','Consistent'))+
   scale_fill_manual(values=c('pink','lightblue','dodgerblue2','maroon'),
                       name="Significant (p.fdr < 0.05)",
                       breaks=c("FALSEFALSE","FALSETRUE","TRUEFALSE","TRUETRUE"),
-                      labels=c("Neither","Focal Local only","NS Global only","Both"))+
+                      labels=c("Neither","NS only","Locus only","Both"))+
   ylab("")+
   theme(#text=element_text(size=6),
         axis.text.x = element_text(angle = 45, hjust =1),
