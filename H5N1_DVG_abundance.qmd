@@ -105,7 +105,10 @@ report3%<>%mutate(Coverage100=MeanDepth_HA>100&
 
 
 #Make plots of how the abundance metrics corellate
-report3%<>%subset(!is.na(Coverage100))
+report3%<>%subset(!is.na(Coverage100)&is_retracted==F)
+
+#Remove duplicates with same library name and same host/virus
+
 
 report3$CoverageLabel<-"All Segments >100x Depth"
 report3$CoverageLabel[report3$Coverage100==F]<-">=1 Segment <=100x Depth"
@@ -165,6 +168,88 @@ modDat%<>%mutate(DVGness=DVG_abundance_corNS_random/100)#convert from percent to
 #Get the overall median DVG abundance
 test_logit_null <- betareg(DVGness ~ 1, 
                       data = modDat,link="logit")
+
+
+```
+
+```{r}
+#| label: identifying and removing duplicated samples
+# 
+# report3%<>%subset(!grepl('Broad',`Center Name`))
+# #removes 58 samples from report4
+# 
+# #Find pairs with the same library name
+# report3%>%dplyr::group_by(`Library Name`)%>%tally()%>%subset(n==2)->doublelib
+# nrow(doublelib)#299 pairs
+# 
+# report3%>%subset(`Library Name`%in%doublelib$`Library Name`)%>%arrange(`Library Name`)->doubleLibs
+# doubleLibs$N<-rep(c(1,2),nrow(doubleLibs)/2)
+# 
+# #Create read count ID column
+# doubleLibs%<>%unite( col = "RC_ID", starts_with("ReadCount"), na.rm=FALSE, remove = F, sep = "_")->report3_RC
+# 
+# report3_RC%>%mutate(HostVirus=paste0(HostGroup,VirusGenotype))%>%
+#   dplyr::select(N,`Library Name`,
+#                 starts_with("DVGness_corNS_P"),RC_ID,
+#                 HostVirus)%>%
+#   pivot_wider(names_from=N,values_from=c(starts_with("DVGness_corNS_P"),RC_ID,HostVirus))%>%
+#   mutate(HV_match=HostVirus_1==HostVirus_2)->MatchSummary
+# MatchSummary%>%
+#   dplyr::group_by(HV_match)%>%
+#   tally()
+# #Host and virus always match
+# 
+# MatchSummary%>%
+#   dplyr::group_by(DVGness_corNS_PA_1==DVGness_corNS_PA_2,
+#                   DVGness_corNS_PB1_1==DVGness_corNS_PB1_2,
+#                   DVGness_corNS_PB2_1==DVGness_corNS_PB2_2,
+#                   RC_ID_1==RC_ID_2)%>%
+#   tally()
+# 
+# #2 pairs have not got matching RC but DVGness does match
+# MatchSummary%>%subset(RC_ID_1!=RC_ID_2)->NoMatchRC
+# report3_RC%>%subset(`Library Name`%in%NoMatchRC$`Library Name`)%>%arrange(`Library Name`)%>%View()
+
+#Looking for block effects
+report4%<>%mutate(lib_2=paste0(str_split_i(`Library Name`,"-",1),"-",str_split_i(`Library Name`,"-",2)))
+report4%>%dplyr::group_by(lib_2)%>%tally()->LLibTallies
+LLibTallies%<>%subset(n>25)->LLibHigh
+report4%>%subset(lib_2%in%LLibHigh$lib_2)%>%dplyr::group_by(HostGroup,VirusGenotype,lib_2)%>%tally()%>%mutate(`ReadCounts:NS`=1e6)->prepdata
+prepdata%>%dplyr::group_by(HostGroup,VirusGenotype)%>%tally()%>%subset(n>1)->prepKeep
+report4%>%subset(lib_2%in%LLibHigh$lib_2)%>%subset(paste0(HostGroup,VirusGenotype)%in%paste0(prepKeep$HostGroup,prepKeep$VirusGenotype))%>%ggplot(aes(`ReadCounts:NS`,lib_2))+facet_wrap(~paste0(HostGroup,VirusGenotype))+geom_boxplot(aes(col=lib_2))+scale_x_log10()+geom_text(data=prepdata%>%subset(paste0(HostGroup,VirusGenotype)%in%paste0(prepKeep$HostGroup,prepKeep$VirusGenotype)),aes(label=n))
+prepdata$DVG_abundance_locSelf_random<-1
+report4%>%subset(lib_2%in%LLibHigh$lib_2)%>%subset(paste0(HostGroup,VirusGenotype)%in%paste0(prepKeep$HostGroup,prepKeep$VirusGenotype))%>%ggplot(aes(DVG_abundance_locSelf_random,lib_2))+facet_wrap(~paste0(HostGroup,VirusGenotype))+geom_boxplot(aes(col=lib_2))+geom_text(data=prepdata%>%subset(paste0(HostGroup,VirusGenotype)%in%paste0(prepKeep$HostGroup,prepKeep$VirusGenotype)),aes(label=n))
+
+#Try for create date
+report4%>%dplyr::group_by(create_date)%>%tally()->LLibTallies
+LLibTallies%<>%subset(n>25)->LLibHigh
+
+report4%>%subset(create_date%in%LLibHigh$create_date)%>%
+  dplyr::group_by(HostGroup,VirusGenotype,create_date)%>%
+  tally()%>%mutate(`ReadCounts:NS`=1e6)%>%subset(n>10)->prepdata
+
+prepdata%>%
+  dplyr::group_by(HostGroup,VirusGenotype)%>%
+  tally()%>%subset(n>1)->prepKeep
+
+report4%>%subset(create_date%in%LLibHigh$create_date)%>%subset(paste0(HostGroup,VirusGenotype)%in%paste0(prepKeep$HostGroup,prepKeep$VirusGenotype))%>%ggplot(aes(`ReadCounts:NS`,create_date))+facet_wrap(~paste0(HostGroup,VirusGenotype))+geom_boxplot(aes(col=create_date))+scale_x_log10()+geom_text(data=prepdata%>%subset(paste0(HostGroup,VirusGenotype)%in%paste0(prepKeep$HostGroup,prepKeep$VirusGenotype)),aes(label=n))
+
+prepdata$DVG_abundance_locSelf_random<-1
+
+report4%>%
+  subset(create_date%in%LLibHigh$create_date)%>%
+  subset(HostGroup%in%c("Hoofed Ruminants (Bovidae)","Landfowl (Galliformes)",
+                        "Waterfowl (Anseriformes)","Hawks (Accipitriformes)"))%>%
+  subset(paste0(HostGroup,VirusGenotype)%in%
+           paste0(prepKeep$HostGroup,prepKeep$VirusGenotype))%>%
+  ggplot(aes(DVG_abundance_locSelf_random,create_date))+
+  facet_wrap(~paste0(HostGroup,VirusGenotype))+
+  geom_boxplot(aes(col=create_date))+
+  geom_text(data=prepdata%>%
+  subset(HostGroup%in%c("Hoofed Ruminants (Bovidae)","Landfowl (Galliformes)",
+                        "Waterfowl (Anseriformes)","Hawks (Accipitriformes)"))%>%subset(paste0(HostGroup,VirusGenotype)%in%
+                                     paste0(prepKeep$HostGroup,prepKeep$VirusGenotype)),aes(label=n))
+
 
 
 ```
