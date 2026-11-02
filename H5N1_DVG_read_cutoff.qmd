@@ -175,7 +175,10 @@ subplot1.df%<>%
   dplyr::ungroup()%>%
   mutate(PropAllEventsJfreq=totalJfreq/sum(totalJfreq))
 
-subplot1.df%>%dplyr::group_by(Type)%>%dplyr::summarise(JF_prop=sum(PropAllEventsJfreq))%>%mutate(cutoff_greaterthan=4)->cutofftab
+subplot1.df%>%dplyr::group_by(Type)%>%
+  dplyr::summarise(JF_prop=sum(PropAllEventsJfreq),
+                   totalJF=sum(totalJfreq))%>%
+  mutate(cutoff_greaterthan=4)->cutofftab
 
 for(i in seq(5,100,by=5)){
   subplot1%>%subset(n>i)%>%dplyr::group_by(Type,Segment)%>%dplyr::summarise(totalJfreq=sum(Jfreq))->subplot1.df1
@@ -186,7 +189,10 @@ for(i in seq(5,100,by=5)){
     dplyr::ungroup()%>%
     mutate(PropAllEventsJfreq=totalJfreq/sum(totalJfreq))
   
-  subplot1.df1%>%dplyr::group_by(Type)%>%dplyr::summarise(JF_prop=sum(PropAllEventsJfreq))%>%mutate(cutoff_greaterthan=i)->cutofftab1
+  subplot1.df1%>%dplyr::group_by(Type)%>%
+    dplyr::summarise(JF_prop=sum(PropAllEventsJfreq),
+                   totalJF=sum(totalJfreq))%>%
+    mutate(cutoff_greaterthan=i)->cutofftab1
   cutofftab%<>%rbind(cutofftab1)
 }
 
@@ -194,7 +200,13 @@ ggplot(cutofftab,aes(cutoff_greaterthan, JF_prop))+
   #geom_line(aes(col=Type))+
   facet_wrap(~Type,scales="free_y")+
   geom_line()->cutoff_plot
-load("Cutoff_H5N1.RData")
+
+ggplot(cutofftab,aes(cutoff_greaterthan, totalJF))+
+  #geom_line(aes(col=Type))+
+  facet_wrap(~Type,scales="free_y")+
+  geom_line()->cutoff_plot2
+
+#load("Cutoff_H5N1.RData")
 ```
 
 ```{r}

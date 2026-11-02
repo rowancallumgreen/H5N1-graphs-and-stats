@@ -1,0 +1,60 @@
+Detecting adapter sequence for read1...
+No adapter detected for read1
+
+Detecting adapter sequence for read2...
+No adapter detected for read2
+
+Read1 before filtering:
+total reads: 578920
+total bases: 123398434
+Q20 bases: 121722909(98.6422%)
+Q30 bases: 121062384(98.1069%)
+
+Read2 before filtering:
+total reads: 578920
+total bases: 123458529
+Q20 bases: 117530007(95.198%)
+Q30 bases: 115648194(93.6737%)
+
+Read1 after filtering:
+total reads: 577804
+total bases: 123243261
+Q20 bases: 121589624(98.6582%)
+Q30 bases: 120932203(98.1248%)
+
+Read2 after filtering:
+total reads: 577804
+total bases: 123259497
+Q20 bases: 117511840(95.3369%)
+Q30 bases: 115658508(93.8333%)
+
+Filtering result:
+reads passed filter: 1155608
+reads failed due to low quality: 1116
+reads failed due to too many N: 0
+reads failed due to too short: 1112
+reads failed due to low complexity: 4
+reads with adapter trimmed: 1634
+bases trimmed due to adapters: 23028
+reads with polyX in 3' end: 1080
+bases trimmed in polyX tail: 18413
+reads corrected by overlap analysis: 41158
+bases corrected by overlap analysis: 78541
+
+Duplication rate: 28.762%
+
+Insert size peak (evaluated by paired-end reads): 206
+
+JSON report: fastp.json
+HTML report: SRR8748891_fastplog.html
+
+fastp -i SRR8748891_1.fastq.gz -I SRR8748891_2.fastq.gz -o SRR8748891_1_prep.fastq.gz -O SRR8748891_2_prep.fastq.gz --length_required 60 --low_complexity_filter --complexity_threshold 30 --trim_poly_x --correction --detect_adapter_for_pe --html SRR8748891_fastplog.html -w 8 
+fastp v0.24.1, time used: 41 seconds
+python3: can't open file '/scratch/st-aleeks02-1/Rowan/Alnaji2019_plasmid/./Scripts/ViReMa_0.33_GH_7Apr26/ViReMa.py': [Errno 2] No such file or directory
+gzip: SRR8748891_ViReMa_1_fuzz0_reads_50freqGit_18Jun2026/SRR8748891_ViReMa_1.sam: No such file or directory
+python3: can't open file '/scratch/st-aleeks02-1/Rowan/Alnaji2019_plasmid/./Scripts/ViReMa_0.33_GH_7Apr26/ViReMa.py': [Errno 2] No such file or directory
+gzip: SRR8748891_ViReMa_2_fuzz0_reads_50freqGit_18Jun2026/SRR8748891_ViReMa_2.sam: No such file or directory
+python3: can't open file '/scratch/st-aleeks02-1/Rowan/Alnaji2019_plasmid/./Scripts/ViReMa_0.33_GH_7Apr26/ViReMa.py': [Errno 2] No such file or directory
+gzip: SRR8748891_ViReMa_1_fuzz0_50freqGit_18Jun2026/SRR8748891_ViReMa_1.sam: No such file or directory
+python3: can't open file '/scratch/st-aleeks02-1/Rowan/Alnaji2019_plasmid/./Scripts/ViReMa_0.33_GH_7Apr26/ViReMa.py': [Errno 2] No such file or directory
+gzip: SRR8748891_ViReMa_2_fuzz0_50freqGit_18Jun2026/SRR8748891_ViReMa_2.sam: No such file or directory

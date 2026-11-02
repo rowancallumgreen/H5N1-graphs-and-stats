@@ -1,0 +1,723 @@
+@NewLibrary: NC_002021_to_NC_002018_RevStrand
+1494__369_#_1	1244__495_#_1	2067_A_763_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_to_NC_002022_RevStrand
+1202__110_#_1	612__251_#_1	756__1058_#_1	1968_AC_1225_#_1	877__2004_#_1	1681__128_#_1	1567_T_1538_#_1	1188__2101_#_1	146__1637_#_1	201_A_1971_#_1	138__622_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_RevStrand_to_NC_002023
+1376_T_1666_#_1	1475__647_#_1	613_CA_1071_#_1	488__73_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_RevStrand_to_NC_002019
+1101_CAC_1020_#_1	858_G_1079_#_1	1123__693_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_to_NC_002021_RevStrand
+629__307_#_1	711_C_728_#_1	917__2131_#_1	155_T_1649_#_1	155_T_628_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_to_NC_002020_RevStrand
+672_ACTCCAA_555_#_2	661_CCT_466_#_1	727_AAG_877_#_1	663_CTCCA_557_#_1	646_AATG_508_#_1	250_A_247_#_1	211_GAAAGCA_59_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_RevStrand_to_NC_002016
+524__184_#_1	187__865_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_RevStrand_to_NC_002017
+2046_A_481_#_1	1720__1432_#_1	390_A_911_#_1	396__1250_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_RevStrand_to_NC_002018_RevStrand
+1653_G_236_#_1	934__797_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_to_NC_002021
+568_AG_1418_#_1	267__1566_#_1	570__1108_#_1	822_CA_480_#_1	524_A_1147_#_1	703__299_#_1	771_AA_535_#_1	209_T_1611_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_RevStrand_to_NC_002021
+587_TT_1096_#_1	431_AAA_1757_#_1	620__753_#_1	360__2148_#_1	949__1022_#_1	1599__1737_#_1	1383_GTTC_1036_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_RevStrand_to_NC_002020_RevStrand
+408_T_168_#_1	565_AA_426_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_RevStrand_to_NC_002019_RevStrand
+376__553_#_1	525_C_1383_#_1	1534_G_485_#_1	2105_AGG_1301_#_1	2062__602_#_1	2216_TTTTT_1547_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_to_NC_002019
+2143__837_#_1	689__800_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_to_NC_002017_RevStrand
+576__1463_#_1	502_T_214_#_1	672__433_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_RevStrand_to_NC_002021_RevStrand
+1369_T_602_#_1	973__2247_#_1	1068__2094_#_1	2216_TTTTT_2323_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_RevStrand_to_NC_002021_RevStrand
+172__1336_#_1	353__2089_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_to_NC_002023_RevStrand
+971_A_612_#_1	399_AA_1968_#_1	528_CCA_645_#_1	462__1280_#_1	185__1677_#_1	207__1996_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_RevStrand_to_NC_002018
+626__574_#_1	431_AAAAT_743_#_1	115__1278_#_1	1312__231_#_1	697__204_#_1	2014_C_336_#_1	2200__299_#_1	2124__920_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_RevStrand_to_NC_002022
+666_A_392_#_1	731__1007_#_1	198__1695_#_1	316_A_1102_#_1	338__838_#_1	562_TT_1310_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_to_NC_002022
+1852__1384_#_1	628_T_1492_#_1	1132_AG_102_#_1	1454__512_#_1	1193__520_#_1	256__446_#_1	1350__1172_#_1	1551_A_1083_#_1	1602__1962_#_1	175_A_1951_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_to_NC_002023_RevStrand
+1118__593_#_1	189__1084_#_1	1451_T_251_#_1	1383_A_612_#_1	754_CT_161_#_1	171_TGTT_735_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_to_NC_002023
+1309__1102_#_1	1071__547_#_1	2025_C_2094_#_1	2219__1318_#_1	753_CC_607_#_1	775__1502_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_to_NC_002021_RevStrand
+569_G_1718_#_1	377_A_808_#_1	910_GAA_2210_#_1	168_C_279_#_1	191__1646_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_RevStrand_to_NC_002023
+1981__1784_#_1	1711_A_1729_#_1	1415__2039_#_1	2227_C_364_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_RevStrand_to_NC_002018_RevStrand
+554_TC_224_#_1	842__1079_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_RevStrand_to_NC_002017_RevStrand
+1475_CCATTT_1468_#_1	882_T_909_#_1	1097_G_628_#_1	215_T_815_#_1	248_CCT_861_#_1	1384_GTT_703_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_to_NC_002022
+545__2021_#_1	710_TCAGAA_1873_#_1	697_GGGAA_1927_#_1	421__2008_#_1	747_TGAG_1225_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_to_NC_002021
+1198_CA_1010_#_1	1834__520_#_1	1346__1968_#_1	1354__689_#_1	1386__1168_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_to_NC_002022_RevStrand
+1229__1961_#_1	1900_A_1576_#_1	490_TGGCC_423_#_1	1192__1602_#_1	1361__1961_#_1	1960_ATT_1352_#_1	268_A_175_#_1	648_CAG_583_#_1	1930_GT_314_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_to_NC_002019_RevStrand
+604__1059_#_1	235__980_#_1	666_A_272_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_to_NC_002019
+727_TT_700_#_1	628__914_#_1	460__1473_#_1	84_A_1019_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_RevStrand_to_NC_002020
+900_A_338_#_1	615_TCACC_483_#_1	1383_CC_368_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_to_NC_002023
+377__506_#_1	406__1918_#_1	1430_A_1923_#_1	1403__2198_#_1	302__480_#_1	1512_G_819_#_1	679__1687_#_1	210_A_1160_#_1	210_AG_2071_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_RevStrand_to_NC_002016
+623_T_218_#_1	736__165_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_to_NC_002016
+536__394_#_2	1182__473_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_to_NC_002016_RevStrand
+1301_C_142_#_1	1085_T_532_#_1	1147__337_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_RevStrand_to_NC_002021
+500__266_#_1	552__2044_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_RevStrand_to_NC_002023_RevStrand
+659__1232_#_1	505_T_2339_#_1	397_T_242_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_to_NC_002023
+853__2185_#_1	545__877_#_1	392_G_521_#_1	487_T_1779_#_1	681__2017_#_1	860_AT_1036_#_1	695_AG_1086_#_1	142__559_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_to_NC_002020_RevStrand
+344__461_#_1	1455_ATGCCAAAGAAA_59_#_1	910__629_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_RevStrand_to_NC_002019_RevStrand
+390__942_#_1	1093_C_762_#_1	1037_T_814_#_1	987__227_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_to_NC_002022_RevStrand
+741__2007_#_1	559_C_1774_#_1	68__900_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_RevStrand_to_NC_002018
+375__1090_#_1	676__778_#_1	884__503_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_RevStrand_to_NC_002023_RevStrand
+1333_T_901_#_1	392__1053_#_1	1582__1363_#_1	1259_T_143_#_1	1369__1514_#_1	813__1280_#_1	2290__520_#_1	2206_A_370_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_to_NC_002017
+290__727_#_1	752__1303_#_1	1100__723_#_1	175_A_729_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_RevStrand_to_NC_002017
+340_C_1279_#_1	660_T_1634_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_to_NC_002020
+605__790_#_1	829__748_#_1	1237__732_#_1	468_A_627_#_1	392__228_#_1	1584__119_#_1	170_A_706_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_to_NC_002022
+325_ATA_1014_#_1	636__1134_#_1	590_AT_1013_#_1	742_CT_680_#_1	772__648_#_1	376_CA_819_#_1	180__1802_#_1	202__2055_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_to_NC_002021
+1857__2076_#_1	1407_TGAT_2198_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_to_NC_002023
+486__1332_#_1	667__425_#_1	321__795_#_1	150__325_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_to_NC_002020_RevStrand
+838__433_#_1	351__717_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_to_NC_002018
+538_TG_1089_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_RevStrand_to_NC_002023_RevStrand
+1253_TGAA_1341_#_1	248_C_1683_#_1	1396__1856_#_1	762__1432_#_1	794__384_#_1	565_G_531_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_RevStrand_to_NC_002017_RevStrand
+1395__1504_#_1	1411_TTC_342_#_1	358__821_#_1	529_G_251_#_1	1634_GT_196_#_1	1759__1323_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_to_NC_002016_RevStrand
+672_GATGAG_683_#_1	524_A_435_#_1	715_AAA_207_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_RevStrand_to_NC_002017
+1092__327_#_1	1096__310_#_1	1639__1591_#_1	1777__1559_#_1	1727__151_#_1	291__1236_#_1	1884__529_#_1	207__662_#_1	252_TT_527_#_1	1450_T_1618_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_RevStrand_to_NC_002022
+764_GA_810_#_1	608__831_#_1	671__1090_#_1	453__1758_#_1	652__1936_#_1	1083__1546_#_1	2062_TCC_1923_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_RevStrand_to_NC_002016_RevStrand
+1793_G_192_#_1	798__202_#_1	1808__246_#_1	50_A_121_#_1	1372_ACCTC_145_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_RevStrand_to_NC_002020_RevStrand
+1105_TTCA_718_#_1	247__496_#_1	570_A_154_#_1	257_AT_375_#_1	1735__277_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_to_NC_002023_RevStrand
+1148__713_#_1	1244_CAA_1122_#_1	2025_A_1764_#_1	466__1884_#_1	441_A_2254_#_1	917__647_#_1	118_AAT_1220_#_1	199__1677_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_to_NC_002018_RevStrand
+613__666_#_1	734_A_1105_#_1	1165__402_#_1	559__1224_#_1	128__1263_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_to_NC_002023
+1175__1901_#_1	471_ATC_2157_#_1	468_TAA_1975_#_1	2122_CAAA_374_#_1	1001__1231_#_1	1621__782_#_1	179__1085_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_to_NC_002018
+1506_GAA_665_#_1	1179__1012_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_to_NC_002021
+741__1586_#_1	694__1839_#_1	37_CAAACAC_198_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_RevStrand_to_NC_002018_RevStrand
+1262__896_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_to_NC_002021_RevStrand
+264__932_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_to_NC_002021_RevStrand
+965_CTT_1751_#_1	1236__966_#_1	741__1420_#_1	1147_A_1612_#_1	401__331_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_to_NC_002023
+1113_A_1172_#_1	1610_A_1681_#_1	2030__1346_#_1	1109_AAAA_1154_#_1	1933__188_#_1	161_T_102_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_to_NC_002021_RevStrand
+615_AC_1759_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_to_NC_002019
+841__272_#_1	778__284_#_1	173__476_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_RevStrand_to_NC_002020_RevStrand
+817_TTTCTC_687_#_1	1356__259_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_to_NC_002020_RevStrand
+749_T_476_#_1	1161_A_580_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_RevStrand_to_NC_002022_RevStrand
+203_T_2099_#_1	1089__1622_#_1	620_A_467_#_1	885_AG_2138_#_1	1571_T_1358_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_RevStrand_to_NC_002019_RevStrand
+956__836_#_1	416__389_#_1	984__628_#_1	1197__573_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_RevStrand_to_NC_002022_RevStrand
+437_A_2137_#_1	254_TAC_389_#_1	781_T_416_#_1	815_C_1934_#_1	866_AAT_1281_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_RevStrand_to_NC_002018_RevStrand
+1381__325_#_1	1421__707_#_1	978__223_#_1	520_T_784_#_1	621_A_67_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_to_NC_002016_RevStrand
+1081_CAT_405_#_1	184__721_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_to_NC_002017_RevStrand
+1451__1294_#_1	412_TCAT_373_#_1	1673__154_#_1	312__261_#_1	439_A_1623_#_1	555__1653_#_1	179__1439_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_to_NC_002019
+1497_GA_389_#_1	423__35_#_1	1380_A_716_#_1	730_GAAA_1152_#_1	712__182_#_1	620__151_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_RevStrand_to_NC_002023
+850__483_#_1	829__552_#_1	694_TT_1760_#_1	677_T_118_#_1	1225_T_1342_#_1	799__406_#_1	279_T_1973_#_1	998_G_1838_#_1	288_TTC_534_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_to_NC_002020_RevStrand
+1857_TTTGA_544_#_1	760_A_370_#_1	1726_AA_701_#_1	1956__305_#_1	1801_T_682_#_1	1408_A_757_#_1	1559__470_#_1	1736_TG_426_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_to_NC_002023_RevStrand
+1166__1811_#_1	503__958_#_1	608__1046_#_1	530_T_1699_#_1	202_GG_2088_#_1	174_AAA_413_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_to_NC_002016
+431_A_923_#_1	98_A_750_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_to_NC_002018
+763__924_#_1	1534_A_1176_#_1	1089_T_608_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_RevStrand_to_NC_002021_RevStrand
+1376_T_275_#_1	601__231_#_1	1570_T_269_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_RevStrand_to_NC_002018_RevStrand
+798__725_#_1	844__317_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_RevStrand_to_NC_002021_RevStrand
+1010_TTTTT_2323_#_2	184__847_#_1	241_C_1251_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_to_NC_002022
+910__439_#_1	1345_A_1237_#_1	164_A_928_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_to_NC_002022
+804__1214_#_1	1941__1118_#_1	1889__876_#_1	208__1920_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_RevStrand_to_NC_002021_RevStrand
+1084__1997_#_1	831__178_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_RevStrand_to_NC_002017_RevStrand
+285_TGT_704_#_1	906__734_#_1	1203__893_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_to_NC_002021_RevStrand
+1738_GCT_1919_#_1	1228__1535_#_1	393__541_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_to_NC_002023_RevStrand
+490_CTGA_1145_#_1	734__1418_#_1	867__249_#_1	166__1846_#_1	182__971_#_1	165__2023_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_RevStrand_to_NC_002019_RevStrand
+346__486_#_1	873_TTTTT_1547_#_1	685__1392_#_1	689__375_#_1	680_CTG_1284_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_RevStrand_to_NC_002023_RevStrand
+149_GAA_1889_#_1	381_A_659_#_1	169__2079_#_1	469__306_#_1	1010_GTTTTT_2323_#_1	940__2208_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_to_NC_002023_RevStrand
+1705__722_#_1	626_ACAC_701_#_1	2182__686_#_1	779_TA_1479_#_1	213__1105_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_RevStrand_to_NC_002020_RevStrand
+1548_TTTTT_872_#_2	722_G_753_#_1	565_TAG_466_#_1	791__466_#_1	1001__777_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_to_NC_002019
+698_A_1355_#_1	137__1359_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_to_NC_002020
+587_GC_83_#_1	203__752_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_RevStrand_to_NC_002018
+467_TA_700_#_1	219__1107_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_RevStrand_to_NC_002022
+363__976_#_1	482__1082_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_RevStrand_to_NC_002022_RevStrand
+140__1131_#_1	321__1953_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_to_NC_002023_RevStrand
+457__1569_#_1	175_T_2305_#_1	845_CT_202_#_1	1879__1187_#_1	698_G_1148_#_1	190__684_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_to_NC_002022
+1377_GA_1548_#_1	479__732_#_1	150__163_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_RevStrand_to_NC_002023
+351_GA_1201_#_1	395__358_#_1	786_A_1112_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_RevStrand_to_NC_002016
+1329__785_#_1	1142__432_#_1	924__394_#_1	746_C_754_#_1	1646_GG_200_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_RevStrand_to_NC_002016_RevStrand
+247_CAT_153_#_1	1761_GTTTTT_1009_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_RevStrand_to_NC_002017
+486__1396_#_1	150__334_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_RevStrand_to_NC_002018
+565_A_361_#_1	690__463_#_1	121__243_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_RevStrand_to_NC_002023
+1309_A_392_#_1	548_G_1463_#_1	1305__1356_#_1	780__797_#_1	1142__2038_#_1	1687_CTA_861_#_1	1933__1984_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_RevStrand_to_NC_002022_RevStrand
+452__1497_#_1	764__1415_#_1	795__829_#_1	708__164_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_RevStrand_to_NC_002022_RevStrand
+345__1240_#_1	691_CA_1774_#_1	1238__1803_#_1	2096_C_264_#_1	1435_T_294_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_to_NC_002016_RevStrand
+786_TG_855_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_RevStrand_to_NC_002023
+544__471_#_1	624__1077_#_1	306__1383_#_1	333__1204_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_RevStrand_to_NC_002023
+640__2081_#_1	475__359_#_1	204_AA_2161_#_1	501__1291_#_1	877_A_963_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_to_NC_002018
+1124__127_#_1	1726_GAAC_969_#_1	2035_AAAG_1271_#_1	1115__1164_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_to_NC_002019
+803__1412_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_RevStrand_to_NC_002021
+769_CA_1065_#_1	241__1197_#_1	258__699_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_RevStrand_to_NC_002023
+940__1165_#_1	553__752_#_1	575_AG_1445_#_1	428__437_#_1	962__2155_#_1	506__1078_#_1	412__1424_#_1	892__204_#_1	1184__1859_#_1	958__2014_#_1	2060__2122_#_1	1442__437_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_to_NC_002016_RevStrand
+1532_TT_360_#_1	1383__806_#_1	984__851_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_RevStrand_to_NC_002019_RevStrand
+486_TG_993_#_1	390__227_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_to_NC_002017
+713_A_1298_#_1	729_AGATGG_1586_#_1	474_TT_1327_#_1	212__1201_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_RevStrand_to_NC_002019
+553_TGA_1192_#_1	984_GG_946_#_1	750__1133_#_1	420_A_1393_#_1	1512__1272_#_1	1664__1108_#_1	1116_C_1235_#_1	1549__493_#_1	1162__1312_#_1	2008__1300_#_1	2139_G_504_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_RevStrand_to_NC_002022
+673_CACAGG_654_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_to_NC_002020
+1600__733_#_1	1482__483_#_1	1339__560_#_1	190_G_544_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_RevStrand_to_NC_002022
+897_G_1854_#_1	187_A_1144_#_1	1396__127_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_RevStrand_to_NC_002019_RevStrand
+766_T_319_#_1	845__426_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_to_NC_002017_RevStrand
+330_A_879_#_1	861__552_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_to_NC_002017_RevStrand
+759__790_#_1	795_T_328_#_1	714__1477_#_1	713__1462_#_1	650_A_429_#_1	974_GGA_1391_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_RevStrand_to_NC_002020
+705_TTC_234_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_RevStrand_to_NC_002017
+1219__359_#_1	1456_T_984_#_1	928_GGT_1070_#_1	137_ACTGTG_617_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_to_NC_002020
+765__247_#_1	160_T_705_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_RevStrand_to_NC_002023_RevStrand
+142__1636_#_1	1245_TCATT_185_#_1	413__1511_#_1	515_T_376_#_1	2220_G_182_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_to_NC_002017
+266__229_#_1	1364__787_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_RevStrand_to_NC_002020
+620_T_710_#_1	172__509_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_RevStrand_to_NC_002021_RevStrand
+1720__1668_#_1	1450__776_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_to_NC_002016
+2037__175_#_1	1376__938_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_to_NC_002019_RevStrand
+992__297_#_1	1432_GAGTC_441_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_RevStrand_to_NC_002016
+440__290_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_RevStrand_to_NC_002022_RevStrand
+814_A_1999_#_1	1740__1855_#_1	1673__1020_#_1	847_T_1482_#_1	1410_CTCC_396_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_RevStrand_to_NC_002020_RevStrand
+683__785_#_1	293__726_#_1	134__258_#_1	1060_AGCA_464_#_1	1578__257_#_1	2324_GTTTTT_872_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_RevStrand_to_NC_002017_RevStrand
+373__365_#_1	102_TG_1079_#_1	514__1401_#_1	882_T_995_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_to_NC_002018
+172_T_1052_#_1	1972_TGG_262_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_to_NC_002017
+626_C_1057_#_1	418__1640_#_1	468__594_#_1	644__1366_#_1	78_GA_1589_#_1	64_C_123_#_1	100_GGC_1627_#_1	64_C_774_#_1	74__410_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_RevStrand_to_NC_002019
+976_T_334_#_1	955_A_1266_#_1	1932__1241_#_1	1283__287_#_1	2073__1292_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_RevStrand_to_NC_002021
+295__539_#_1	1608__264_#_1	1925__2034_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_to_NC_002022_RevStrand
+316__260_#_1	216__1350_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_RevStrand_to_NC_002016_RevStrand
+2324_GTTTTT_1009_#_2	1178_AG_493_#_1	1322__211_#_1	2231_T_529_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_RevStrand_to_NC_002022
+433_TAA_1405_#_1	1331_AA_1701_#_1	969_G_2100_#_1	1131__1977_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_to_NC_002021
+423__2192_#_1	1393__568_#_1	817_A_424_#_1	406__404_#_1	732__1200_#_1	800_AA_337_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_RevStrand_to_NC_002020
+1140__605_#_1	122__642_#_1	855_TGG_453_#_1	1227_A_320_#_1	1219__669_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_RevStrand_to_NC_002016
+809__767_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_to_NC_002021_RevStrand
+2024_ATCC_130_#_1	813__216_#_1	158__157_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_RevStrand_to_NC_002016_RevStrand
+195_A_469_#_1	765_A_209_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_RevStrand_to_NC_002017_RevStrand
+1926_ATG_1509_#_1	1143_TA_701_#_1	1447__1059_#_1	1832_TTT_1310_#_1	2148_TG_1274_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_RevStrand_to_NC_002017
+820_T_1368_#_1	1379__710_#_1	1843_TG_1341_#_1	1075_A_1526_#_1	1169__1058_#_1	319_T_225_#_1	1581_GT_842_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_to_NC_002022_RevStrand
+609_T_1525_#_1	695_GGCGGGA_676_#_1	515_TGC_273_#_1	140__557_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_to_NC_002022
+843__561_#_1	1103__42_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_RevStrand_to_NC_002017_RevStrand
+591__306_#_1	900_A_1417_#_1	1404__1415_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_RevStrand_to_NC_002019
+138__1241_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_to_NC_002018_RevStrand
+636__947_#_1	165__953_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_RevStrand_to_NC_002022_RevStrand
+506_A_805_#_1	1046__1458_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_to_NC_002019
+461__544_#_1	249_GA_806_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_to_NC_002023
+601__2058_#_1	1249__364_#_1	1472_T_985_#_1	445_A_1232_#_1	158_GA_1601_#_1	214_GAT_755_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_RevStrand_to_NC_002021
+380__460_#_1	459__953_#_1	218_TAT_1094_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_to_NC_002017_RevStrand
+799__253_#_1	245__1055_#_1	1278_A_1093_#_1	83_C_1427_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_RevStrand_to_NC_002021_RevStrand
+423_G_930_#_1	936__810_#_1	1228_CC_1220_#_1	1414__707_#_1	2183__1204_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_to_NC_002018
+675__995_#_1	125_T_484_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_RevStrand_to_NC_002021
+764__2173_#_1	314__817_#_1	1460__1466_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_to_NC_002016
+654_A_348_#_1	1092__803_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_to_NC_002017
+969__1550_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_RevStrand_to_NC_002016_RevStrand
+1656__222_#_1	765__820_#_1	579__317_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_to_NC_002018
+595__186_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_to_NC_002016
+506__627_#_1	201_TT_316_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_RevStrand_to_NC_002016
+1238__744_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_to_NC_002022_RevStrand
+890_C_1196_#_1	1080_CAT_879_#_1	1090_TTTA_779_#_1	858_A_1266_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_RevStrand_to_NC_002023_RevStrand
+703__527_#_1	283__1806_#_1	577_CTCCAT_260_#_1	771__229_#_1	1288__1481_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_to_NC_002022_RevStrand
+385__2119_#_1	536_CCC_2074_#_1	711__107_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_to_NC_002021
+703_GA_1740_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_to_NC_002019_RevStrand
+912__1068_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_RevStrand_to_NC_002016
+588__270_#_1	892__373_#_1	1183__326_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_to_NC_002019
+831_A_922_#_1	303__533_#_1	1667__112_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_to_NC_002019_RevStrand
+491__1147_#_1	1029_A_1302_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_RevStrand_to_NC_002019
+851__809_#_1	2147__384_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_RevStrand_to_NC_002020
+1413__317_#_1	350__478_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_to_NC_002018_RevStrand
+776__1020_#_1	210__1067_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_RevStrand_to_NC_002021
+1386_A_1280_#_1	594__294_#_1	946__2118_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_RevStrand_to_NC_002019
+1375__1339_#_1	806_A_1355_#_1	813__229_#_1	897__491_#_1	1569__821_#_1	1614_AGA_779_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_to_NC_002020_RevStrand
+964__157_#_1	1138_AT_373_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_RevStrand_to_NC_002019_RevStrand
+1093__1309_#_1	383__533_#_1	578__121_#_1	2152__923_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_RevStrand_to_NC_002017_RevStrand
+1337_T_1523_#_1	443_A_865_#_1	1084__1385_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_RevStrand_to_NC_002018
+1293__289_#_1	388_GCT_550_#_1	2175__219_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_to_NC_002020_RevStrand
+2176__293_#_1	641__347_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_to_NC_002022_RevStrand
+810__2027_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_RevStrand_to_NC_002022
+636__999_#_1	138__1580_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_to_NC_002019_RevStrand
+702__626_#_1	568_AATG_714_#_1	1950__240_#_1	2004_T_1152_#_1	1850_AA_732_#_1	2030__1357_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_to_NC_002016
+710__295_#_1	1168__855_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_RevStrand_to_NC_002021
+941__1663_#_1	234__1957_#_1	883__1113_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_RevStrand_to_NC_002020
+253_C_675_#_1	846_GAGAAA_694_#_1	686__530_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_to_NC_002017
+978_G_1591_#_1	485_A_1183_#_1	1927_T_1495_#_1	215_TA_714_#_1	209_A_1298_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_RevStrand_to_NC_002019
+668_A_1269_#_1	611__1282_#_1	789_A_598_#_1	686__1123_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_to_NC_002017_RevStrand
+1358_A_1493_#_1	1337__1088_#_1	1256_T_1134_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_RevStrand_to_NC_002023_RevStrand
+1563_TCATTC_272_#_1	1806__1871_#_1	241_TC_1390_#_1	2078__530_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_RevStrand_to_NC_002018
+1832__362_#_1	1138_CA_129_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_RevStrand_to_NC_002022
+508_TT_1862_#_1	1376__990_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_to_NC_002020
+771_GT_290_#_1	1999__595_#_1	1853__278_#_1	2026_A_666_#_1	313__717_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_to_NC_002019_RevStrand
+1027__1187_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_RevStrand_to_NC_002019_RevStrand
+666__287_#_1	365__614_#_1	1585_TC_444_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_to_NC_002022
+457_GAT_1658_#_1	255__267_#_1	1046_A_1640_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_to_NC_002016_RevStrand
+587__416_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_RevStrand_to_NC_002020
+2078_C_680_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_RevStrand_to_NC_002017
+692_T_922_#_1	212_AA_1436_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_RevStrand_to_NC_002020_RevStrand
+489__580_#_1	701__539_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_to_NC_002023
+1050__204_#_1	419__2039_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_to_NC_002016
+1290__457_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_to_NC_002021
+2080_GA_602_#_1	577__1198_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_RevStrand_to_NC_002016_RevStrand
+473__211_#_1	
+@EndofLibrary
+@NewLibrary: NC_002023_to_NC_002016_RevStrand
+1481_TA_323_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_RevStrand_to_NC_002017
+371_AAAGA_602_#_1	248_T_1084_#_1	719__916_#_1	724__1382_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_RevStrand_to_NC_002017_RevStrand
+308__1419_#_1	711_CTG_636_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_to_NC_002019_RevStrand
+479_CG_1315_#_1	409__880_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_RevStrand_to_NC_002018_RevStrand
+1074_AA_181_#_1	1243_A_1192_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_to_NC_002017_RevStrand
+1153__382_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_RevStrand_to_NC_002018_RevStrand
+1128__1022_#_1	1817__794_#_1	2099__146_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_RevStrand_to_NC_002020_RevStrand
+1103_C_350_#_1	1623_A_730_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_to_NC_002020
+1177__125_#_1	143__754_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_RevStrand_to_NC_002016_RevStrand
+101__140_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_RevStrand_to_NC_002021_RevStrand
+271__1163_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017_RevStrand_to_NC_002018
+444__975_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_RevStrand_to_NC_002022_RevStrand
+1407_T_977_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_to_NC_002017
+151_G_860_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_to_NC_002023_RevStrand
+149__2097_#_1	216__1259_#_1	328__362_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_RevStrand_to_NC_002018
+1264__623_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_RevStrand_to_NC_002023_RevStrand
+1407__646_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_to_NC_002017_RevStrand
+162__1426_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_to_NC_002017
+120__821_#_1	310_AAAGCA_1183_#_1	176_AAT_805_#_1	191_A_351_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_to_NC_002021
+117_T_2018_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019_RevStrand_to_NC_002016_RevStrand
+1393__148_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_RevStrand_to_NC_002020
+1201__115_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020_RevStrand_to_NC_002018_RevStrand
+686_TC_1261_#_1	
+@EndofLibrary

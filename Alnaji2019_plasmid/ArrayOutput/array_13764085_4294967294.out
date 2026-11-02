@@ -1,0 +1,753 @@
+Working on SRR8748891
+Mapping reads with ViReMa for Recombination Event detection
+Settings:
+  Output files: "PR8.fasta.*.ebwt"
+  Line rate: 6 (line is 64 bytes)
+  Lines per side: 1 (side is 64 bytes)
+  Offset rate: 5 (one in 32)
+  FTable chars: 10
+  Strings: unpacked
+  Max bucket size: default
+  Max bucket size, sqrt multiplier: default
+  Max bucket size, len divisor: 4
+  Difference-cover sample period: 1024
+  Endianness: little
+  Actual local endianness: little
+  Sanity checking: disabled
+  Assertions: disabled
+  Random seed: 0
+  Sizeofs: void*:8, int:4, long:8, size_t:8
+Input files DNA, FASTA:
+  PR8.fasta
+Reading reference sizes
+  Time reading reference sizes: 00:00:42
+Calculating joined length
+Writing header
+Reserving space for joined string
+Joining reference sequences
+  Time to join reference sequences: 00:00:00
+bmax according to bmaxDivN setting: 3397
+Using parameters --bmax 2548 --dcv 1024
+  Doing ahead-of-time memory usage test
+  Passed!  Constructing with these parameters: --bmax 2548 --dcv 1024
+Constructing suffix-array element generator
+Building DifferenceCoverSample
+  Building sPrime
+  Building sPrimeOrder
+  V-Sorting samples
+  V-Sorting samples time: 00:00:00
+  Allocating rank array
+  Ranking v-sort output
+  Ranking v-sort output time: 00:00:00
+  Invoking Larsson-Sadakane on ranks
+  Invoking Larsson-Sadakane on ranks time: 00:00:00
+  Sanity-checking and returning
+Building samples
+Reserving space for 12 sample suffixes
+Generating random suffixes
+QSorting 12 sample offsets, eliminating duplicates
+Multikey QSorting 12 samples
+  (Using difference cover)
+  Multikey QSorting samples time: 00:00:00
+QSorting sample offsets, eliminating duplicates time: 00:00:00
+Calculating bucket sizes
+Splitting and merging
+  Splitting and merging time: 00:00:00
+Avg bucket size: 1940.29 (target: 2547)
+Converting suffix-array elements to index image
+Allocating ftab, absorbFtab
+Entering Ebwt loop
+Getting block 1 of 7
+  Reserving size (2548) for bucket 1
+  Calculating Z arrays for bucket 1
+  Entering block accumulator loop for bucket 1:
+  bucket 1: 10%
+  bucket 1: 20%
+  bucket 1: 30%
+  bucket 1: 40%
+  bucket 1: 50%
+  bucket 1: 60%
+  bucket 1: 70%
+  bucket 1: 80%
+  bucket 1: 90%
+  bucket 1: 100%
+  Sorting block of length 1923 for bucket 1
+  (Using difference cover)
+  Sorting block time: 00:00:00
+Returning block of 1924 for bucket 1
+Getting block 2 of 7
+  Reserving size (2548) for bucket 2
+  Calculating Z arrays for bucket 2
+  Entering block accumulator loop for bucket 2:
+  bucket 2: 10%
+  bucket 2: 20%
+  bucket 2: 30%
+  bucket 2: 40%
+  bucket 2: 50%
+  bucket 2: 60%
+  bucket 2: 70%
+  bucket 2: 80%
+  bucket 2: 90%
+  bucket 2: 100%
+  Sorting block of length 1175 for bucket 2
+  (Using difference cover)
+  Sorting block time: 00:00:00
+Returning block of 1176 for bucket 2
+Getting block 3 of 7
+  Reserving size (2548) for bucket 3
+  Calculating Z arrays for bucket 3
+  Entering block accumulator loop for bucket 3:
+  bucket 3: 10%
+  bucket 3: 20%
+  bucket 3: 30%
+  bucket 3: 40%
+  bucket 3: 50%
+  bucket 3: 60%
+  bucket 3: 70%
+  bucket 3: 80%
+  bucket 3: 90%
+  bucket 3: 100%
+  Sorting block of length 1637 for bucket 3
+  (Using difference cover)
+  Sorting block time: 00:00:00
+Returning block of 1638 for bucket 3
+Getting block 4 of 7
+  Reserving size (2548) for bucket 4
+  Calculating Z arrays for bucket 4
+  Entering block accumulator loop for bucket 4:
+  bucket 4: 10%
+  bucket 4: 20%
+  bucket 4: 30%
+  bucket 4: 40%
+  bucket 4: 50%
+  bucket 4: 60%
+  bucket 4: 70%
+  bucket 4: 80%
+  bucket 4: 90%
+  bucket 4: 100%
+  Sorting block of length 2183 for bucket 4
+  (Using difference cover)
+  Sorting block time: 00:00:00
+Returning block of 2184 for bucket 4
+Getting block 5 of 7
+  Reserving size (2548) for bucket 5
+  Calculating Z arrays for bucket 5
+  Entering block accumulator loop for bucket 5:
+  bucket 5: 10%
+  bucket 5: 20%
+  bucket 5: 30%
+  bucket 5: 40%
+  bucket 5: 50%
+  bucket 5: 60%
+  bucket 5: 70%
+  bucket 5: 80%
+  bucket 5: 90%
+  bucket 5: 100%
+  Sorting block of length 1715 for bucket 5
+  (Using difference cover)
+  Sorting block time: 00:00:00
+Returning block of 1716 for bucket 5
+Getting block 6 of 7
+  Reserving size (2548) for bucket 6
+  Calculating Z arrays for bucket 6
+  Entering block accumulator loop for bucket 6:
+  bucket 6: 10%
+  bucket 6: 20%
+  bucket 6: 30%
+  bucket 6: 40%
+  bucket 6: 50%
+  bucket 6: 60%
+  bucket 6: 70%
+  bucket 6: 80%
+  bucket 6: 90%
+  bucket 6: 100%
+  Sorting block of length 2477 for bucket 6
+  (Using difference cover)
+  Sorting block time: 00:00:00
+Returning block of 2478 for bucket 6
+Getting block 7 of 7
+  Reserving size (2548) for bucket 7
+  Calculating Z arrays for bucket 7
+  Entering block accumulator loop for bucket 7:
+  bucket 7: 10%
+  bucket 7: 20%
+  bucket 7: 30%
+  bucket 7: 40%
+  bucket 7: 50%
+  bucket 7: 60%
+  bucket 7: 70%
+  bucket 7: 80%
+  bucket 7: 90%
+  bucket 7: 100%
+  Sorting block of length 2472 for bucket 7
+  (Using difference cover)
+  Sorting block time: 00:00:00
+Returning block of 2473 for bucket 7
+Exited Ebwt loop
+fchr[A]: 0
+fchr[C]: 4480
+fchr[G]: 7076
+fchr[T]: 10375
+fchr[$]: 13588
+Exiting Ebwt::buildToDisk()
+Returning from initFromVector
+Wrote 4198688 bytes to primary EBWT file: PR8.fasta.1.ebwt
+Wrote 1704 bytes to secondary EBWT file: PR8.fasta.2.ebwt
+Re-opening _in1 and _in2 as input streams
+Returning from Ebwt constructor
+Headers:
+    len: 13588
+    bwtLen: 13589
+    sz: 3397
+    bwtSz: 3398
+    lineRate: 6
+    linesPerSide: 1
+    offRate: 5
+    offMask: 0xffffffe0
+    isaRate: -1
+    isaMask: 0xffffffff
+    ftabChars: 10
+    eftabLen: 20
+    eftabSz: 80
+    ftabLen: 1048577
+    ftabSz: 4194308
+    offsLen: 425
+    offsSz: 1700
+    isaLen: 0
+    isaSz: 0
+    lineSz: 64
+    sideSz: 64
+    sideBwtSz: 56
+    sideBwtLen: 224
+    numSidePairs: 31
+    numSides: 62
+    numLines: 62
+    ebwtTotLen: 3968
+    ebwtTotSz: 3968
+    reverse: 0
+Total time for call to driver() for forward index: 00:00:43
+Reading reference sizes
+  Time reading reference sizes: 00:00:00
+Calculating joined length
+Writing header
+Reserving space for joined string
+Joining reference sequences
+  Time to join reference sequences: 00:00:00
+bmax according to bmaxDivN setting: 3397
+Using parameters --bmax 2548 --dcv 1024
+  Doing ahead-of-time memory usage test
+  Passed!  Constructing with these parameters: --bmax 2548 --dcv 1024
+Constructing suffix-array element generator
+Building DifferenceCoverSample
+  Building sPrime
+  Building sPrimeOrder
+  V-Sorting samples
+  V-Sorting samples time: 00:00:00
+  Allocating rank array
+  Ranking v-sort output
+  Ranking v-sort output time: 00:00:00
+  Invoking Larsson-Sadakane on ranks
+  Invoking Larsson-Sadakane on ranks time: 00:00:00
+  Sanity-checking and returning
+Building samples
+Reserving space for 12 sample suffixes
+Generating random suffixes
+QSorting 12 sample offsets, eliminating duplicates
+Multikey QSorting 12 samples
+  (Using difference cover)
+  Multikey QSorting samples time: 00:00:00
+QSorting sample offsets, eliminating duplicates time: 00:00:00
+Calculating bucket sizes
+Splitting and merging
+  Splitting and merging time: 00:00:00
+Split 1, merged 7; iterating...
+Splitting and merging
+  Splitting and merging time: 00:00:00
+Avg bucket size: 1940.29 (target: 2547)
+Converting suffix-array elements to index image
+Allocating ftab, absorbFtab
+Entering Ebwt loop
+Getting block 1 of 7
+  Reserving size (2548) for bucket 1
+  Calculating Z arrays for bucket 1
+  Entering block accumulator loop for bucket 1:
+  bucket 1: 10%
+  bucket 1: 20%
+  bucket 1: 30%
+  bucket 1: 40%
+  bucket 1: 50%
+  bucket 1: 60%
+  bucket 1: 70%
+  bucket 1: 80%
+  bucket 1: 90%
+  bucket 1: 100%
+  Sorting block of length 2037 for bucket 1
+  (Using difference cover)
+  Sorting block time: 00:00:00
+Returning block of 2038 for bucket 1
+Getting block 2 of 7
+  Reserving size (2548) for bucket 2
+  Calculating Z arrays for bucket 2
+  Entering block accumulator loop for bucket 2:
+  bucket 2: 10%
+  bucket 2: 20%
+  bucket 2: 30%
+  bucket 2: 40%
+  bucket 2: 50%
+  bucket 2: 60%
+  bucket 2: 70%
+  bucket 2: 80%
+  bucket 2: 90%
+  bucket 2: 100%
+  Sorting block of length 2408 for bucket 2
+  (Using difference cover)
+  Sorting block time: 00:00:00
+Returning block of 2409 for bucket 2
+Getting block 3 of 7
+  Reserving size (2548) for bucket 3
+  Calculating Z arrays for bucket 3
+  Entering block accumulator loop for bucket 3:
+  bucket 3: 10%
+  bucket 3: 20%
+  bucket 3: 30%
+  bucket 3: 40%
+  bucket 3: 50%
+  bucket 3: 60%
+  bucket 3: 70%
+  bucket 3: 80%
+  bucket 3: 90%
+  bucket 3: 100%
+  Sorting block of length 1892 for bucket 3
+  (Using difference cover)
+  Sorting block time: 00:00:00
+Returning block of 1893 for bucket 3
+Getting block 4 of 7
+  Reserving size (2548) for bucket 4
+  Calculating Z arrays for bucket 4
+  Entering block accumulator loop for bucket 4:
+  bucket 4: 10%
+  bucket 4: 20%
+  bucket 4: 30%
+  bucket 4: 40%
+  bucket 4: 50%
+  bucket 4: 60%
+  bucket 4: 70%
+  bucket 4: 80%
+  bucket 4: 90%
+  bucket 4: 100%
+  Sorting block of length 1826 for bucket 4
+  (Using difference cover)
+  Sorting block time: 00:00:00
+Returning block of 1827 for bucket 4
+Getting block 5 of 7
+  Reserving size (2548) for bucket 5
+  Calculating Z arrays for bucket 5
+  Entering block accumulator loop for bucket 5:
+  bucket 5: 10%
+  bucket 5: 20%
+  bucket 5: 30%
+  bucket 5: 40%
+  bucket 5: 50%
+  bucket 5: 60%
+  bucket 5: 70%
+  bucket 5: 80%
+  bucket 5: 90%
+  bucket 5: 100%
+  Sorting block of length 1087 for bucket 5
+  (Using difference cover)
+  Sorting block time: 00:00:00
+Returning block of 1088 for bucket 5
+Getting block 6 of 7
+  Reserving size (2548) for bucket 6
+  Calculating Z arrays for bucket 6
+  Entering block accumulator loop for bucket 6:
+  bucket 6: 10%
+  bucket 6: 20%
+  bucket 6: 30%
+  bucket 6: 40%
+  bucket 6: 50%
+  bucket 6: 60%
+  bucket 6: 70%
+  bucket 6: 80%
+  bucket 6: 90%
+  bucket 6: 100%
+  Sorting block of length 2167 for bucket 6
+  (Using difference cover)
+  Sorting block time: 00:00:00
+Returning block of 2168 for bucket 6
+Getting block 7 of 7
+  Reserving size (2548) for bucket 7
+  Calculating Z arrays for bucket 7
+  Entering block accumulator loop for bucket 7:
+  bucket 7: 10%
+  bucket 7: 20%
+  bucket 7: 30%
+  bucket 7: 40%
+  bucket 7: 50%
+  bucket 7: 60%
+  bucket 7: 70%
+  bucket 7: 80%
+  bucket 7: 90%
+  bucket 7: 100%
+  Sorting block of length 2165 for bucket 7
+  (Using difference cover)
+  Sorting block time: 00:00:00
+Returning block of 2166 for bucket 7
+Exited Ebwt loop
+fchr[A]: 0
+fchr[C]: 4480
+fchr[G]: 7076
+fchr[T]: 10375
+fchr[$]: 13588
+Exiting Ebwt::buildToDisk()
+Returning from initFromVector
+Wrote 4198688 bytes to primary EBWT file: PR8.fasta.rev.1.ebwt
+Wrote 1704 bytes to secondary EBWT file: PR8.fasta.rev.2.ebwt
+Re-opening _in1 and _in2 as input streams
+Returning from Ebwt constructor
+Headers:
+    len: 13588
+    bwtLen: 13589
+    sz: 3397
+    bwtSz: 3398
+    lineRate: 6
+    linesPerSide: 1
+    offRate: 5
+    offMask: 0xffffffe0
+    isaRate: -1
+    isaMask: 0xffffffff
+    ftabChars: 10
+    eftabLen: 20
+    eftabSz: 80
+    ftabLen: 1048577
+    ftabSz: 4194308
+    offsLen: 425
+    offsSz: 1700
+    isaLen: 0
+    isaSz: 0
+    lineSz: 64
+    sideSz: 64
+    sideBwtSz: 56
+    sideBwtLen: 224
+    numSidePairs: 31
+    numSides: 62
+    numLines: 62
+    ebwtTotLen: 3968
+    ebwtTotSz: 3968
+    reverse: 0
+Total time for backward call to driver() for mirror index: 00:00:00
+
+-------------------------------------------------------------------------------------------
+ViReMa Version 0.33 - Command-Line version - written by Andrew Routh
+Last modified Apr 2026
+-------------------------------------------------------------------------------------------
+Output Directory = SRR8748891_ViReMa_1_fuzz0_reads_50freqGit_18Jun2026/
+Beginning alignments on Chunk Number 1
+577804 reads in input file.
+366421 reads remaining to be aligned after first iteration.
+363081 reads remaining to be aligned after 2 iterations.
+229354 reads remaining to be aligned after 3 iterations.
+222205 reads remaining to be aligned after 4 iterations.
+204083 reads remaining to be aligned after 5 iterations.
+187741 reads remaining to be aligned after 6 iterations.
+184652 reads remaining to be aligned after 7 iterations.
+179627 reads remaining to be aligned after 8 iterations.
+178871 reads remaining to be aligned after 9 iterations.
+178235 reads remaining to be aligned after 10 iterations.
+177752 reads remaining to be aligned after 11 iterations.
+176894 reads remaining to be aligned after 12 iterations.
+117603 reads remaining to be aligned after 13 iterations.
+116335 reads remaining to be aligned after 14 iterations.
+75687 reads remaining to be aligned after 15 iterations.
+75029 reads remaining to be aligned after 16 iterations.
+74042 reads remaining to be aligned after 17 iterations.
+62304 reads remaining to be aligned after 18 iterations.
+61910 reads remaining to be aligned after 19 iterations.
+61523 reads remaining to be aligned after 20 iterations.
+61266 reads remaining to be aligned after 21 iterations.
+61085 reads remaining to be aligned after 22 iterations.
+60923 reads remaining to be aligned after 23 iterations.
+60747 reads remaining to be aligned after 24 iterations.
+60641 reads remaining to be aligned after 25 iterations.
+60547 reads remaining to be aligned after 26 iterations.
+60469 reads remaining to be aligned after 27 iterations.
+60431 reads remaining to be aligned after 28 iterations.
+60388 reads remaining to be aligned after 29 iterations.
+60350 reads remaining to be aligned after 30 iterations.
+60312 reads remaining to be aligned after 31 iterations.
+60276 reads remaining to be aligned after 32 iterations.
+60241 reads remaining to be aligned after 33 iterations.
+60218 reads remaining to be aligned after 34 iterations.
+60192 reads remaining to be aligned after 35 iterations.
+60172 reads remaining to be aligned after 36 iterations.
+60151 reads remaining to be aligned after 37 iterations.
+60129 reads remaining to be aligned after 38 iterations.
+60117 reads remaining to be aligned after 39 iterations.
+60094 reads remaining to be aligned after 40 iterations.
+60074 reads remaining to be aligned after 41 iterations.
+60059 reads remaining to be aligned after 42 iterations.
+60043 reads remaining to be aligned after 43 iterations.
+60028 reads remaining to be aligned after 44 iterations.
+60009 reads remaining to be aligned after 45 iterations.
+59992 reads remaining to be aligned after 46 iterations.
+59967 reads remaining to be aligned after 47 iterations.
+59947 reads remaining to be aligned after 48 iterations.
+59934 reads remaining to be aligned after 49 iterations.
+ViReMa will quit early as max Iterations was set at 50
+0 reads remaining to be aligned after 50 iterations.
+Appending Results from Chunk Number 1 to:  SRR8748891_ViReMa_1.sam
+Extracting Virus Genes...
+Finished extracting gene data
+Making BAM and BEDCov files
+Beginning compilation mode...
+Compiling Results and saving into individual outputs
+SRR8748891_ViReMa_1_fuzz0_reads_50freqGit_18Jun2026/SRR8748891_ViReMa_1.sam
+Writing sorted results to individual output files...
+---------------------------------------------------------------------------------------------------------------------
+Total of 517887 reads have been analysed:
+476440 were single mapping reads with pads, 3101 of which were longer than the chosen seed (20 nts).
+861 Straight-forward Recombination Events detected
+of which 861 were Viral Recombinations, 0 were Host Recombinations and 0 were Virus-to-Host Recombinations
+662 were MicroIndels below a threshold of less than or equal to 30 nucleotides.
+0 UnIdentified Insertion Events.
+33161 Nucleotide Subsitution events, including mismatches that preserve the gene length.
+7271 events were Unknown or Ambiguous Recombination Events.
+55 reads were completely unmapped.
+Time to complete in seconds:  314
+
+-------------------------------------------------------------------------------------------
+ViReMa Version 0.33 - Command-Line version - written by Andrew Routh
+Last modified Apr 2026
+-------------------------------------------------------------------------------------------
+Output Directory = SRR8748891_ViReMa_2_fuzz0_reads_50freqGit_18Jun2026/
+Virus Index Found
+Beginning alignments on Chunk Number 1
+577804 reads in input file.
+377613 reads remaining to be aligned after first iteration.
+374357 reads remaining to be aligned after 2 iterations.
+244343 reads remaining to be aligned after 3 iterations.
+237021 reads remaining to be aligned after 4 iterations.
+215909 reads remaining to be aligned after 5 iterations.
+199397 reads remaining to be aligned after 6 iterations.
+194869 reads remaining to be aligned after 7 iterations.
+189572 reads remaining to be aligned after 8 iterations.
+188035 reads remaining to be aligned after 9 iterations.
+186825 reads remaining to be aligned after 10 iterations.
+185837 reads remaining to be aligned after 11 iterations.
+184500 reads remaining to be aligned after 12 iterations.
+128645 reads remaining to be aligned after 13 iterations.
+127074 reads remaining to be aligned after 14 iterations.
+87349 reads remaining to be aligned after 15 iterations.
+86287 reads remaining to be aligned after 16 iterations.
+84197 reads remaining to be aligned after 17 iterations.
+72853 reads remaining to be aligned after 18 iterations.
+71913 reads remaining to be aligned after 19 iterations.
+70907 reads remaining to be aligned after 20 iterations.
+70248 reads remaining to be aligned after 21 iterations.
+69756 reads remaining to be aligned after 22 iterations.
+69280 reads remaining to be aligned after 23 iterations.
+68847 reads remaining to be aligned after 24 iterations.
+68468 reads remaining to be aligned after 25 iterations.
+68147 reads remaining to be aligned after 26 iterations.
+67872 reads remaining to be aligned after 27 iterations.
+67639 reads remaining to be aligned after 28 iterations.
+67399 reads remaining to be aligned after 29 iterations.
+67174 reads remaining to be aligned after 30 iterations.
+66962 reads remaining to be aligned after 31 iterations.
+66755 reads remaining to be aligned after 32 iterations.
+66591 reads remaining to be aligned after 33 iterations.
+66409 reads remaining to be aligned after 34 iterations.
+66231 reads remaining to be aligned after 35 iterations.
+66093 reads remaining to be aligned after 36 iterations.
+65923 reads remaining to be aligned after 37 iterations.
+65773 reads remaining to be aligned after 38 iterations.
+65626 reads remaining to be aligned after 39 iterations.
+65496 reads remaining to be aligned after 40 iterations.
+65379 reads remaining to be aligned after 41 iterations.
+65269 reads remaining to be aligned after 42 iterations.
+65155 reads remaining to be aligned after 43 iterations.
+65050 reads remaining to be aligned after 44 iterations.
+64932 reads remaining to be aligned after 45 iterations.
+64834 reads remaining to be aligned after 46 iterations.
+64738 reads remaining to be aligned after 47 iterations.
+64651 reads remaining to be aligned after 48 iterations.
+64552 reads remaining to be aligned after 49 iterations.
+ViReMa will quit early as max Iterations was set at 50
+0 reads remaining to be aligned after 50 iterations.
+Appending Results from Chunk Number 1 to:  SRR8748891_ViReMa_2.sam
+Extracting Virus Genes...
+Finished extracting gene data
+Making BAM and BEDCov files
+Beginning compilation mode...
+Compiling Results and saving into individual outputs
+SRR8748891_ViReMa_2_fuzz0_reads_50freqGit_18Jun2026/SRR8748891_ViReMa_2.sam
+Writing sorted results to individual output files...
+---------------------------------------------------------------------------------------------------------------------
+Total of 513349 reads have been analysed:
+464921 were single mapping reads with pads, 4449 of which were longer than the chosen seed (20 nts).
+838 Straight-forward Recombination Events detected
+of which 838 were Viral Recombinations, 0 were Host Recombinations and 0 were Virus-to-Host Recombinations
+627 were MicroIndels below a threshold of less than or equal to 30 nucleotides.
+0 UnIdentified Insertion Events.
+43171 Nucleotide Subsitution events, including mismatches that preserve the gene length.
+7125 events were Unknown or Ambiguous Recombination Events.
+50 reads were completely unmapped.
+Time to complete in seconds:  379
+
+-------------------------------------------------------------------------------------------
+ViReMa Version 0.33 - Command-Line version - written by Andrew Routh
+Last modified Apr 2026
+-------------------------------------------------------------------------------------------
+Output Directory = SRR8748891_ViReMa_1_fuzz0_50freqGit_18Jun2026/
+Virus Index Found
+Beginning alignments on Chunk Number 1
+577804 reads in input file.
+366421 reads remaining to be aligned after first iteration.
+363081 reads remaining to be aligned after 2 iterations.
+229354 reads remaining to be aligned after 3 iterations.
+222205 reads remaining to be aligned after 4 iterations.
+204083 reads remaining to be aligned after 5 iterations.
+187741 reads remaining to be aligned after 6 iterations.
+184652 reads remaining to be aligned after 7 iterations.
+179627 reads remaining to be aligned after 8 iterations.
+178871 reads remaining to be aligned after 9 iterations.
+178235 reads remaining to be aligned after 10 iterations.
+177752 reads remaining to be aligned after 11 iterations.
+176894 reads remaining to be aligned after 12 iterations.
+117603 reads remaining to be aligned after 13 iterations.
+116335 reads remaining to be aligned after 14 iterations.
+75687 reads remaining to be aligned after 15 iterations.
+75029 reads remaining to be aligned after 16 iterations.
+74042 reads remaining to be aligned after 17 iterations.
+62304 reads remaining to be aligned after 18 iterations.
+61910 reads remaining to be aligned after 19 iterations.
+61523 reads remaining to be aligned after 20 iterations.
+61266 reads remaining to be aligned after 21 iterations.
+61085 reads remaining to be aligned after 22 iterations.
+60923 reads remaining to be aligned after 23 iterations.
+60747 reads remaining to be aligned after 24 iterations.
+60641 reads remaining to be aligned after 25 iterations.
+60547 reads remaining to be aligned after 26 iterations.
+60469 reads remaining to be aligned after 27 iterations.
+60431 reads remaining to be aligned after 28 iterations.
+60388 reads remaining to be aligned after 29 iterations.
+60350 reads remaining to be aligned after 30 iterations.
+60312 reads remaining to be aligned after 31 iterations.
+60276 reads remaining to be aligned after 32 iterations.
+60241 reads remaining to be aligned after 33 iterations.
+60218 reads remaining to be aligned after 34 iterations.
+60192 reads remaining to be aligned after 35 iterations.
+60172 reads remaining to be aligned after 36 iterations.
+60151 reads remaining to be aligned after 37 iterations.
+60129 reads remaining to be aligned after 38 iterations.
+60117 reads remaining to be aligned after 39 iterations.
+60094 reads remaining to be aligned after 40 iterations.
+60074 reads remaining to be aligned after 41 iterations.
+60059 reads remaining to be aligned after 42 iterations.
+60043 reads remaining to be aligned after 43 iterations.
+60028 reads remaining to be aligned after 44 iterations.
+60009 reads remaining to be aligned after 45 iterations.
+59992 reads remaining to be aligned after 46 iterations.
+59967 reads remaining to be aligned after 47 iterations.
+59947 reads remaining to be aligned after 48 iterations.
+59934 reads remaining to be aligned after 49 iterations.
+ViReMa will quit early as max Iterations was set at 50
+0 reads remaining to be aligned after 50 iterations.
+Appending Results from Chunk Number 1 to:  SRR8748891_ViReMa_1.sam
+Extracting Virus Genes...
+Finished extracting gene data
+Making BAM and BEDCov files
+Beginning compilation mode...
+Compiling Results and saving into individual outputs
+SRR8748891_ViReMa_1_fuzz0_50freqGit_18Jun2026/SRR8748891_ViReMa_1.sam
+Writing sorted results to individual output files...
+---------------------------------------------------------------------------------------------------------------------
+Total of 517887 reads have been analysed:
+476440 were single mapping reads with pads, 3101 of which were longer than the chosen seed (20 nts).
+861 Straight-forward Recombination Events detected
+of which 861 were Viral Recombinations, 0 were Host Recombinations and 0 were Virus-to-Host Recombinations
+662 were MicroIndels below a threshold of less than or equal to 30 nucleotides.
+0 UnIdentified Insertion Events.
+33161 Nucleotide Subsitution events, including mismatches that preserve the gene length.
+7271 events were Unknown or Ambiguous Recombination Events.
+55 reads were completely unmapped.
+Time to complete in seconds:  287
+
+-------------------------------------------------------------------------------------------
+ViReMa Version 0.33 - Command-Line version - written by Andrew Routh
+Last modified Apr 2026
+-------------------------------------------------------------------------------------------
+Output Directory = SRR8748891_ViReMa_2_fuzz0_50freqGit_18Jun2026/
+Virus Index Found
+Beginning alignments on Chunk Number 1
+577804 reads in input file.
+377613 reads remaining to be aligned after first iteration.
+374357 reads remaining to be aligned after 2 iterations.
+244343 reads remaining to be aligned after 3 iterations.
+237021 reads remaining to be aligned after 4 iterations.
+215909 reads remaining to be aligned after 5 iterations.
+199397 reads remaining to be aligned after 6 iterations.
+194869 reads remaining to be aligned after 7 iterations.
+189572 reads remaining to be aligned after 8 iterations.
+188035 reads remaining to be aligned after 9 iterations.
+186825 reads remaining to be aligned after 10 iterations.
+185837 reads remaining to be aligned after 11 iterations.
+184500 reads remaining to be aligned after 12 iterations.
+128645 reads remaining to be aligned after 13 iterations.
+127074 reads remaining to be aligned after 14 iterations.
+87349 reads remaining to be aligned after 15 iterations.
+86287 reads remaining to be aligned after 16 iterations.
+84197 reads remaining to be aligned after 17 iterations.
+72853 reads remaining to be aligned after 18 iterations.
+71913 reads remaining to be aligned after 19 iterations.
+70907 reads remaining to be aligned after 20 iterations.
+70248 reads remaining to be aligned after 21 iterations.
+69756 reads remaining to be aligned after 22 iterations.
+69280 reads remaining to be aligned after 23 iterations.
+68847 reads remaining to be aligned after 24 iterations.
+68468 reads remaining to be aligned after 25 iterations.
+68147 reads remaining to be aligned after 26 iterations.
+67872 reads remaining to be aligned after 27 iterations.
+67639 reads remaining to be aligned after 28 iterations.
+67399 reads remaining to be aligned after 29 iterations.
+67174 reads remaining to be aligned after 30 iterations.
+66962 reads remaining to be aligned after 31 iterations.
+66755 reads remaining to be aligned after 32 iterations.
+66591 reads remaining to be aligned after 33 iterations.
+66409 reads remaining to be aligned after 34 iterations.
+66231 reads remaining to be aligned after 35 iterations.
+66093 reads remaining to be aligned after 36 iterations.
+65923 reads remaining to be aligned after 37 iterations.
+65773 reads remaining to be aligned after 38 iterations.
+65626 reads remaining to be aligned after 39 iterations.
+65496 reads remaining to be aligned after 40 iterations.
+65379 reads remaining to be aligned after 41 iterations.
+65269 reads remaining to be aligned after 42 iterations.
+65155 reads remaining to be aligned after 43 iterations.
+65050 reads remaining to be aligned after 44 iterations.
+64932 reads remaining to be aligned after 45 iterations.
+64834 reads remaining to be aligned after 46 iterations.
+64738 reads remaining to be aligned after 47 iterations.
+64651 reads remaining to be aligned after 48 iterations.
+64552 reads remaining to be aligned after 49 iterations.
+ViReMa will quit early as max Iterations was set at 50
+0 reads remaining to be aligned after 50 iterations.
+Appending Results from Chunk Number 1 to:  SRR8748891_ViReMa_2.sam
+Extracting Virus Genes...
+Finished extracting gene data
+Making BAM and BEDCov files
+Beginning compilation mode...
+Compiling Results and saving into individual outputs
+SRR8748891_ViReMa_2_fuzz0_50freqGit_18Jun2026/SRR8748891_ViReMa_2.sam
+Writing sorted results to individual output files...
+---------------------------------------------------------------------------------------------------------------------
+Total of 513349 reads have been analysed:
+464921 were single mapping reads with pads, 4449 of which were longer than the chosen seed (20 nts).
+838 Straight-forward Recombination Events detected
+of which 838 were Viral Recombinations, 0 were Host Recombinations and 0 were Virus-to-Host Recombinations
+627 were MicroIndels below a threshold of less than or equal to 30 nucleotides.
+0 UnIdentified Insertion Events.
+43171 Nucleotide Subsitution events, including mismatches that preserve the gene length.
+7125 events were Unknown or Ambiguous Recombination Events.
+50 reads were completely unmapped.
+Time to complete in seconds:  214

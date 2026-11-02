@@ -1,0 +1,36 @@
+@NewLibrary: NC_002017_RevStrand
+1177_T_1176_#_1	1464_C_1463_#_1	
+@EndofLibrary
+@NewLibrary: NC_002019
+1089_A_1090_#_1	662_T_663_#_1	819_T_820_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018
+374_T_375_#_1	193_A_194_#_1	39_A_40_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016
+856_T_857_#_4	
+@EndofLibrary
+@NewLibrary: NC_002021
+1985_A_1986_#_1	
+@EndofLibrary
+@NewLibrary: NC_002018_RevStrand
+369_A_368_#_1	933_C_932_#_1	
+@EndofLibrary
+@NewLibrary: NC_002021_RevStrand
+1886_T_1885_#_1	788_A_787_#_1	1293_G_1292_#_1	2321_T_2320_#_1	
+@EndofLibrary
+@NewLibrary: NC_002017
+1525_A_1526_#_1	
+@EndofLibrary
+@NewLibrary: NC_002022_RevStrand
+1096_T_1095_#_1	297_T_296_#_1	
+@EndofLibrary
+@NewLibrary: NC_002016_RevStrand
+850_A_849_#_4	
+@EndofLibrary
+@NewLibrary: NC_002020_RevStrand
+795_CTTCAAGCAATAGATGTAAGGCTTGCATA_794_#_1	
+@EndofLibrary
+@NewLibrary: NC_002020
+153_C_154_#_1	
+@EndofLibrary
