@@ -135,8 +135,10 @@ grid.arrange(p1,p2,p3,ncol=1)->metrics
 ggsave("Supp_DelVG_abundance_metrics.png",metrics,width=9*.68,height=16*.68,units="in")
 
 #Could also require that viral genotype be assigned
-report3%>%subset(Coverage100==T
+report3%>%subset(Coverage100==T&
                  #&!grepl("assigned",VirusGenotype)
+                 (!grepl('Broad',`Center Name`))&
+                   is_retracted==F
                  )->report4
 
 nrow(report4)->FilteredTotal
@@ -175,7 +177,7 @@ test_logit_null <- betareg(DVGness ~ 1,
 ```{r}
 #| label: identifying and removing duplicated samples
 # 
-# report3%<>%subset(!grepl('Broad',`Center Name`))
+# 
 # #removes 58 samples from report4
 # 
 # #Find pairs with the same library name
