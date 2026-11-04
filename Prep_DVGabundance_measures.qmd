@@ -56,7 +56,7 @@ c("#dd4124", "#ed8b00", "#edd746", "#003552", "#0f85a0", "#a4d0f4", "#61599d", "
 rev(Colours4)->Colours
 
 #Ndel1 is made by the script DVGness_MP_template.R stored in /scratch/st-aleeks02-1/Rowan/H5LinkageFolder/DVGness_MP on UBC ARC Sockeye
-read_csv("Avg_Ndeleted_all.csv",na=c(""))->Ndel1 #For every segment in every sample this is the max Ndel (only includes the 10844 samples in which any DVGs were detected) -- if not done already anything missing needs adding
+read_csv("Avg_Ndeleted_all.csv",na=c(""))->Ndel1 #For every segment in every sample this is the max Ndel (only includes the 10844 samples in which any DVGs were detected) -- anything missing needs adding as 0s
 
 read_delim("FluDVG_Dataset_Report_22Sept25_HostGroups.tsv")->report2
 #The above will be updated and the version with additional columns used for H5N1_DVG_abundance.qmd
@@ -64,6 +64,9 @@ read_delim("FluDVG_Dataset_Report_22Sept25_HostGroups.tsv")->report2
 read_csv("H5N1_base_reference.csv",na=c(""))->SegLengths
 read_delim("FinalMappingStats/FluDVG_CoverageStats.txt",na=c(""))->AllCoverage
 #SRR29740466 has NA for NA depth
+
+read_csv("100_depth_SRAs.txt",col_names = F)->filt_100_depth_SRAs
+#checked: everything retained in this filter has a mean read length >40 :) 
 ```
 
 ```{r}
@@ -100,20 +103,25 @@ report2%>%dplyr::select(-starts_with("DVGs:"))%>%
 AllCoverage%>%mutate(SRR=str_split_i(`#rname`,"_",2),
                      Segment=str_split_i(`#rname`,"_",3))%>%
   dplyr::group_by(SRR,Segment)%>%
-  dplyr::summarise(meandepth=sum(meandepth))->AllCoverageSum
+  dplyr::summarise(meandepth=sum(meandepth),
+                   mean_read_length=sum(meandepth)*max(endpos)/sum(numreads))%>%
+  dplyr::ungroup()%>%
+  dplyr::mutate(upweight=mean_read_length/(mean_read_length-40))->AllCoverageSum
 
 
 merge(Ndel1,AllCoverageSum,by=c("Segment","SRR"))%>%
   mutate(DVGness_corSelf=100*Mean_Del_250/(Mean_Del_250+meandepth))%>%
   merge(AllCoverageSum%>%subset(Segment=="NS")%>%
-          dplyr::select(-Segment)%>%
+          dplyr::select(-c(Segment,upweight))%>%
           dplyr::rename(meandepth_NS=meandepth),
         by="SRR")%>%
-  mutate(DVGness_corNS=100*Mean_Del_250/(Mean_Del_250+meandepth_NS))%>%
+  mutate(DVGness_corNS=100*Mean_Del_250/(Mean_Del_250+meandepth_NS),
+         DVGness_corNS_seedUpweight=
+           100*Mean_Del_250*upweight/(Mean_Del_250*upweight+meandepth_NS))%>%
   dplyr::select(-c(Mean_Del_250, meandepth, meandepth_NS))%>%
   pivot_wider(
     names_from = Segment,
-    values_from = c(DVGness_corSelf, DVGness_corNS),
+    values_from = c(DVGness_corSelf, DVGness_corNS,DVGness_corNS_seedUpweight),
     values_fill=0
   )->To_Merge
   
