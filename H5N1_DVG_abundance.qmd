@@ -149,6 +149,51 @@ write.table(report4$Run,
             "100_depth_SRAs.txt",
             col.names=F,row.names=F,quote=F)
 
+#Addjust for virema lack of sensitivity
+report4%>%dplyr::select(Run,
+                        starts_with("MeanDepth"))%>%
+  pivot_longer(cols=starts_with("MeanDepth"),
+               names_to="Segment",
+               values_to="MeanDepth")%>%
+  mutate(Segment=str_split_i(Segment,"_",2))->MeanDepth_rl
+
+report4%>%dplyr::select(Run,
+                        starts_with("ReadCount"))%>%
+  pivot_longer(cols=starts_with("ReadCount"),
+               names_to="Segment",
+               values_to="ReadCount")%>%
+  mutate(Segment=str_split_i(Segment,":",2))->ReadCount_rl
+
+merge(ReadCount_rl,MeanDepth_rl,by=c("Run","Segment"))->rl
+
+rl%<>%merge(RefLengths,by="Segment")
+
+rl%<>%mutate(MeanReadLength=MeanDepth*Length/ReadCount)
+
+rl%<>%dplyr::group_by(Run)%>%
+  dplyr::summarise(meanmean_readlength=mean(MeanReadLength))
+
+report4%<>%merge(rl,by="Run")
+
+
+report4%<>%mutate(maxDel_HA= (DVGness_corNS_HA* MeanDepth_NS)/(1-DVGness_corNS_HA),
+                  maxDel_NA= (DVGness_corNS_NA* MeanDepth_NS)/(1-DVGness_corNS_NA),
+                  maxDel_NP= (DVGness_corNS_NP* MeanDepth_NS)/(1-DVGness_corNS_NP),
+                  maxDel_MP= (DVGness_corNS_MP* MeanDepth_NS)/(1-DVGness_corNS_MP),
+                  maxDel_NS= (DVGness_corNS_NS* MeanDepth_NS)/(1-DVGness_corNS_NS),
+                  maxDel_PA= (DVGness_corNS_PA* MeanDepth_NS)/(1-DVGness_corNS_PA),
+                  maxDel_PB1=(DVGness_corNS_PB1*MeanDepth_NS)/(1-DVGness_corNS_PB1),
+                  maxDel_PB2=(DVGness_corNS_PB2*MeanDepth_NS)/(1-DVGness_corNS_PB2))
+
+report4%<>%mutate(DVGness_corRCcorNS_HA= maxDel_HA* (meanmean_readlength/ (meanmean_readlength-40))/(MeanDepth_NS+maxDel_HA* (meanmean_readlength/ (meanmean_readlength-40))),
+                  DVGness_corRCcorNS_NA= maxDel_NA* (meanmean_readlength/ (meanmean_readlength-40))/(MeanDepth_NS+maxDel_NA* (meanmean_readlength/ (meanmean_readlength-40))),
+                  DVGness_corRCcorNS_NP= maxDel_NP* (meanmean_readlength/ (meanmean_readlength-40))/(MeanDepth_NS+maxDel_NP* (meanmean_readlength/ (meanmean_readlength-40))),
+                  DVGness_corRCcorNS_MP= maxDel_MP* (meanmean_readlength/ (meanmean_readlength-40))/(MeanDepth_NS+maxDel_MP* (meanmean_readlength/ (meanmean_readlength-40))),
+                  DVGness_corRCcorNS_NS= maxDel_NS* (meanmean_readlength/ (meanmean_readlength-40))/(MeanDepth_NS+maxDel_NS* (meanmean_readlength/ (meanmean_readlength-40))),
+                  DVGness_corRCcorNS_PA= maxDel_PA* (meanmean_readlength/ (meanmean_readlength-40))/(MeanDepth_NS+maxDel_PA* (meanmean_readlength/ (meanmean_readlength-40))),
+                  DVGness_corRCcorNS_PB1=maxDel_PB1*(meanmean_readlength/(meanmean_readlength-40)) /(MeanDepth_NS+maxDel_PB1*(meanmean_readlength/(meanmean_readlength-40)) ) ,
+                  DVGness_corRCcorNS_PB2=maxDel_PB2*(meanmean_readlength/(meanmean_readlength-40)) /(MeanDepth_NS+maxDel_PB2*(meanmean_readlength/(meanmean_readlength-40)) )  )
+
 report4%<>% 
   rowwise() %>%
   dplyr::mutate(DVG_abundance_locSelf_assortative = max(c_across(starts_with("DVGness_locSelf"))),
@@ -156,17 +201,17 @@ report4%<>%
                 DVG_abundance_corSelf_assortative = max(c_across(starts_with("DVGness_corSelf"))),
                 DVG_abundance_corSelf_random = 100*(1-prod(1-(c_across(starts_with("DVGness_corSelf"))/100))),
                 DVG_abundance_corNS_assortative = max(c_across(starts_with("DVGness_corNS"))),
-                DVG_abundance_corNS_random = 100*(1-prod(1-(c_across(starts_with("DVGness_corNS"))/100))))%>%
+                DVG_abundance_corNS_random = 100*(1-prod(1-(c_across(starts_with("DVGness_corNS"))/100))),
+                DVG_abundance_corRCcorNS_random = 100*(1-prod(1-(c_across(starts_with("DVGness_corRCcorNS"))/100))))%>%
   dplyr::ungroup()
   
-
 #For modelling we need host group, virus genptype, DVG abundance (DVGness) 
 #Beta distribution requires that dependent variable be >0 & <100% -- this final filter step only removes 14 of 9220 data points
 report4%>%dplyr::select(HostGroup,VirusGenotype,Instrument,
                         starts_with("DVG_abundance_"),
                 Run)%>%
-  subset(DVG_abundance_locSelf_random>0&DVG_abundance_locSelf_random<100)->modDat
-modDat%<>%mutate(DVGness=DVG_abundance_corNS_random/100)#convert from percent to frequency
+  subset(DVG_abundance_corRCcorNS_random>0&DVG_abundance_corRCcorNS_random<100)->modDat
+modDat%<>%mutate(DVGness=DVG_abundance_corRCcorNS_random/100)#convert from percent to frequency
 
 #Get the overall mean DVG abundance
 test_logit_null <- betareg(DVGness ~ 1+Instrument, 
@@ -294,6 +339,17 @@ Plasmiddata%>%dplyr::rename(ReferenceName=X1,Start=X2,
 AllPlasmidData%>%dplyr::group_by(Start,End,Type,Segment)%>%
   dplyr::summarise(totalRC=sum(ReadCount))->DelDupSummary
 
+DelDupSummary%>%
+  ggplot(aes(Start,End))+
+  geom_point(aes(colour=as.factor(totalRC)))+
+  facet_wrap(~Segment)+
+  geom_abline(slope=1,intercept=0)+
+  scale_colour_discrete(name="Read Count")+
+  xlab("5' breakpoint")+
+  ylab("3' breakpoint")->plasmidDD
+  
+  ggsave("Plasmid_Del_Dup.png",plasmidDD,width=6,height=4,units="in")
+
 #Nothing found with >2 reads therefore all would have been excluded 
 #no clear polymerase dominance with most deletion events and reads in HA (17/24) followed by PB2 (15/20) and all other segments having <6 events and <8 reads total
 DelDupSummary%>%dplyr::ungroup()%>%dplyr::group_by(Type,Segment)%>%dplyr::summarise(nevents=n(),nreads=sum(totalRC))->summary_deldup
@@ -307,9 +363,10 @@ Plasmiddata2<-tibble(File = Plasmid2)  %>%
 
 Plasmiddata2%<>%merge(RefNames,by.x="X1",by.y="ReferenceName")
 
-Plasmiddata2%>%subset(X7=="Intergenic-Fusion")%>%
-  merge(RefNames%>%dplyr::select("ReferenceName","Segment")%>%
-          dplyr::rename(Segment2=Segment),by.x="X4",by.y="ReferenceName")->InterSegment
+Plasmiddata2%<>%merge(RefNames%>%dplyr::select("ReferenceName","Segment")%>%
+          dplyr::rename(Segment2=Segment),by.x="X4",by.y="ReferenceName")
+
+Plasmiddata2%>%subset(X7=="Intergenic-Fusion")->InterSegment
 
 levels(as.factor(InterSegment$Segment))==levels(as.factor(InterSegment$Segment2))
 #Should convert the same to factors
@@ -374,6 +431,23 @@ colplotsPlasmid%>%
   #  strip.text = element_text(face = "bold"),# For facet labels
   #  strip.background = element_rect(fill = "white", color = "black"))+ 
   guides(fill = guide_legend(override.aes = list(size = 1,shape=23)))->figXB_plasmid
+
+#Table S1
+Plasmiddata2%>%dplyr::group_by(X7,Segment,X2,X3,X9,Segment2,X5,X6,X10)%>%
+  dplyr::summarise(readCount=sum(X8))%>%
+  dplyr::rename(Type=X7,
+                Start=X2,
+                Start_2=X3,
+                Orientation_Start=X9,
+                End=X5,
+                End_2=X6,
+                Orientation_End=X10,
+                Segment_End=Segment2,
+                )%>%
+  plyr::rbind.fill(DelDupSummary%>%dplyr::rename(readCount=totalRC))%>%
+  write_csv("TableS1_alnaji_plasmid_control.csv")
+
+
 ```
 
 ```{bash}
@@ -397,6 +471,11 @@ colplotsPlasmid%>%
 #| label: Figure 3A : DVG abundance across all samples
 
 report4%>%
+  dplyr::select(-c(DVG_abundance_locSelf_assortative,
+                   DVG_abundance_corSelf_assortative,
+                   DVG_abundance_corSelf_random,
+                   DVG_abundance_corNS_assortative,
+                   DVG_abundance_corNS_random))%>%
   pivot_longer(cols=starts_with("DVG_abundance_"),
                names_to="Method",values_to="DVG_abundance")%>%
   arrange(dplyr::desc(DVG_abundance),Run,Method)%>%
@@ -416,10 +495,15 @@ CI_tab_3a$lower_CI_50<-NA
 CI_tab_3a$upper_CI_50<-NA
 CI_tab_3a$value_50<-NA
 
+CI_tab_3a$lower_CI_3<-NA
+CI_tab_3a$upper_CI_3<-NA
+CI_tab_3a$value_3<-NA
+
 for(j in 1:nrow(CI_tab_3a)){
 c()->boot_NdvgDom
   c()->boot_median
   c()->boot_NdvgDom_50
+  c()->boot_NdvgDom_3
   
 AllDVGnessMethods_max.copack%>%subset(Method==CI_tab_3a$Method[j])->maxDF
 
@@ -431,6 +515,10 @@ AllDVGnessMethods_max.copack%>%subset(Method==CI_tab_3a$Method[j])->maxDF
   maxDF$DVG_abundance[maxDF$DVG_abundance>50])/
   nrow(maxDF))->CI_tab_3a$value_50[j]
 
+(100*length(
+  maxDF$DVG_abundance[maxDF$DVG_abundance>3])/
+  nrow(maxDF))->CI_tab_3a$value_3[j]
+
 median(maxDF$DVG_abundance)->CI_tab_3a$median[j]
 
   for(i in 1:1e4){
@@ -438,6 +526,7 @@ median(maxDF$DVG_abundance)->CI_tab_3a$median[j]
     c(boot_median,median(resample))->boot_median
     c(boot_NdvgDom,length(resample[resample>10]))->boot_NdvgDom
      c(boot_NdvgDom_50,length(resample[resample>50]))->boot_NdvgDom_50
+     c(boot_NdvgDom_3,length(resample[resample>3]))->boot_NdvgDom_3
     }
   
   quantile(boot_NdvgDom, probs = c(0.025, 0.975))->bootstrapCI.90
@@ -448,8 +537,14 @@ median(maxDF$DVG_abundance)->CI_tab_3a$median[j]
   quantile(boot_NdvgDom_50, probs = c(0.025, 0.975))->bootstrapCI.50
   100*bootstrapCI.50/nrow(maxDF)->bootstrapCI.50
   
+  quantile(boot_NdvgDom_3, probs = c(0.025, 0.975))->bootstrapCI.3
+  100*bootstrapCI.3/nrow(maxDF)->bootstrapCI.3
+  
   bootstrapCI.50[1]->CI_tab_3a$lower_CI_50[j]
   bootstrapCI.50[2]->CI_tab_3a$upper_CI_50[j]
+  
+  bootstrapCI.3[1]->CI_tab_3a$lower_CI_3[j]
+  bootstrapCI.3[2]->CI_tab_3a$upper_CI_3[j]
   
   bootstrapCI.90[1]->CI_tab_3a$lower_CI[j]
   bootstrapCI.90[2]->CI_tab_3a$upper_CI[j]
@@ -458,19 +553,19 @@ median(maxDF$DVG_abundance)->CI_tab_3a$median[j]
   bootstrapCI.median[2]->CI_tab_3a$median_upper[j]
 }
 
-write_csv(CI_tab_3a,"PropOver10_and_median_DelVG_abundance.csv")  
-read_csv("PropOver10_and_median_DelVG_abundance.csv")  ->CI_tab_3a
+write_csv(CI_tab_3a,"PropOver10_3_50_and_median_DelVG_abundance.csv")  
+read_csv("PropOver10_3_50_and_median_DelVG_abundance.csv")  ->CI_tab_3a
 #AllDVGnessMethods_max.copack%>%
 #  dplyr::filter(DVG_abundance>10)%>%
 #  dplyr::group_by(Method)%>%
 #  dplyr::summarise(minRank=min(rank),
 #                   maxRank=max(rank))->minRank
 
-ggplot(AllDVGnessMethods_max.copack%>%subset(!grepl('assortative',Method)) ,
+ggplot(AllDVGnessMethods_max.copack ,
        aes(100*rank/max(AllDVGnessMethods_max.copack$rank),
            DVG_abundance,
            col=Method))+
-  geom_rect(data=CI_tab_3a%>%subset(!grepl('assortative',Method)) ,
+  geom_rect(data=CI_tab_3a ,
             inherit.aes=F,
             aes(ymin=-Inf,ymax=10,xmin=lower_CI,xmax=upper_CI,fill=Method),
             alpha=0.4)+
@@ -478,22 +573,18 @@ ggplot(AllDVGnessMethods_max.copack%>%subset(!grepl('assortative',Method)) ,
   geom_line()+
   xlab("Rank Percentile")+
   ylab("DelVG Fraction of Sample (%)")+
-  scale_fill_manual(values=c( "#3969AC" , "#11A579","#E68310"),
+  scale_fill_manual(values=c( "#3969AC" , "#E68310"),
                       name="Method",
-                      breaks=rev(c("DVG_abundance_corNS_random",
-                               "DVG_abundance_corSelf_random",
+                      breaks=rev(c("DVG_abundance_corRCcorNS_random",
                                "DVG_abundance_locSelf_random")),
-                      labels=rev(c("NS-adjusted",
-                                   "Same-segment-adjusted",
-                                   "Locus-adjusted")))+
-  scale_colour_manual(values=c( "#3969AC" , "#11A579","#E68310"),
+                      labels=rev(c("Adjusted",
+                                   "Raw")))+
+  scale_colour_manual(values=c( "#3969AC" , "#E68310"),
                       name="Method",
-                      breaks=rev(c("DVG_abundance_corNS_random",
-                               "DVG_abundance_corSelf_random",
+                      breaks=rev(c("DVG_abundance_corRCcorNS_random",
                                "DVG_abundance_locSelf_random")),
-                      labels=rev(c("NS-adjusted",
-                                   "Same-segment-adjusted",
-                                   "Locus-adjusted")))+
+                      labels=rev(c("Adjusted",
+                                   "Raw")))+
   scale_y_continuous(breaks=seq(0,100,by=20))+
   theme(#legend.position="none"
     )+

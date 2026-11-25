@@ -517,7 +517,7 @@ ggplot(recombs_onlysingle_over5reads,
   #  axis.text = element_text(face = "bold"),
   #  strip.text = element_text(face = "bold"),# For facet labels
   #  strip.background = element_rect(fill = "white", color = "black"))+ 
-  scale_fill_viridis_c(option = "magma",trans='log10',
+  scale_fill_viridis_c(option = "mako",trans='log10',direction=-1,
                        breaks=c(10,100,1000,10000),
                        labels=c("10","100","1,000","10,000"),
                        name="Total Read Count") +
