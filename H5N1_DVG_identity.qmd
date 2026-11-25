@@ -21,6 +21,7 @@ editor_options:
 "/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/DVGness_MP/CloneCoverage/FluDVG/Mismatches_11March26/CountSnpsOver20.txt"->VariantsLocation20
 
 "/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/100_depth_SRAs.txt"->filt_100_depth_SRAs
+#The above has been replaced with new 10407 sample size
 
 "/scratch/st-aleeks02-1/Rowan/H5LinkageFolder/N_unique_dels.txt"->SaveNdels
 
@@ -399,6 +400,26 @@ c(PaperText,paste("Pol DelVGs with >75% deletions account for",
       "% of all DVG abundance"))->PaperText
 
 #ggsave("H5_subplots_heatmap.ABCD.png",subplots,width=45,height#=41,units="in",limitsize = FALSE)
+
+#Proportion of DVG abundance made up by big pol deletions once you filter for JFreq>1e-2 (or in Andrew's terms 100)
+DVGs%>%subset(n>4&Jfreq>1e-2)%>%
+  dplyr::group_by(Segment)%>%
+  dplyr::summarise(totalJfreq=sum(Jfreq))->SumJfreq_highF
+
+DVGs2%>%subset(n>4&Jfreq>1e-2)%>%
+  dplyr::group_by(Segment,DeletedQuartile)%>%
+  dplyr::summarise(totalJfreqQ=sum(Jfreq))%>%
+  merge(SumJfreq_highF,by="Segment")->SumJfreq2_highF
+  
+SumJfreq2_highF%>%subset(Segment%in%c("PA","PB1","PB2")&
+                           DeletedQuartile=="75%-100%")->DelPols_Large_HighF
+
+subplot1%>%subset(n>4&Jfreq>1e-2)->AllDVG_HighF
+
+c(PaperText,paste("Pol DelVGs with >75% deletions account for",
+      signif(100*sum(DelPols_Large_HighF$totalJfreqQ)/
+               sum(AllDVG_HighF$Jfreq),3),
+      "% of all DVG abundance when Jfreq > 1e-2 (100)"))->PaperText
 ```
 
 ```{r}
