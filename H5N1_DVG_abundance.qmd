@@ -161,22 +161,22 @@ report4%<>%
   
 
 #For modelling we need host group, virus genptype, DVG abundance (DVGness) 
-#Beta distribution requires that dependent variable be >0 & <100% -- this final filter step only removes 16 of 9555 data points
-report4%>%dplyr::select(HostGroup,VirusGenotype,starts_with("DVG_abundance_"),
+#Beta distribution requires that dependent variable be >0 & <100% -- this final filter step only removes 14 of 9220 data points
+report4%>%dplyr::select(HostGroup,VirusGenotype,Instrument,
+                        starts_with("DVG_abundance_"),
                 Run)%>%
   subset(DVG_abundance_locSelf_random>0&DVG_abundance_locSelf_random<100)->modDat
 modDat%<>%mutate(DVGness=DVG_abundance_corNS_random/100)#convert from percent to frequency
 
-#Get the overall median DVG abundance
-test_logit_null <- betareg(DVGness ~ 1, 
+#Get the overall mean DVG abundance
+test_logit_null <- betareg(DVGness ~ 1+Instrument, 
                       data = modDat,link="logit")
-
 
 ```
 
 ```{r}
 #| label: identifying and removing duplicated samples
-# 
+# Atm skip this chunk - to be deleted
 # 
 # #removes 58 samples from report4
 # 
@@ -256,6 +256,103 @@ report4%>%
 
 ```
 
+```{r}
+#| label: plasmid figure or table
+
+read_delim("Alnaji2019_plasmid/SRR8748891_ViReMa_1_fuzz0_50freqGit_18Jun2026/SRR8748891_ViReMa_1.coverage-stats.txt")->cov_1_plasmid
+
+read_delim("Alnaji2019_plasmid/SRR8748891_ViReMa_2_fuzz0_50freqGit_18Jun2026/SRR8748891_ViReMa_2.coverage-stats.txt")->cov_2_plasmid
+
+cov_1_plasmid%<>%arrange(`#rname`)
+cov_2_plasmid%<>%arrange(`#rname`)
+
+cov_1_plasmid$meandepth+cov_2_plasmid$meandepth #All segments sequenced to >10,000x depth (up to 27,800)
+
+#total N reads mapping to recomb events
+#max N reads per unique event
+
+list.files(path="Alnaji2019_plasmid/BEDFiles",full.names=T)->Plasmid
+
+Plasmiddata<-tibble(File = Plasmid)  %>%
+  mutate(Data = lapply(File, read_delim,col_names = F,skip=1)) %>%
+  unnest(Data)
+
+read_csv("../Wadsworth-DVGs/ReferenceNames.csv",na="")->RefNames
+
+Plasmiddata%<>%merge(RefNames,by.x="X1",by.y="ReferenceName")
+
+Plasmiddata->data1Safe
+Plasmiddata$X2[Plasmiddata$X6=="-"]<-data1Safe$X3[Plasmiddata$X6=="-"]
+Plasmiddata$X3[Plasmiddata$X6=="-"]<-data1Safe$X2[Plasmiddata$X6=="-"]
+
+Plasmiddata%>%dplyr::rename(ReferenceName=X1,Start=X2,
+                          End=X3,Type=X4,ReadCount=X5,
+                          ReadSense=X6,ReadCount_5prime=X7,
+                          ReadCount_3prime=X8,
+                          donorContext=X9,recipientContext=X10)->AllPlasmidData
+
+AllPlasmidData%>%dplyr::group_by(Start,End,Type,Segment)%>%
+  dplyr::summarise(totalRC=sum(ReadCount))->DelDupSummary
+
+#Nothing found with >2 reads therefore all would have been excluded 
+#no clear polymerase dominance with most deletion events and reads in HA (17/24) followed by PB2 (15/20) and all other segments having <6 events and <8 reads total
+DelDupSummary%>%dplyr::ungroup()%>%dplyr::group_by(Type,Segment)%>%dplyr::summarise(nevents=n(),nreads=sum(totalRC))->summary_deldup
+
+#Add in copybacks and fusions
+list.files(path="Alnaji2019_plasmid/BEDPEFiles",full.names=T)->Plasmid2
+
+Plasmiddata2<-tibble(File = Plasmid2)  %>%
+  mutate(Data = lapply(File, read_delim,col_names = F,skip=1)) %>%
+  unnest(Data)
+
+Plasmiddata2%<>%merge(RefNames,by.x="X1",by.y="ReferenceName")
+
+Plasmiddata2%>%dplyr::group_by(Segment,X7)%>%
+  dplyr::summarise(nreads=sum(X8))%>%
+  dplyr::rename("Type"="X7")%>%
+  plyr::rbind.fill(summary_deldup)->colplotsPlasmid
+
+colplotsPlasmid%>%
+  ggplot(aes(Segment,nreads))+
+  geom_point(aes(col=Type),size=3)
+
+#Really needs a recreation of fig 2A for the plasmid! 
+colplotsPlasmid$Segment[colplotsPlasmid$Type=="Intergenic-Fusion"]<-"Mixed"
+colplotsPlasmid%<>%dplyr::ungroup()%>%
+  dplyr::group_by(Type,Segment)%>%dplyr::summarise(nreads=sum(nreads))
+
+cbind(cov_1_plasmid$meandepth+cov_2_plasmid$meandepth,cov_1_plasmid$`#rname`)%>%
+  as.data.frame()->plasmidcoverage
+
+plasmidcoverage%<>%merge(RefNames,by.y="ReferenceName",by.x="V2")
+
+colplotsPlasmid%<>%merge(plasmidcoverage,by="Segment",all.x=T)
+
+colplotsPlasmid$V1[colplotsPlasmid$Type=="Intergenic-Fusion"]<-mean(plasmidcoverage$V1%>%as.numeric())
+
+colplotsPlasmid%<>%mutate(JFreq=nreads/as.numeric(V1))
+
+colplotsPlasmid%<>%mutate(propJFreq=JFreq/sum(colplotsPlasmid$JFreq))
+
+colplotsPlasmid%>%
+  ggplot(aes(Type,propJFreq))+
+  #geom_point(x=NA)+
+  geom_col(aes(fill=Segment))+
+  scale_fill_manual(values=c(rev(Colours),'grey'),
+                    breaks=c("PB2","PB1","PA","HA",
+                             "NP","NA","MP","NS","Mixed"))+
+  scale_x_discrete(limits=c("Del","Cpb","Multi-Segment","Dup"))+
+  ylab("Proportion of normalised DVG abundance")+
+  #theme(legend.text=element_text(face = "bold"),
+  #  title = element_text(face = "bold"),
+  #  axis.title = element_text(face = "bold"),
+  #  plot.tag=element_text(face = "bold"),
+  #  axis.text = element_text(face = "bold"),
+  #  strip.text = element_text(face = "bold"),# For facet labels
+  #  strip.background = element_rect(fill = "white", color = "black"))+ 
+  guides(fill = guide_legend(override.aes = list(size = 1,shape=23)))->figXB_plasmid
+```
+
 ```{bash}
 #| label: Getting Andrews Coverage Stats from github
 #| execute: false
@@ -277,7 +374,8 @@ report4%>%
 #| label: Figure 3A : DVG abundance across all samples
 
 report4%>%
-  pivot_longer(cols=starts_with("DVG_abundance_"),names_to="Method",values_to="DVG_abundance")%>%
+  pivot_longer(cols=starts_with("DVG_abundance_"),
+               names_to="Method",values_to="DVG_abundance")%>%
   arrange(dplyr::desc(DVG_abundance),Run,Method)%>%
   dplyr::ungroup()%>%
   dplyr::group_by(Method)%>%
