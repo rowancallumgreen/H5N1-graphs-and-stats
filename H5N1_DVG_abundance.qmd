@@ -307,6 +307,29 @@ Plasmiddata2<-tibble(File = Plasmid2)  %>%
 
 Plasmiddata2%<>%merge(RefNames,by.x="X1",by.y="ReferenceName")
 
+Plasmiddata2%>%subset(X7=="Intergenic-Fusion")%>%
+  merge(RefNames%>%dplyr::select("ReferenceName","Segment")%>%
+          dplyr::rename(Segment2=Segment),by.x="X4",by.y="ReferenceName")->InterSegment
+
+levels(as.factor(InterSegment$Segment))==levels(as.factor(InterSegment$Segment2))
+#Should convert the same to factors
+ggplot(InterSegment,aes(X2,as.numeric(as.factor(Segment))))+
+  geom_segment(aes(xend=X5,yend=as.numeric(as.factor(Segment2)),
+                   col=Segment),lwd=.3,
+               alpha=.3)+
+  scale_colour_manual(values=Colours)+
+  scale_y_continuous(breaks=1:8,labels=levels(as.factor(InterSegment$Segment)),
+                     name="Segment")+xlab("Position")+
+  geom_segment(lwd=2,
+               data=cov_1_plasmid%>%
+                 merge(RefNames,by.x="#rname",by.y="ReferenceName"),
+               inherit.aes=F,
+               aes(x=startpos,xend=endpos,
+                   y=as.numeric(as.factor(Segment)),
+                   yend=as.numeric(as.factor(Segment))))
+
+
+
 Plasmiddata2%>%dplyr::group_by(Segment,X7)%>%
   dplyr::summarise(nreads=sum(X8))%>%
   dplyr::rename("Type"="X7")%>%
