@@ -99,6 +99,17 @@ report2%>%dplyr::select(-starts_with("DVGs:"))%>%
 ```{r}
 #| label: calculating global DVG abundance (table already includes local)
 
+#If 0 deletions are found in a segment for a sample this seg-samp combination is not found in Ndel1 - add these missing values back in as 0s
+expand.grid(report2$Run,Ndel1$Segment%>%unique())%>%
+  as.data.frame()->SegSamp
+SegSamp%>%
+  dplyr::rename(SRR=Var1,
+                Segment=Var2)%>%
+  mutate(Mean_Del_250=0)%>%
+  subset(!paste(SRR,Segment)%in%
+           paste(Ndel1$SRR,
+                 Ndel1$Segment))%>%
+  rbind(Ndel1)->Ndel_full
 
 AllCoverage%>%mutate(SRR=str_split_i(`#rname`,"_",2),
                      Segment=str_split_i(`#rname`,"_",3))%>%
@@ -109,49 +120,33 @@ AllCoverage%>%mutate(SRR=str_split_i(`#rname`,"_",2),
   dplyr::mutate(upweight=mean_read_length/(mean_read_length-40))->AllCoverageSum
 
 
-merge(Ndel1,AllCoverageSum,by=c("Segment","SRR"))%>%
+merge(Ndel_full,AllCoverageSum,by=c("Segment","SRR"))%>%
   mutate(DVGness_corSelf=100*Mean_Del_250/(Mean_Del_250+meandepth))%>%
   merge(AllCoverageSum%>%subset(Segment=="NS")%>%
-          dplyr::select(-c(Segment,upweight))%>%
+          dplyr::select(-c(Segment,upweight,mean_read_length))%>%
           dplyr::rename(meandepth_NS=meandepth),
         by="SRR")%>%
   mutate(DVGness_corNS=100*Mean_Del_250/(Mean_Del_250+meandepth_NS),
-         DVGness_corNS_seedUpweight=
+         DVGness_seedUpweight_corNS=
            100*Mean_Del_250*upweight/(Mean_Del_250*upweight+meandepth_NS))%>%
-  dplyr::select(-c(Mean_Del_250, meandepth, meandepth_NS))%>%
+  dplyr::select(-c(Mean_Del_250,  meandepth,meandepth_NS))%>%
   pivot_wider(
     names_from = Segment,
-    values_from = c(DVGness_corSelf, DVGness_corNS,DVGness_corNS_seedUpweight),
+    values_from = c(DVGness_corSelf, DVGness_corNS,DVGness_seedUpweight_corNS,upweight,
+                    mean_read_length),
     values_fill=0
   )->To_Merge
   
-report2%>%dplyr::select(Run)%>%subset(!Run%in%To_Merge$SRR)%>%
-  mutate("DVGness_corSelf_HA" =0,
-         "DVGness_corSelf_NA"  =0,
-         "DVGness_corSelf_PB2"=0,
-         
- "DVGness_corSelf_PB1"=0,
-          "DVGness_corSelf_PA" =0,
-          "DVGness_corSelf_NS"=0,
-          "DVGness_corSelf_NP" =0,
-         
- "DVGness_corSelf_MP" =0,
-          "DVGness_corNS_HA" =0,
-            "DVGness_corNS_NA"   =0,
-          "DVGness_corNS_PB2"  =0,
-         
- "DVGness_corNS_PB1"   =0,
-         "DVGness_corNS_PA"   =0,
-          "DVGness_corNS_NS"   =0,
-          "DVGness_corNS_NP"   =0,
-         
- "DVGness_corNS_MP"  =0 )%>%rbind(To_Merge%>%dplyr::rename(Run=SRR))%>%
+To_Merge%>%
   merge(report2,.,
-        by=c("Run"))->AllDVGnessMethods
+        by.x=c("Run"),by.y="SRR",
+        all.x=T)->AllDVGnessMethods
 
-AllCoverageSum%>%pivot_wider(names_from=Segment,values_from=meandepth,names_prefix = "MeanDepth_")%>%
+AllCoverageSum%>%
+  dplyr::select(SRR,Segment,meandepth)%>%
+  pivot_wider(names_from=Segment,values_from=meandepth,names_prefix = "MeanDepth_")%>%
   dplyr::rename(Run=SRR)%>%
   merge(AllDVGnessMethods,.,by="Run")->AllDVGnessMethods
 
-write_csv(AllDVGnessMethods,"FluDVG_Dataset_Report_22Sept25_HostGroups_3DVGmethods.csv")
+write_csv(AllDVGnessMethods,"FluDVG_Dataset_Report_22Sept25_HostGroups_4DVGmethods.csv")
 ```
