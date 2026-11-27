@@ -340,6 +340,8 @@ Plasmiddata2%>%dplyr::group_by(X7,Segment,X2,X3,X9,Segment2,X5,X6,X10)%>%
                 Orientation_End=X10,
                 Segment_End=Segment2,
                 )%>%
+  mutate(Orientation_Start=paste0("'",Orientation_Start),
+         Orientation_End=paste0("'",Orientation_End))%>%
   plyr::rbind.fill(DelDupSummary%>%dplyr::rename(readCount=totalRC))%>%
   write_csv("TableS1_alnaji_plasmid_control.csv")
 
