@@ -496,6 +496,11 @@ ggplot(AllDVGnessMethods_max.copack ,
   labs(tag="A")->fig3.n
 
 c(StatsForPaper,paste("Sample size for Fig3a is",AllDVGnessMethods_max.copack%>%nrow()/2))->StatsForPaper
+
+fig3.n@data%>%dplyr::select(Run,rank,DVG_abundance,Method)->supData
+supData%<>%mutate(Method=case_match(Method,
+                                    "DVG_abundance_locSelf_random"~"Raw",
+                                    "DVG_abundance_corRCcorNS_random"~"Adjusted"))
 ```
 
 ```{r}
@@ -777,7 +782,7 @@ test_logit2.2 <- betareg(DVGness ~ (VirusGenotype)*(HostGroup),
                       data = Virus2_nosingles,link="logit")
 
 (cooks.distance(test_logit2.2)>1)%>%table()#No problems
-png("H5N1_diagnosticplots_corNSGlobal.png", width = 10, height = 6, units = 'in', res = 300) 
+png("H5N1_diagnosticplots_corRCcorNSGlobal.png", width = 10, height = 6, units = 'in', res = 300) 
 par(mfrow=c(2,3))
 plot(test_logit2.2,which=c(1:4,6))
 dev.off()
@@ -786,6 +791,11 @@ dev.off()
 Anova(test_logit2.2)
 broom::glance(test_logit2.2)
 
+#For sup stats doc
+aov%>%as.data.frame()%>%signif(3)%>%write_clip()
+test_logit2.2%>%summary()->sum
+sum$coefficients$mean%>%as.data.frame()%>%signif(3)%>%write_clip()
+sum$coefficients$precision%>%as.data.frame()%>%signif(3)%>%write_clip()
 #Virus3%>%dplyr::group_by(HostGroup,VirusGenotype)%>%tally()%>%subset(n==1)->singletons
 #Virus3%>%subset(!HostGroup%in%singletons$HostGroup)->Virus3_nosingles
 #test_logit3.2 <- betareg(DVGness ~ (VirusGenotype)*(HostGroup), 
@@ -812,6 +822,7 @@ emm_betaregv2.v <-  emmeans(test_logit2.2, pairwise ~  VirusGenotype|HostGroup ,
 emm_betaregv2.v$emmeans%>%as.data.frame()->meanDVGnessv2.v
 emm_betaregv2.v$contrasts%>%as.data.frame()->compDVGnessv2.v
 
+
 #A supplementary plot of the B3.13 vs D1.1 contrast in all host groups chosen
 compDVGnessv2.v$p.value%>%p.adjust(method="fdr")->compDVGnessv2.v$p.value.fdr
 
@@ -824,6 +835,10 @@ for(i in 1:nrow(compDVGnessv2.v)){
   nrow(subset(Virus2,HostGroup==compDVGnessv2.v$HostGroup[i]&
                 VirusGenotype=="D1.1"))->compDVGnessv2.v$ND1.1[i]
 }
+
+
+compDVGnessv2.v%>% 
+ mutate_if(is.numeric, signif,3)%>%write_clip()
 
 compDVGnessv2.v$x<-c(rep(c(-60,-40),4),-60)
 levels(as.factor(compDVGnessv2.v$HostGroup))->HL
@@ -861,6 +876,9 @@ compDVGnessv2.h$p.value%>%p.adjust(method="fdr")->compDVGnessv2.h$p.value.fdr
 
 compDVGnessv2.h%<>%
       separate(contrast, into = c("A", "B"), sep = " - ")
+
+compDVGnessv2.h%>% 
+ mutate_if(is.numeric, signif,3)%>%write_clip()
 
 compDVGnessv2.h%>% 
  add_row(B = "Canids (Canidae)", A = "Waterfowl (Anseriformes)", 
@@ -948,11 +966,22 @@ Ansericomps$estimate2[grepl("Anseri",Ansericomps$B)]<-(-Ansericomps$estimate[gre
 #| label: Compare to a model of raw dvg abundance
 
 #These 3 lines switch out which method is going to be used for modelled DVGness
-Virus2_nosingles%>%mutate(DVGness=DVG_abundance_locSelf_random/100)%>%subset(DVGness2>0&DVGness2<1)->Virus2_nosingles_loc
+Virus2_nosingles%>%mutate(DVGness=DVG_abundance_locSelf_random/100)%>%subset(DVGness>0&DVGness<1)->Virus2_nosingles_loc
 test_logit2.2.locSelf <- betareg(DVGness ~ (VirusGenotype)*(HostGroup), 
                       data = Virus2_nosingles_loc,link="logit")
 
 broom::glance(test_logit2.2.locSelf)
+
+png("H5N1_diagnosticplots_RawLocal.png", width = 10, height = 6, units = 'in', res = 300) 
+par(mfrow=c(2,3))
+plot(test_logit2.2.locSelf,which=c(1:4,6))
+dev.off()
+
+#Sup stats
+test_logit2.2.locSelf%>%summary()->sum.locSelf
+sum.locSelf$coefficients$mean%>%as.data.frame()%>%signif(3)%>%write_clip()
+sum.locSelf$coefficients$precision%>%as.data.frame()%>%signif(3)%>%write_clip()
+
 emm_betaregv2.h.locSelf <-  emmeans(test_logit2.2.locSelf, pairwise ~ HostGroup | VirusGenotype,adjust="none",type="response")
 
 emm_betaregv2.h.locSelf$contrasts%>%as.data.frame()->compDVGnessv2.h.locSelf
@@ -1218,6 +1247,10 @@ anova(mod_mn.1,mod_mn.null)#P<0.001
 summary(mod_mn.1)
 anova(mod_mn.1,mod_mn.2)#P=0.02
 AIC(mod_mn.1,mod_mn.2)#mod 1 has same AIC and is more interpretable, great!
+Anova(mod_mn.1)
+summary(mod_mn.1)->sum
+sum$coefficients%>%as.data.frame()%>%signif(3)%>%write_clip()
+sum$standard.errors%>%as.data.frame()%>%signif(3)%>%write_clip()
 
       #Plot multinomial model
 png("AllEffectsMultinomial.png",width = 20, height = 10,units="in",res=1200)
