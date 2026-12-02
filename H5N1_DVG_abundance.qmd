@@ -1540,62 +1540,62 @@ grid.arrange(FullMotifPlot+labs(tag="A"),
              ncol=2)->top
 
 #VGAM model
-factorsMod<-c( " - pos:site"               ,
-                " - pos:Segment"           ,
-                " - pos:VirusGenotype - VirusGenotype"     ,
-                " - pos:group - group"             ,
-                " - pos:Segment - Segment" ,
-                " - pos:site - site",
-               " - pos:group",
-               " - pos:VirusGenotype")
-#or load back in mod 6
-load("mod6_save_mincount5.RData")
-model_6pos = vglm(base ~ pos+
-                    pos:site+
-                    pos:Segment+
-                    pos:VirusGenotype+
-                    pos:group+
-                    Segment+
-                    site+
-                    VirusGenotype+
-                    group,
-             family=multinomial(refLevel="A"),
-             weights = count,
-             data = motif_long)
-
-save(model_6pos,
-     file = "mod6_save_mincount5.RData")
-
-coef(summary(model_6pos))
-
-nagelkerke(model_6pos)$Pseudo.R.squared.for.model.vs.null[1,1]->McFadden
-"None"->factor
-NA->N_levels
-AIC(model_6pos)->AICs
-for(i in factorsMod){
-  phrase<-paste0( ". ~ . ",i)
-  update(model_6pos, 
-         formula. = 
-           phrase)->model_temp
-  c(McFadden,
-    nagelkerke(model_temp)$Pseudo.R.squared.for.model.vs.null[1,1])->McFadden
-  c(i,"None")->factor
-  c(AICs,AIC(model_temp))->AICs
-}
-c("None",factorsMod)->FC
-cbind(FC,McFadden,AICs)%>%as.data.frame()->dd
-dd$EffectRemoved<-c("Full Model","- 5' vs 3' x position",
-                    "- Segment x position","- Virus Genotype - Virus Genotype x position",
-                    "- Host - Host x position","- Segment - Segment x position",
-                    "- 5' vs 3' - 5' vs 3' x position",
-                    "- Host x position","- Virus Genotype x position")
-dd$EffectRemoved%<>%as.factor()
-dd$McFadden%<>%as.numeric()
-dd%<>%mutate(EffectRemoved=fct_reorder(EffectRemoved,McFadden))
-ggplot(dd,aes(McFadden,EffectRemoved))+geom_point(size=3)+
-  xlab("Pseudo Rsquared (McFadden)")+
-  ylab("Effect Removed")->ModelEffects
-ggsave("VGAM_Breakpoint_Model.png",ModelEffects,units="in",width=12,height=6)
+# factorsMod<-c( " - pos:site"               ,
+#                 " - pos:Segment"           ,
+#                 " - pos:VirusGenotype - VirusGenotype"     ,
+#                 " - pos:group - group"             ,
+#                 " - pos:Segment - Segment" ,
+#                 " - pos:site - site",
+#                " - pos:group",
+#                " - pos:VirusGenotype")
+# #or load back in mod 6
+# load("mod6_save_mincount5.RData")
+# model_6pos = vglm(base ~ pos+
+#                     pos:site+
+#                     pos:Segment+
+#                     pos:VirusGenotype+
+#                     pos:group+
+#                     Segment+
+#                     site+
+#                     VirusGenotype+
+#                     group,
+#              family=multinomial(refLevel="A"),
+#              weights = count,
+#              data = motif_long)
+# 
+# save(model_6pos,
+#      file = "mod6_save_mincount5.RData")
+# 
+# coef(summary(model_6pos))
+# 
+# nagelkerke(model_6pos)$Pseudo.R.squared.for.model.vs.null[1,1]->McFadden
+# "None"->factor
+# NA->N_levels
+# AIC(model_6pos)->AICs
+# for(i in factorsMod){
+#   phrase<-paste0( ". ~ . ",i)
+#   update(model_6pos, 
+#          formula. = 
+#            phrase)->model_temp
+#   c(McFadden,
+#     nagelkerke(model_temp)$Pseudo.R.squared.for.model.vs.null[1,1])->McFadden
+#   c(i,"None")->factor
+#   c(AICs,AIC(model_temp))->AICs
+# }
+# c("None",factorsMod)->FC
+# cbind(FC,McFadden,AICs)%>%as.data.frame()->dd
+# dd$EffectRemoved<-c("Full Model","- 5' vs 3' x position",
+#                     "- Segment x position","- Virus Genotype - Virus Genotype x position",
+#                     "- Host - Host x position","- Segment - Segment x position",
+#                     "- 5' vs 3' - 5' vs 3' x position",
+#                     "- Host x position","- Virus Genotype x position")
+# dd$EffectRemoved%<>%as.factor()
+# dd$McFadden%<>%as.numeric()
+# dd%<>%mutate(EffectRemoved=fct_reorder(EffectRemoved,McFadden))
+# ggplot(dd,aes(McFadden,EffectRemoved))+geom_point(size=3)+
+#   xlab("Pseudo Rsquared (McFadden)")+
+#   ylab("Effect Removed")->ModelEffects
+# ggsave("VGAM_Breakpoint_Model.png",ModelEffects,units="in",width=12,height=6)
 
 ##########
 #Binomial models for host v host comparisons
@@ -1731,5 +1731,10 @@ ggsave("BreakPointPlot.png",BreakPointPlot,
        width=18,height=14,units="cm",dpi=300)
 
 ggsave("Fig6_BreakPointPlot.pdf",BreakPointPlot,width=18,height=14,units="cm",device = cairo_pdf,dpi=300)
+
+#total N events 
+motif_all%>%subset(position==-1&site=="5p")%>%dplyr::summarise(totalEvents=sum(total_events))
+
+
 
 ```
