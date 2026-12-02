@@ -5,3 +5,5 @@ mod6_save.RData
 Alnaji2019_plasmid/fastq/SRR8748891_1.fastq
 Alnaji2019_plasmid/fastq/SRR8748891_2.fastq
 Alnaji2019_plasmid/SRR8748891/SRR8748891.sra
+AllDVGs.csv
+mod6_save_mincount5.RData

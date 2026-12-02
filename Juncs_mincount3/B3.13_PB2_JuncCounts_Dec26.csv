@@ -1,0 +1,1121 @@
+group,site,position,A,C,G,T,N
+Cattle,Donor,0,7288.0,3974.0,4188.0,3233.0,0.0
+Cattle,Donor,1,7195.0,3870.0,3887.0,3731.0,0.0
+Cattle,Donor,2,7012.0,3610.0,5007.0,3054.0,0.0
+Cattle,Donor,3,6825.0,3841.0,4513.0,3504.0,0.0
+Cattle,Donor,4,7238.0,4296.0,3608.0,3541.0,0.0
+Cattle,Donor,5,6664.0,4902.0,4194.0,2923.0,0.0
+Cattle,Donor,6,7231.0,4602.0,3858.0,2992.0,0.0
+Cattle,Donor,7,7084.0,4583.0,4022.0,2994.0,0.0
+Cattle,Donor,8,6679.0,4018.0,4223.0,3763.0,0.0
+Cattle,Donor,9,8195.0,3716.0,4140.0,2632.0,0.0
+Cattle,Donor,10,7310.0,4702.0,3834.0,2837.0,0.0
+Cattle,Donor,11,7628.0,4577.0,3492.0,2986.0,0.0
+Cattle,Donor,12,7612.0,4415.0,3421.0,3235.0,0.0
+Cattle,Donor,13,7658.0,2983.0,4742.0,3300.0,0.0
+Cattle,Donor,14,7077.0,3585.0,5057.0,2964.0,0.0
+Cattle,Donor,15,7275.0,3516.0,5037.0,2855.0,0.0
+Cattle,Donor,16,8603.0,4042.0,3810.0,2228.0,0.0
+Cattle,Donor,17,8578.0,4006.0,3643.0,2456.0,0.0
+Cattle,Donor,18,7225.0,4215.0,2957.0,4286.0,0.0
+Cattle,Donor,19,7993.0,2802.0,2587.0,5301.0,0.0
+Cattle,Donor,20,8676.0,2628.0,4737.0,2633.0,9.0
+Cattle,Donor,21,8015.0,3208.0,3891.0,3558.0,11.0
+Cattle,Donor,22,7305.0,3919.0,3971.0,3479.0,9.0
+Cattle,Donor,23,8069.0,3657.0,4316.0,2634.0,7.0
+Cattle,Donor,24,7783.0,2670.0,4797.0,3427.0,6.0
+Cattle,Donor,25,7350.0,3455.0,4645.0,3226.0,7.0
+Cattle,Donor,26,8886.0,3358.0,3647.0,2784.0,8.0
+Cattle,Donor,27,8355.0,3261.0,4016.0,3044.0,7.0
+Cattle,Donor,28,6734.0,3586.0,4829.0,3523.0,11.0
+Cattle,Donor,29,7354.0,3658.0,4757.0,2904.0,10.0
+Cattle,Donor,30,8750.0,3646.0,3470.0,2799.0,18.0
+Cattle,Donor,31,7267.0,4388.0,3896.0,3117.0,15.0
+Cattle,Donor,32,6560.0,5267.0,3842.0,3006.0,8.0
+Cattle,Donor,33,7443.0,4846.0,3967.0,2422.0,5.0
+Cattle,Donor,34,7589.0,4047.0,4365.0,2677.0,5.0
+Cattle,Donor,35,7394.0,3387.0,4891.0,3004.0,7.0
+Cattle,Donor,36,7771.0,3446.0,4796.0,2661.0,9.0
+Cattle,Donor,37,8872.0,3292.0,3961.0,2551.0,6.0
+Cattle,Donor,38,8719.0,3223.0,4270.0,2464.0,6.0
+Cattle,Donor,39,8409.0,3208.0,4696.0,2362.0,7.0
+Cattle,Acceptor,0,4985.0,3319.0,6504.0,3874.0,1.0
+Cattle,Acceptor,1,5599.0,3836.0,5981.0,3266.0,1.0
+Cattle,Acceptor,2,6014.0,4081.0,5632.0,2954.0,2.0
+Cattle,Acceptor,3,6809.0,3902.0,4411.0,3559.0,2.0
+Cattle,Acceptor,4,6273.0,3018.0,5164.0,4227.0,1.0
+Cattle,Acceptor,5,6523.0,2710.0,5873.0,3575.0,2.0
+Cattle,Acceptor,6,5968.0,3316.0,6206.0,3191.0,2.0
+Cattle,Acceptor,7,6474.0,3093.0,5638.0,3475.0,3.0
+Cattle,Acceptor,8,5820.0,3401.0,5630.0,3830.0,2.0
+Cattle,Acceptor,9,5982.0,3538.0,5174.0,3988.0,1.0
+Cattle,Acceptor,10,5806.0,3316.0,5451.0,4108.0,2.0
+Cattle,Acceptor,11,6146.0,3383.0,5641.0,3512.0,1.0
+Cattle,Acceptor,12,6547.0,3458.0,5344.0,3333.0,1.0
+Cattle,Acceptor,13,5655.0,3455.0,5367.0,4202.0,4.0
+Cattle,Acceptor,14,5751.0,3712.0,5061.0,4156.0,3.0
+Cattle,Acceptor,15,5475.0,4017.0,5567.0,3623.0,1.0
+Cattle,Acceptor,16,6087.0,3326.0,5367.0,3902.0,1.0
+Cattle,Acceptor,17,6286.0,3015.0,5427.0,3953.0,2.0
+Cattle,Acceptor,18,5234.0,4638.0,3914.0,4894.0,3.0
+Cattle,Acceptor,19,7801.0,2425.0,3089.0,5366.0,2.0
+Cattle,Acceptor,20,7376.0,2176.0,5716.0,3412.0,0.0
+Cattle,Acceptor,21,5520.0,2617.0,6135.0,4408.0,0.0
+Cattle,Acceptor,22,5127.0,2684.0,6713.0,4156.0,0.0
+Cattle,Acceptor,23,5627.0,3910.0,5898.0,3245.0,0.0
+Cattle,Acceptor,24,5397.0,3587.0,6333.0,3363.0,0.0
+Cattle,Acceptor,25,5793.0,4284.0,5651.0,2952.0,0.0
+Cattle,Acceptor,26,6190.0,4007.0,5170.0,3313.0,0.0
+Cattle,Acceptor,27,5877.0,3645.0,5360.0,3798.0,0.0
+Cattle,Acceptor,28,7023.0,4183.0,4472.0,3002.0,0.0
+Cattle,Acceptor,29,6487.0,3805.0,4846.0,3542.0,0.0
+Cattle,Acceptor,30,5606.0,3761.0,5421.0,3892.0,0.0
+Cattle,Acceptor,31,5704.0,3790.0,5053.0,4133.0,0.0
+Cattle,Acceptor,32,4775.0,3103.0,6543.0,4259.0,0.0
+Cattle,Acceptor,33,5975.0,3056.0,5712.0,3937.0,0.0
+Cattle,Acceptor,34,5576.0,3639.0,5686.0,3779.0,0.0
+Cattle,Acceptor,35,5140.0,3845.0,5887.0,3808.0,0.0
+Cattle,Acceptor,36,5321.0,3190.0,5200.0,4969.0,0.0
+Cattle,Acceptor,37,5215.0,3282.0,5969.0,4214.0,0.0
+Cattle,Acceptor,38,5882.0,3151.0,6259.0,3388.0,0.0
+Cattle,Acceptor,39,5944.0,2937.0,6141.0,3658.0,0.0
+Milk: Individual,Donor,0,9454.0,5179.0,5020.0,4118.0,0.0
+Milk: Individual,Donor,1,8946.0,4679.0,5046.0,5100.0,0.0
+Milk: Individual,Donor,2,8636.0,4519.0,6655.0,3961.0,0.0
+Milk: Individual,Donor,3,8272.0,4764.0,5943.0,4792.0,0.0
+Milk: Individual,Donor,4,9309.0,5403.0,4501.0,4558.0,0.0
+Milk: Individual,Donor,5,8129.0,6394.0,5257.0,3991.0,0.0
+Milk: Individual,Donor,6,9260.0,5975.0,4637.0,3899.0,0.0
+Milk: Individual,Donor,7,9052.0,5876.0,5078.0,3765.0,0.0
+Milk: Individual,Donor,8,8401.0,5288.0,5344.0,4738.0,0.0
+Milk: Individual,Donor,9,10803.0,4851.0,4865.0,3252.0,0.0
+Milk: Individual,Donor,10,9070.0,6194.0,4862.0,3645.0,0.0
+Milk: Individual,Donor,11,9603.0,5977.0,4215.0,3976.0,0.0
+Milk: Individual,Donor,12,9712.0,5670.0,4129.0,4260.0,0.0
+Milk: Individual,Donor,13,9885.0,3556.0,6216.0,4114.0,0.0
+Milk: Individual,Donor,14,8980.0,4392.0,6755.0,3644.0,0.0
+Milk: Individual,Donor,15,8948.0,4818.0,6598.0,3407.0,0.0
+Milk: Individual,Donor,16,10852.0,5430.0,4782.0,2707.0,0.0
+Milk: Individual,Donor,17,10887.0,4959.0,4759.0,3166.0,0.0
+Milk: Individual,Donor,18,8640.0,5649.0,3919.0,5563.0,0.0
+Milk: Individual,Donor,19,10562.0,3282.0,3206.0,6721.0,0.0
+Milk: Individual,Donor,20,11394.0,3220.0,5690.0,3458.0,9.0
+Milk: Individual,Donor,21,9948.0,3801.0,4892.0,5125.0,5.0
+Milk: Individual,Donor,22,9091.0,4782.0,5150.0,4746.0,2.0
+Milk: Individual,Donor,23,10408.0,4492.0,5512.0,3355.0,4.0
+Milk: Individual,Donor,24,9948.0,3265.0,5875.0,4679.0,4.0
+Milk: Individual,Donor,25,9234.0,4506.0,6177.0,3851.0,3.0
+Milk: Individual,Donor,26,11327.0,4447.0,4492.0,3504.0,1.0
+Milk: Individual,Donor,27,11007.0,3980.0,4913.0,3866.0,5.0
+Milk: Individual,Donor,28,8250.0,4669.0,6557.0,4289.0,6.0
+Milk: Individual,Donor,29,9421.0,4393.0,6033.0,3923.0,1.0
+Milk: Individual,Donor,30,10865.0,4509.0,4314.0,4081.0,1.0
+Milk: Individual,Donor,31,8900.0,5532.0,5204.0,4131.0,3.0
+Milk: Individual,Donor,32,7903.0,6998.0,4950.0,3913.0,6.0
+Milk: Individual,Donor,33,9224.0,6799.0,4858.0,2880.0,9.0
+Milk: Individual,Donor,34,9465.0,5477.0,5641.0,3185.0,2.0
+Milk: Individual,Donor,35,9440.0,4368.0,5972.0,3980.0,8.0
+Milk: Individual,Donor,36,9770.0,4487.0,5860.0,3642.0,9.0
+Milk: Individual,Donor,37,11536.0,4017.0,4938.0,3271.0,6.0
+Milk: Individual,Donor,38,11022.0,4081.0,5550.0,3109.0,6.0
+Milk: Individual,Donor,39,10560.0,3950.0,6136.0,3119.0,3.0
+Milk: Individual,Acceptor,0,6351.0,3897.0,8538.0,4973.0,12.0
+Milk: Individual,Acceptor,1,6807.0,4883.0,8085.0,3989.0,7.0
+Milk: Individual,Acceptor,2,7519.0,5452.0,7212.0,3582.0,6.0
+Milk: Individual,Acceptor,3,8947.0,4854.0,5283.0,4676.0,11.0
+Milk: Individual,Acceptor,4,7880.0,3941.0,6529.0,5406.0,15.0
+Milk: Individual,Acceptor,5,8786.0,3294.0,7256.0,4425.0,10.0
+Milk: Individual,Acceptor,6,7635.0,4049.0,8327.0,3745.0,15.0
+Milk: Individual,Acceptor,7,8574.0,3699.0,7202.0,4281.0,15.0
+Milk: Individual,Acceptor,8,7797.0,4072.0,7027.0,4863.0,12.0
+Milk: Individual,Acceptor,9,7749.0,4727.0,6356.0,4929.0,10.0
+Milk: Individual,Acceptor,10,7811.0,3807.0,6890.0,5256.0,7.0
+Milk: Individual,Acceptor,11,7821.0,4052.0,7061.0,4825.0,12.0
+Milk: Individual,Acceptor,12,8004.0,4240.0,7001.0,4511.0,15.0
+Milk: Individual,Acceptor,13,7500.0,4424.0,6487.0,5347.0,13.0
+Milk: Individual,Acceptor,14,7439.0,4901.0,6364.0,5056.0,11.0
+Milk: Individual,Acceptor,15,7120.0,5150.0,7007.0,4480.0,14.0
+Milk: Individual,Acceptor,16,8140.0,4226.0,6794.0,4599.0,12.0
+Milk: Individual,Acceptor,17,8276.0,3679.0,7112.0,4693.0,11.0
+Milk: Individual,Acceptor,18,6392.0,6208.0,4846.0,6313.0,12.0
+Milk: Individual,Acceptor,19,10465.0,2850.0,3545.0,6905.0,6.0
+Milk: Individual,Acceptor,20,9603.0,2820.0,7091.0,4254.0,0.0
+Milk: Individual,Acceptor,21,6614.0,3258.0,7814.0,6082.0,0.0
+Milk: Individual,Acceptor,22,6285.0,3194.0,8928.0,5361.0,0.0
+Milk: Individual,Acceptor,23,6809.0,5320.0,7574.0,4065.0,0.0
+Milk: Individual,Acceptor,24,6856.0,4938.0,7974.0,4000.0,0.0
+Milk: Individual,Acceptor,25,7312.0,6017.0,7033.0,3406.0,0.0
+Milk: Individual,Acceptor,26,8199.0,5443.0,5969.0,4157.0,0.0
+Milk: Individual,Acceptor,27,7503.0,4481.0,6755.0,5029.0,0.0
+Milk: Individual,Acceptor,28,9187.0,5490.0,5512.0,3579.0,0.0
+Milk: Individual,Acceptor,29,8606.0,4946.0,5916.0,4300.0,0.0
+Milk: Individual,Acceptor,30,7109.0,4795.0,6888.0,4976.0,0.0
+Milk: Individual,Acceptor,31,7262.0,5079.0,6166.0,5261.0,0.0
+Milk: Individual,Acceptor,32,5991.0,3766.0,8623.0,5388.0,0.0
+Milk: Individual,Acceptor,33,7977.0,3671.0,7294.0,4826.0,0.0
+Milk: Individual,Acceptor,34,7087.0,4736.0,7278.0,4667.0,0.0
+Milk: Individual,Acceptor,35,6454.0,5158.0,7481.0,4675.0,0.0
+Milk: Individual,Acceptor,36,6376.0,4313.0,6480.0,6599.0,0.0
+Milk: Individual,Acceptor,37,6687.0,3989.0,7678.0,5414.0,0.0
+Milk: Individual,Acceptor,38,7358.0,4295.0,7767.0,4346.0,2.0
+Milk: Individual,Acceptor,39,7381.0,3894.0,7590.0,4898.0,5.0
+Milk: Bulk,Donor,0,6722.0,3608.0,3571.0,2889.0,3.0
+Milk: Bulk,Donor,1,6375.0,3207.0,3643.0,3567.0,1.0
+Milk: Bulk,Donor,2,6452.0,2966.0,4381.0,2994.0,0.0
+Milk: Bulk,Donor,3,5913.0,3181.0,4076.0,3623.0,0.0
+Milk: Bulk,Donor,4,6926.0,3696.0,3089.0,3082.0,0.0
+Milk: Bulk,Donor,5,5568.0,4709.0,3578.0,2938.0,0.0
+Milk: Bulk,Donor,6,6354.0,4019.0,3331.0,3089.0,0.0
+Milk: Bulk,Donor,7,6385.0,4106.0,3704.0,2598.0,0.0
+Milk: Bulk,Donor,8,5980.0,3639.0,3891.0,3283.0,0.0
+Milk: Bulk,Donor,9,7513.0,3475.0,3446.0,2359.0,0.0
+Milk: Bulk,Donor,10,6473.0,4350.0,3397.0,2573.0,0.0
+Milk: Bulk,Donor,11,6939.0,4051.0,2955.0,2848.0,0.0
+Milk: Bulk,Donor,12,6748.0,3951.0,2897.0,3197.0,0.0
+Milk: Bulk,Donor,13,7096.0,2428.0,4395.0,2874.0,0.0
+Milk: Bulk,Donor,14,6565.0,3140.0,4578.0,2510.0,0.0
+Milk: Bulk,Donor,15,6093.0,3671.0,4553.0,2476.0,0.0
+Milk: Bulk,Donor,16,7314.0,4174.0,3358.0,1947.0,0.0
+Milk: Bulk,Donor,17,7758.0,3640.0,3178.0,2217.0,0.0
+Milk: Bulk,Donor,18,5880.0,3950.0,2898.0,4065.0,0.0
+Milk: Bulk,Donor,19,6902.0,2080.0,2565.0,5246.0,0.0
+Milk: Bulk,Donor,20,7668.0,2213.0,4445.0,2454.0,13.0
+Milk: Bulk,Donor,21,6970.0,2702.0,3427.0,3686.0,8.0
+Milk: Bulk,Donor,22,6429.0,3292.0,3543.0,3523.0,6.0
+Milk: Bulk,Donor,23,7402.0,3187.0,3877.0,2321.0,6.0
+Milk: Bulk,Donor,24,7078.0,2328.0,4024.0,3354.0,9.0
+Milk: Bulk,Donor,25,6190.0,3441.0,4401.0,2750.0,11.0
+Milk: Bulk,Donor,26,7854.0,3389.0,3247.0,2301.0,2.0
+Milk: Bulk,Donor,27,7975.0,2906.0,3157.0,2742.0,13.0
+Milk: Bulk,Donor,28,5624.0,3471.0,4393.0,3292.0,13.0
+Milk: Bulk,Donor,29,6505.0,3101.0,4450.0,2729.0,8.0
+Milk: Bulk,Donor,30,7688.0,2880.0,3162.0,3060.0,3.0
+Milk: Bulk,Donor,31,6300.0,3702.0,3886.0,2900.0,5.0
+Milk: Bulk,Donor,32,5536.0,4666.0,3832.0,2740.0,18.0
+Milk: Bulk,Donor,33,6540.0,4832.0,3399.0,2005.0,16.0
+Milk: Bulk,Donor,34,6590.0,4050.0,3844.0,2296.0,12.0
+Milk: Bulk,Donor,35,6616.0,3006.0,4341.0,2819.0,10.0
+Milk: Bulk,Donor,36,6954.0,3070.0,4086.0,2672.0,10.0
+Milk: Bulk,Donor,37,8251.0,2887.0,3305.0,2343.0,6.0
+Milk: Bulk,Donor,38,7707.0,3096.0,3767.0,2218.0,4.0
+Milk: Bulk,Donor,39,7745.0,2668.0,4065.0,2309.0,5.0
+Milk: Bulk,Acceptor,0,4518.0,2817.0,5721.0,3732.0,5.0
+Milk: Bulk,Acceptor,1,4853.0,3557.0,5653.0,2722.0,8.0
+Milk: Bulk,Acceptor,2,5360.0,4025.0,4786.0,2620.0,2.0
+Milk: Bulk,Acceptor,3,6182.0,3428.0,3721.0,3452.0,10.0
+Milk: Bulk,Acceptor,4,5459.0,2787.0,4607.0,3933.0,7.0
+Milk: Bulk,Acceptor,5,5921.0,2339.0,5387.0,3141.0,5.0
+Milk: Bulk,Acceptor,6,5239.0,2879.0,6005.0,2658.0,12.0
+Milk: Bulk,Acceptor,7,6031.0,2685.0,4807.0,3256.0,14.0
+Milk: Bulk,Acceptor,8,5484.0,2973.0,4753.0,3571.0,12.0
+Milk: Bulk,Acceptor,9,5295.0,3471.0,4355.0,3657.0,15.0
+Milk: Bulk,Acceptor,10,5563.0,2786.0,4852.0,3588.0,4.0
+Milk: Bulk,Acceptor,11,5463.0,2798.0,5003.0,3528.0,1.0
+Milk: Bulk,Acceptor,12,5437.0,2957.0,4955.0,3441.0,3.0
+Milk: Bulk,Acceptor,13,5085.0,3098.0,4710.0,3896.0,4.0
+Milk: Bulk,Acceptor,14,5300.0,3334.0,4509.0,3644.0,6.0
+Milk: Bulk,Acceptor,15,5024.0,3565.0,4969.0,3227.0,8.0
+Milk: Bulk,Acceptor,16,5800.0,2990.0,4807.0,3189.0,7.0
+Milk: Bulk,Acceptor,17,6066.0,2426.0,5069.0,3229.0,3.0
+Milk: Bulk,Acceptor,18,4555.0,4449.0,3458.0,4313.0,18.0
+Milk: Bulk,Acceptor,19,6873.0,1996.0,2695.0,5224.0,5.0
+Milk: Bulk,Acceptor,20,6712.0,1983.0,5248.0,2849.0,0.0
+Milk: Bulk,Acceptor,21,4593.0,2446.0,5322.0,4431.0,0.0
+Milk: Bulk,Acceptor,22,4384.0,2444.0,6144.0,3820.0,0.0
+Milk: Bulk,Acceptor,23,4925.0,3846.0,5088.0,2933.0,0.0
+Milk: Bulk,Acceptor,24,4999.0,3426.0,5410.0,2957.0,0.0
+Milk: Bulk,Acceptor,25,5321.0,4028.0,4970.0,2473.0,0.0
+Milk: Bulk,Acceptor,26,5909.0,3672.0,4172.0,3039.0,0.0
+Milk: Bulk,Acceptor,27,5150.0,3256.0,4623.0,3763.0,0.0
+Milk: Bulk,Acceptor,28,6702.0,3742.0,3834.0,2514.0,0.0
+Milk: Bulk,Acceptor,29,6062.0,3528.0,4188.0,3014.0,0.0
+Milk: Bulk,Acceptor,30,4996.0,3294.0,4710.0,3792.0,0.0
+Milk: Bulk,Acceptor,31,5384.0,3395.0,4436.0,3577.0,0.0
+Milk: Bulk,Acceptor,32,4478.0,2611.0,5959.0,3744.0,0.0
+Milk: Bulk,Acceptor,33,5644.0,2643.0,5162.0,3343.0,0.0
+Milk: Bulk,Acceptor,34,5206.0,3476.0,5029.0,3081.0,0.0
+Milk: Bulk,Acceptor,35,4580.0,3855.0,5058.0,3299.0,0.0
+Milk: Bulk,Acceptor,36,4466.0,3032.0,4339.0,4955.0,0.0
+Milk: Bulk,Acceptor,37,4749.0,2899.0,5257.0,3887.0,0.0
+Milk: Bulk,Acceptor,38,5233.0,3158.0,5352.0,3049.0,0.0
+Milk: Bulk,Acceptor,39,5196.0,2742.0,5261.0,3579.0,14.0
+Landfowl: Turkeys,Donor,0,3497.0,1756.0,2232.0,1076.0,5.0
+Landfowl: Turkeys,Donor,1,3840.0,1858.0,1587.0,1281.0,0.0
+Landfowl: Turkeys,Donor,2,3633.0,1523.0,1886.0,1524.0,0.0
+Landfowl: Turkeys,Donor,3,3597.0,1540.0,1926.0,1503.0,0.0
+Landfowl: Turkeys,Donor,4,4116.0,1765.0,1555.0,1130.0,0.0
+Landfowl: Turkeys,Donor,5,3214.0,2205.0,1778.0,1369.0,0.0
+Landfowl: Turkeys,Donor,6,2847.0,1874.0,2168.0,1677.0,0.0
+Landfowl: Turkeys,Donor,7,2842.0,1960.0,2478.0,1286.0,0.0
+Landfowl: Turkeys,Donor,8,3412.0,1487.0,2245.0,1422.0,0.0
+Landfowl: Turkeys,Donor,9,3895.0,1730.0,1690.0,1251.0,0.0
+Landfowl: Turkeys,Donor,10,3727.0,1707.0,1719.0,1413.0,0.0
+Landfowl: Turkeys,Donor,11,3712.0,1767.0,1791.0,1296.0,0.0
+Landfowl: Turkeys,Donor,12,3033.0,1818.0,1934.0,1781.0,0.0
+Landfowl: Turkeys,Donor,13,3423.0,1399.0,2152.0,1592.0,0.0
+Landfowl: Turkeys,Donor,14,3623.0,1615.0,1918.0,1410.0,0.0
+Landfowl: Turkeys,Donor,15,3217.0,1654.0,2018.0,1677.0,0.0
+Landfowl: Turkeys,Donor,16,3203.0,2204.0,1875.0,1284.0,0.0
+Landfowl: Turkeys,Donor,17,4062.0,1960.0,1435.0,1109.0,0.0
+Landfowl: Turkeys,Donor,18,3409.0,1476.0,1335.0,2346.0,0.0
+Landfowl: Turkeys,Donor,19,1597.0,614.0,2971.0,3384.0,0.0
+Landfowl: Turkeys,Donor,20,3065.0,850.0,3801.0,850.0,0.0
+Landfowl: Turkeys,Donor,21,4400.0,1404.0,1620.0,1141.0,1.0
+Landfowl: Turkeys,Donor,22,4028.0,1702.0,1394.0,1442.0,0.0
+Landfowl: Turkeys,Donor,23,3561.0,1838.0,1965.0,1202.0,0.0
+Landfowl: Turkeys,Donor,24,3020.0,1311.0,2385.0,1850.0,0.0
+Landfowl: Turkeys,Donor,25,3059.0,1554.0,2504.0,1449.0,0.0
+Landfowl: Turkeys,Donor,26,4043.0,1119.0,2131.0,1272.0,1.0
+Landfowl: Turkeys,Donor,27,3554.0,1467.0,1728.0,1817.0,0.0
+Landfowl: Turkeys,Donor,28,3048.0,1619.0,1993.0,1906.0,0.0
+Landfowl: Turkeys,Donor,29,3386.0,1648.0,2373.0,1157.0,2.0
+Landfowl: Turkeys,Donor,30,4109.0,1426.0,1460.0,1571.0,0.0
+Landfowl: Turkeys,Donor,31,3326.0,1651.0,1881.0,1708.0,0.0
+Landfowl: Turkeys,Donor,32,2789.0,1991.0,2468.0,1318.0,0.0
+Landfowl: Turkeys,Donor,33,3670.0,1836.0,2039.0,1021.0,0.0
+Landfowl: Turkeys,Donor,34,4041.0,1714.0,1717.0,1092.0,2.0
+Landfowl: Turkeys,Donor,35,3547.0,1101.0,2298.0,1619.0,1.0
+Landfowl: Turkeys,Donor,36,3100.0,1524.0,2352.0,1590.0,0.0
+Landfowl: Turkeys,Donor,37,3283.0,1964.0,2042.0,1275.0,2.0
+Landfowl: Turkeys,Donor,38,4033.0,1594.0,1711.0,1228.0,0.0
+Landfowl: Turkeys,Donor,39,4221.0,1252.0,1693.0,1400.0,0.0
+Landfowl: Turkeys,Acceptor,0,2668.0,1664.0,2418.0,1816.0,0.0
+Landfowl: Turkeys,Acceptor,1,2854.0,1900.0,2075.0,1737.0,0.0
+Landfowl: Turkeys,Acceptor,2,3129.0,1705.0,2105.0,1627.0,0.0
+Landfowl: Turkeys,Acceptor,3,2867.0,1921.0,2075.0,1703.0,0.0
+Landfowl: Turkeys,Acceptor,4,2737.0,1539.0,2579.0,1711.0,0.0
+Landfowl: Turkeys,Acceptor,5,2554.0,1370.0,3170.0,1472.0,0.0
+Landfowl: Turkeys,Acceptor,6,2460.0,1589.0,2888.0,1628.0,1.0
+Landfowl: Turkeys,Acceptor,7,2862.0,1535.0,2511.0,1658.0,0.0
+Landfowl: Turkeys,Acceptor,8,2737.0,1679.0,2416.0,1734.0,0.0
+Landfowl: Turkeys,Acceptor,9,2780.0,1523.0,2183.0,2078.0,2.0
+Landfowl: Turkeys,Acceptor,10,2316.0,1798.0,2462.0,1990.0,0.0
+Landfowl: Turkeys,Acceptor,11,2531.0,1468.0,3088.0,1479.0,0.0
+Landfowl: Turkeys,Acceptor,12,2760.0,1653.0,2472.0,1681.0,0.0
+Landfowl: Turkeys,Acceptor,13,1963.0,1915.0,2787.0,1900.0,1.0
+Landfowl: Turkeys,Acceptor,14,2799.0,1695.0,2070.0,2002.0,0.0
+Landfowl: Turkeys,Acceptor,15,2756.0,2011.0,2184.0,1615.0,0.0
+Landfowl: Turkeys,Acceptor,16,3002.0,1430.0,2022.0,2112.0,0.0
+Landfowl: Turkeys,Acceptor,17,2824.0,1137.0,2538.0,2067.0,0.0
+Landfowl: Turkeys,Acceptor,18,2251.0,1529.0,2375.0,2411.0,0.0
+Landfowl: Turkeys,Acceptor,19,1547.0,559.0,3019.0,3441.0,0.0
+Landfowl: Turkeys,Acceptor,20,2299.0,1176.0,3987.0,1103.0,0.0
+Landfowl: Turkeys,Acceptor,21,2418.0,1624.0,2663.0,1860.0,0.0
+Landfowl: Turkeys,Acceptor,22,2417.0,1684.0,2449.0,2015.0,0.0
+Landfowl: Turkeys,Acceptor,23,2580.0,2148.0,2246.0,1591.0,0.0
+Landfowl: Turkeys,Acceptor,24,2856.0,1258.0,2447.0,2004.0,0.0
+Landfowl: Turkeys,Acceptor,25,3094.0,1379.0,2552.0,1540.0,0.0
+Landfowl: Turkeys,Acceptor,26,2931.0,1259.0,2946.0,1429.0,0.0
+Landfowl: Turkeys,Acceptor,27,2494.0,1645.0,2890.0,1536.0,0.0
+Landfowl: Turkeys,Acceptor,28,3342.0,1583.0,2140.0,1500.0,0.0
+Landfowl: Turkeys,Acceptor,29,2421.0,1655.0,2725.0,1764.0,0.0
+Landfowl: Turkeys,Acceptor,30,2694.0,1474.0,2583.0,1814.0,0.0
+Landfowl: Turkeys,Acceptor,31,3024.0,1272.0,2360.0,1909.0,0.0
+Landfowl: Turkeys,Acceptor,32,2376.0,1368.0,2876.0,1945.0,0.0
+Landfowl: Turkeys,Acceptor,33,2454.0,1548.0,2474.0,2089.0,0.0
+Landfowl: Turkeys,Acceptor,34,2589.0,1746.0,2643.0,1587.0,0.0
+Landfowl: Turkeys,Acceptor,35,2468.0,1709.0,2796.0,1592.0,0.0
+Landfowl: Turkeys,Acceptor,36,2463.0,1433.0,2497.0,2172.0,0.0
+Landfowl: Turkeys,Acceptor,37,2754.0,1855.0,2421.0,1535.0,0.0
+Landfowl: Turkeys,Acceptor,38,3375.0,1133.0,2245.0,1812.0,0.0
+Landfowl: Turkeys,Acceptor,39,2920.0,836.0,2724.0,2085.0,0.0
+Landfowl: Chickens,Donor,0,7204.0,3784.0,3852.0,2602.0,0.0
+Landfowl: Chickens,Donor,1,6708.0,3577.0,3524.0,3633.0,0.0
+Landfowl: Chickens,Donor,2,6423.0,3114.0,4466.0,3439.0,0.0
+Landfowl: Chickens,Donor,3,5958.0,2956.0,4950.0,3578.0,0.0
+Landfowl: Chickens,Donor,4,6988.0,3276.0,3661.0,3517.0,0.0
+Landfowl: Chickens,Donor,5,6486.0,3816.0,3811.0,3329.0,0.0
+Landfowl: Chickens,Donor,6,5786.0,3666.0,4875.0,3115.0,0.0
+Landfowl: Chickens,Donor,7,6670.0,3799.0,4327.0,2646.0,0.0
+Landfowl: Chickens,Donor,8,6251.0,3705.0,4037.0,3449.0,0.0
+Landfowl: Chickens,Donor,9,7209.0,3800.0,3890.0,2543.0,0.0
+Landfowl: Chickens,Donor,10,7001.0,4083.0,3960.0,2398.0,0.0
+Landfowl: Chickens,Donor,11,7011.0,4297.0,3340.0,2794.0,0.0
+Landfowl: Chickens,Donor,12,7145.0,4017.0,3095.0,3185.0,0.0
+Landfowl: Chickens,Donor,13,7262.0,2291.0,4293.0,3596.0,0.0
+Landfowl: Chickens,Donor,14,6559.0,2962.0,4829.0,3092.0,0.0
+Landfowl: Chickens,Donor,15,5903.0,3513.0,5303.0,2723.0,0.0
+Landfowl: Chickens,Donor,16,6762.0,4290.0,4116.0,2274.0,0.0
+Landfowl: Chickens,Donor,17,7352.0,3838.0,4001.0,2251.0,0.0
+Landfowl: Chickens,Donor,18,7238.0,2929.0,3768.0,3507.0,0.0
+Landfowl: Chickens,Donor,19,6221.0,2072.0,2673.0,6476.0,0.0
+Landfowl: Chickens,Donor,20,8703.0,1988.0,4454.0,2292.0,4.0
+Landfowl: Chickens,Donor,21,7979.0,3208.0,2820.0,3430.0,4.0
+Landfowl: Chickens,Donor,22,6785.0,4056.0,3097.0,3501.0,2.0
+Landfowl: Chickens,Donor,23,6831.0,4586.0,3966.0,2055.0,3.0
+Landfowl: Chickens,Donor,24,7782.0,2898.0,4144.0,2612.0,5.0
+Landfowl: Chickens,Donor,25,7301.0,3116.0,4246.0,2775.0,3.0
+Landfowl: Chickens,Donor,26,7654.0,3261.0,3723.0,2799.0,4.0
+Landfowl: Chickens,Donor,27,7990.0,2850.0,3642.0,2958.0,1.0
+Landfowl: Chickens,Donor,28,6243.0,2869.0,4852.0,3476.0,1.0
+Landfowl: Chickens,Donor,29,6281.0,3151.0,5206.0,2796.0,7.0
+Landfowl: Chickens,Donor,30,7966.0,2887.0,3334.0,3249.0,5.0
+Landfowl: Chickens,Donor,31,6975.0,3908.0,3405.0,3150.0,3.0
+Landfowl: Chickens,Donor,32,6231.0,4886.0,3685.0,2637.0,2.0
+Landfowl: Chickens,Donor,33,7312.0,4279.0,3567.0,2282.0,1.0
+Landfowl: Chickens,Donor,34,6848.0,4400.0,3663.0,2527.0,3.0
+Landfowl: Chickens,Donor,35,7052.0,3084.0,4355.0,2949.0,1.0
+Landfowl: Chickens,Donor,36,6698.0,3592.0,4075.0,3074.0,2.0
+Landfowl: Chickens,Donor,37,7709.0,3601.0,3342.0,2787.0,2.0
+Landfowl: Chickens,Donor,38,8020.0,3208.0,3871.0,2341.0,1.0
+Landfowl: Chickens,Donor,39,7518.0,2743.0,4827.0,2351.0,2.0
+Landfowl: Chickens,Acceptor,0,4926.0,3476.0,5344.0,3693.0,3.0
+Landfowl: Chickens,Acceptor,1,5383.0,3578.0,5114.0,3360.0,7.0
+Landfowl: Chickens,Acceptor,2,5857.0,3206.0,4932.0,3446.0,1.0
+Landfowl: Chickens,Acceptor,3,5429.0,3888.0,4434.0,3689.0,2.0
+Landfowl: Chickens,Acceptor,4,5393.0,3664.0,4306.0,4078.0,1.0
+Landfowl: Chickens,Acceptor,5,5860.0,3457.0,4872.0,3251.0,2.0
+Landfowl: Chickens,Acceptor,6,5672.0,3650.0,4856.0,3263.0,1.0
+Landfowl: Chickens,Acceptor,7,5490.0,3471.0,4946.0,3534.0,1.0
+Landfowl: Chickens,Acceptor,8,5156.0,3556.0,5194.0,3535.0,1.0
+Landfowl: Chickens,Acceptor,9,5482.0,3273.0,4910.0,3776.0,1.0
+Landfowl: Chickens,Acceptor,10,4663.0,3661.0,5105.0,4011.0,2.0
+Landfowl: Chickens,Acceptor,11,5185.0,3404.0,4995.0,3851.0,7.0
+Landfowl: Chickens,Acceptor,12,6086.0,3641.0,4596.0,3116.0,3.0
+Landfowl: Chickens,Acceptor,13,5114.0,3140.0,4673.0,4514.0,1.0
+Landfowl: Chickens,Acceptor,14,5411.0,3255.0,4597.0,4175.0,4.0
+Landfowl: Chickens,Acceptor,15,5271.0,3605.0,5194.0,3367.0,5.0
+Landfowl: Chickens,Acceptor,16,5980.0,2817.0,4789.0,3855.0,1.0
+Landfowl: Chickens,Acceptor,17,5583.0,2681.0,5132.0,4044.0,2.0
+Landfowl: Chickens,Acceptor,18,4820.0,3356.0,4329.0,4931.0,6.0
+Landfowl: Chickens,Acceptor,19,6110.0,1879.0,2965.0,6481.0,7.0
+Landfowl: Chickens,Acceptor,20,6975.0,2577.0,5004.0,2886.0,0.0
+Landfowl: Chickens,Acceptor,21,5583.0,3371.0,4475.0,4013.0,0.0
+Landfowl: Chickens,Acceptor,22,5064.0,2770.0,5367.0,4241.0,0.0
+Landfowl: Chickens,Acceptor,23,4953.0,4052.0,5223.0,3214.0,0.0
+Landfowl: Chickens,Acceptor,24,4968.0,3530.0,5619.0,3325.0,0.0
+Landfowl: Chickens,Acceptor,25,5743.0,3503.0,5366.0,2830.0,0.0
+Landfowl: Chickens,Acceptor,26,5886.0,3541.0,4916.0,3099.0,0.0
+Landfowl: Chickens,Acceptor,27,5201.0,3186.0,5509.0,3546.0,0.0
+Landfowl: Chickens,Acceptor,28,6462.0,3350.0,4443.0,3187.0,0.0
+Landfowl: Chickens,Acceptor,29,5137.0,4011.0,4623.0,3671.0,0.0
+Landfowl: Chickens,Acceptor,30,4745.0,3795.0,5145.0,3757.0,0.0
+Landfowl: Chickens,Acceptor,31,5349.0,3624.0,4489.0,3980.0,0.0
+Landfowl: Chickens,Acceptor,32,4327.0,3745.0,5694.0,3676.0,0.0
+Landfowl: Chickens,Acceptor,33,5212.0,3562.0,5334.0,3334.0,0.0
+Landfowl: Chickens,Acceptor,34,5955.0,3616.0,4494.0,3377.0,0.0
+Landfowl: Chickens,Acceptor,35,5305.0,3647.0,5210.0,3280.0,0.0
+Landfowl: Chickens,Acceptor,36,5027.0,3045.0,4937.0,4433.0,0.0
+Landfowl: Chickens,Acceptor,37,5774.0,2924.0,5022.0,3722.0,0.0
+Landfowl: Chickens,Acceptor,38,5448.0,2620.0,5907.0,3467.0,0.0
+Landfowl: Chickens,Acceptor,39,4725.0,2553.0,6482.0,3682.0,0.0
+Landfowl: Other,Donor,0,3.0,0.0,3.0,0.0,0.0
+Landfowl: Other,Donor,1,3.0,0.0,0.0,3.0,0.0
+Landfowl: Other,Donor,2,2.0,1.0,2.0,1.0,0.0
+Landfowl: Other,Donor,3,4.0,0.0,2.0,0.0,0.0
+Landfowl: Other,Donor,4,2.0,1.0,2.0,1.0,0.0
+Landfowl: Other,Donor,5,3.0,1.0,1.0,1.0,0.0
+Landfowl: Other,Donor,6,3.0,0.0,1.0,2.0,0.0
+Landfowl: Other,Donor,7,2.0,1.0,3.0,0.0,0.0
+Landfowl: Other,Donor,8,2.0,1.0,1.0,2.0,0.0
+Landfowl: Other,Donor,9,2.0,2.0,2.0,0.0,0.0
+Landfowl: Other,Donor,10,3.0,2.0,0.0,1.0,0.0
+Landfowl: Other,Donor,11,1.0,2.0,1.0,2.0,0.0
+Landfowl: Other,Donor,12,2.0,2.0,2.0,0.0,0.0
+Landfowl: Other,Donor,13,2.0,1.0,0.0,3.0,0.0
+Landfowl: Other,Donor,14,2.0,1.0,2.0,1.0,0.0
+Landfowl: Other,Donor,15,2.0,0.0,4.0,0.0,0.0
+Landfowl: Other,Donor,16,0.0,2.0,3.0,1.0,0.0
+Landfowl: Other,Donor,17,4.0,1.0,0.0,1.0,0.0
+Landfowl: Other,Donor,18,2.0,1.0,1.0,2.0,0.0
+Landfowl: Other,Donor,19,1.0,2.0,0.0,3.0,0.0
+Landfowl: Other,Donor,20,2.0,2.0,2.0,0.0,0.0
+Landfowl: Other,Donor,21,4.0,0.0,1.0,1.0,0.0
+Landfowl: Other,Donor,22,3.0,3.0,0.0,0.0,0.0
+Landfowl: Other,Donor,23,2.0,1.0,0.0,3.0,0.0
+Landfowl: Other,Donor,24,1.0,3.0,0.0,2.0,0.0
+Landfowl: Other,Donor,25,2.0,0.0,2.0,2.0,0.0
+Landfowl: Other,Donor,26,1.0,2.0,1.0,2.0,0.0
+Landfowl: Other,Donor,27,1.0,1.0,2.0,2.0,0.0
+Landfowl: Other,Donor,28,0.0,1.0,4.0,1.0,0.0
+Landfowl: Other,Donor,29,2.0,1.0,3.0,0.0,0.0
+Landfowl: Other,Donor,30,5.0,0.0,1.0,0.0,0.0
+Landfowl: Other,Donor,31,2.0,0.0,2.0,2.0,0.0
+Landfowl: Other,Donor,32,1.0,2.0,1.0,2.0,0.0
+Landfowl: Other,Donor,33,3.0,1.0,2.0,0.0,0.0
+Landfowl: Other,Donor,34,2.0,1.0,1.0,2.0,0.0
+Landfowl: Other,Donor,35,4.0,0.0,2.0,0.0,0.0
+Landfowl: Other,Donor,36,2.0,1.0,2.0,1.0,0.0
+Landfowl: Other,Donor,37,1.0,5.0,0.0,0.0,0.0
+Landfowl: Other,Donor,38,4.0,0.0,1.0,1.0,0.0
+Landfowl: Other,Donor,39,2.0,2.0,2.0,0.0,0.0
+Landfowl: Other,Acceptor,0,2.0,0.0,3.0,1.0,0.0
+Landfowl: Other,Acceptor,1,2.0,2.0,1.0,1.0,0.0
+Landfowl: Other,Acceptor,2,2.0,2.0,1.0,1.0,0.0
+Landfowl: Other,Acceptor,3,2.0,0.0,2.0,2.0,0.0
+Landfowl: Other,Acceptor,4,4.0,1.0,0.0,1.0,0.0
+Landfowl: Other,Acceptor,5,2.0,1.0,2.0,1.0,0.0
+Landfowl: Other,Acceptor,6,2.0,2.0,1.0,1.0,0.0
+Landfowl: Other,Acceptor,7,2.0,0.0,2.0,2.0,0.0
+Landfowl: Other,Acceptor,8,0.0,1.0,4.0,1.0,0.0
+Landfowl: Other,Acceptor,9,5.0,0.0,0.0,1.0,0.0
+Landfowl: Other,Acceptor,10,2.0,2.0,2.0,0.0,0.0
+Landfowl: Other,Acceptor,11,3.0,2.0,0.0,1.0,0.0
+Landfowl: Other,Acceptor,12,4.0,0.0,2.0,0.0,0.0
+Landfowl: Other,Acceptor,13,3.0,0.0,2.0,1.0,0.0
+Landfowl: Other,Acceptor,14,2.0,1.0,1.0,2.0,0.0
+Landfowl: Other,Acceptor,15,2.0,0.0,3.0,1.0,0.0
+Landfowl: Other,Acceptor,16,3.0,1.0,1.0,1.0,0.0
+Landfowl: Other,Acceptor,17,0.0,1.0,2.0,3.0,0.0
+Landfowl: Other,Acceptor,18,1.0,0.0,3.0,2.0,0.0
+Landfowl: Other,Acceptor,19,1.0,2.0,0.0,3.0,0.0
+Landfowl: Other,Acceptor,20,2.0,1.0,2.0,1.0,0.0
+Landfowl: Other,Acceptor,21,3.0,1.0,1.0,1.0,0.0
+Landfowl: Other,Acceptor,22,1.0,2.0,2.0,1.0,0.0
+Landfowl: Other,Acceptor,23,2.0,2.0,1.0,1.0,0.0
+Landfowl: Other,Acceptor,24,2.0,1.0,3.0,0.0,0.0
+Landfowl: Other,Acceptor,25,3.0,1.0,2.0,0.0,0.0
+Landfowl: Other,Acceptor,26,3.0,0.0,2.0,1.0,0.0
+Landfowl: Other,Acceptor,27,2.0,1.0,1.0,2.0,0.0
+Landfowl: Other,Acceptor,28,3.0,1.0,1.0,1.0,0.0
+Landfowl: Other,Acceptor,29,1.0,1.0,3.0,1.0,0.0
+Landfowl: Other,Acceptor,30,1.0,1.0,2.0,2.0,0.0
+Landfowl: Other,Acceptor,31,1.0,0.0,4.0,1.0,0.0
+Landfowl: Other,Acceptor,32,2.0,1.0,3.0,0.0,0.0
+Landfowl: Other,Acceptor,33,3.0,0.0,3.0,0.0,0.0
+Landfowl: Other,Acceptor,34,1.0,4.0,0.0,1.0,0.0
+Landfowl: Other,Acceptor,35,3.0,0.0,1.0,2.0,0.0
+Landfowl: Other,Acceptor,36,3.0,0.0,1.0,2.0,0.0
+Landfowl: Other,Acceptor,37,1.0,1.0,3.0,1.0,0.0
+Landfowl: Other,Acceptor,38,3.0,0.0,1.0,2.0,0.0
+Landfowl: Other,Acceptor,39,3.0,1.0,2.0,0.0,0.0
+Cats,Donor,0,4115.0,2124.0,2239.0,1666.0,0.0
+Cats,Donor,1,4101.0,2000.0,2110.0,1933.0,0.0
+Cats,Donor,2,3716.0,2074.0,2398.0,1956.0,0.0
+Cats,Donor,3,3644.0,2049.0,2590.0,1861.0,0.0
+Cats,Donor,4,3552.0,2200.0,2434.0,1958.0,0.0
+Cats,Donor,5,3612.0,2466.0,2371.0,1695.0,0.0
+Cats,Donor,6,3928.0,2273.0,2298.0,1645.0,0.0
+Cats,Donor,7,3999.0,2169.0,2222.0,1754.0,0.0
+Cats,Donor,8,3846.0,2188.0,2223.0,1887.0,0.0
+Cats,Donor,9,4012.0,2063.0,2384.0,1685.0,0.0
+Cats,Donor,10,3766.0,2313.0,2434.0,1631.0,0.0
+Cats,Donor,11,3793.0,2316.0,2301.0,1734.0,0.0
+Cats,Donor,12,4064.0,2459.0,2180.0,1441.0,0.0
+Cats,Donor,13,4240.0,1786.0,2291.0,1827.0,0.0
+Cats,Donor,14,4090.0,1752.0,2580.0,1722.0,0.0
+Cats,Donor,15,4035.0,1909.0,2714.0,1486.0,0.0
+Cats,Donor,16,4186.0,1749.0,2558.0,1651.0,0.0
+Cats,Donor,17,4291.0,1840.0,2556.0,1457.0,0.0
+Cats,Donor,18,4603.0,1825.0,2044.0,1672.0,0.0
+Cats,Donor,19,4403.0,1639.0,1233.0,2869.0,0.0
+Cats,Donor,20,4647.0,1577.0,2140.0,1779.0,1.0
+Cats,Donor,21,4172.0,1901.0,2233.0,1838.0,0.0
+Cats,Donor,22,3916.0,2171.0,2173.0,1884.0,0.0
+Cats,Donor,23,4029.0,2182.0,2517.0,1416.0,0.0
+Cats,Donor,24,4344.0,1750.0,2381.0,1669.0,0.0
+Cats,Donor,25,4274.0,2037.0,2044.0,1789.0,0.0
+Cats,Donor,26,4434.0,1955.0,2075.0,1679.0,1.0
+Cats,Donor,27,4295.0,1702.0,2275.0,1872.0,0.0
+Cats,Donor,28,3788.0,1976.0,2623.0,1757.0,0.0
+Cats,Donor,29,3682.0,2097.0,2652.0,1713.0,0.0
+Cats,Donor,30,4213.0,2137.0,2200.0,1594.0,0.0
+Cats,Donor,31,3926.0,2272.0,2273.0,1672.0,1.0
+Cats,Donor,32,3649.0,2499.0,2156.0,1840.0,0.0
+Cats,Donor,33,3833.0,2577.0,2190.0,1544.0,0.0
+Cats,Donor,34,3879.0,2271.0,2304.0,1690.0,0.0
+Cats,Donor,35,4241.0,1901.0,2388.0,1614.0,0.0
+Cats,Donor,36,4254.0,1860.0,2486.0,1544.0,0.0
+Cats,Donor,37,4415.0,1902.0,2298.0,1529.0,0.0
+Cats,Donor,38,4737.0,1831.0,2202.0,1374.0,0.0
+Cats,Donor,39,4242.0,1873.0,2591.0,1438.0,0.0
+Cats,Acceptor,0,2733.0,1929.0,3142.0,2340.0,0.0
+Cats,Acceptor,1,2865.0,2167.0,3078.0,2033.0,1.0
+Cats,Acceptor,2,2997.0,2051.0,3048.0,2048.0,0.0
+Cats,Acceptor,3,3102.0,2261.0,2769.0,2011.0,1.0
+Cats,Acceptor,4,3068.0,1969.0,2655.0,2451.0,1.0
+Cats,Acceptor,5,3107.0,1835.0,3001.0,2201.0,0.0
+Cats,Acceptor,6,3117.0,2005.0,3028.0,1994.0,0.0
+Cats,Acceptor,7,3157.0,1822.0,2972.0,2193.0,0.0
+Cats,Acceptor,8,3010.0,1974.0,3031.0,2128.0,1.0
+Cats,Acceptor,9,3021.0,1788.0,2913.0,2422.0,0.0
+Cats,Acceptor,10,2977.0,1849.0,2895.0,2423.0,0.0
+Cats,Acceptor,11,3251.0,1864.0,2904.0,2125.0,0.0
+Cats,Acceptor,12,3527.0,1977.0,2672.0,1968.0,0.0
+Cats,Acceptor,13,3177.0,1875.0,2772.0,2320.0,0.0
+Cats,Acceptor,14,3251.0,1790.0,2784.0,2318.0,1.0
+Cats,Acceptor,15,2920.0,1892.0,3182.0,2149.0,1.0
+Cats,Acceptor,16,3349.0,1733.0,2947.0,2113.0,2.0
+Cats,Acceptor,17,3338.0,1685.0,2960.0,2161.0,0.0
+Cats,Acceptor,18,3153.0,2153.0,2346.0,2492.0,0.0
+Cats,Acceptor,19,4012.0,1503.0,1499.0,3129.0,1.0
+Cats,Acceptor,20,3902.0,1645.0,2520.0,2076.0,0.0
+Cats,Acceptor,21,3448.0,1622.0,2957.0,2116.0,0.0
+Cats,Acceptor,22,3160.0,1507.0,3338.0,2138.0,0.0
+Cats,Acceptor,23,2900.0,2132.0,3378.0,1733.0,0.0
+Cats,Acceptor,24,2959.0,1905.0,3384.0,1895.0,0.0
+Cats,Acceptor,25,3272.0,2095.0,2876.0,1900.0,0.0
+Cats,Acceptor,26,3410.0,1886.0,2864.0,1983.0,0.0
+Cats,Acceptor,27,3240.0,1911.0,2860.0,2132.0,0.0
+Cats,Acceptor,28,3517.0,1989.0,2519.0,2118.0,0.0
+Cats,Acceptor,29,3171.0,1966.0,2925.0,2081.0,0.0
+Cats,Acceptor,30,3040.0,1975.0,2969.0,2159.0,0.0
+Cats,Acceptor,31,2933.0,2101.0,2829.0,2280.0,0.0
+Cats,Acceptor,32,2531.0,2149.0,3205.0,2258.0,0.0
+Cats,Acceptor,33,3095.0,2025.0,2778.0,2245.0,0.0
+Cats,Acceptor,34,3223.0,1929.0,2723.0,2268.0,0.0
+Cats,Acceptor,35,3034.0,1903.0,3118.0,2088.0,0.0
+Cats,Acceptor,36,2833.0,1854.0,2891.0,2565.0,0.0
+Cats,Acceptor,37,2833.0,1870.0,3082.0,2358.0,0.0
+Cats,Acceptor,38,2940.0,1808.0,3364.0,2031.0,0.0
+Cats,Acceptor,39,2915.0,1737.0,3477.0,2014.0,0.0
+Waterfowl,Donor,0,103.0,70.0,74.0,33.0,0.0
+Waterfowl,Donor,1,122.0,52.0,53.0,53.0,0.0
+Waterfowl,Donor,2,98.0,62.0,62.0,58.0,0.0
+Waterfowl,Donor,3,129.0,43.0,66.0,42.0,0.0
+Waterfowl,Donor,4,151.0,47.0,49.0,33.0,0.0
+Waterfowl,Donor,5,97.0,49.0,87.0,47.0,0.0
+Waterfowl,Donor,6,100.0,56.0,75.0,49.0,0.0
+Waterfowl,Donor,7,123.0,54.0,68.0,35.0,0.0
+Waterfowl,Donor,8,109.0,66.0,60.0,45.0,0.0
+Waterfowl,Donor,9,105.0,64.0,63.0,48.0,0.0
+Waterfowl,Donor,10,111.0,74.0,61.0,34.0,0.0
+Waterfowl,Donor,11,97.0,79.0,47.0,57.0,0.0
+Waterfowl,Donor,12,94.0,59.0,83.0,44.0,0.0
+Waterfowl,Donor,13,116.0,55.0,63.0,46.0,0.0
+Waterfowl,Donor,14,118.0,46.0,70.0,46.0,0.0
+Waterfowl,Donor,15,87.0,72.0,68.0,53.0,0.0
+Waterfowl,Donor,16,98.0,67.0,58.0,57.0,0.0
+Waterfowl,Donor,17,111.0,63.0,51.0,55.0,0.0
+Waterfowl,Donor,18,87.0,31.0,97.0,65.0,0.0
+Waterfowl,Donor,19,67.0,25.0,131.0,57.0,0.0
+Waterfowl,Donor,20,152.0,57.0,48.0,23.0,0.0
+Waterfowl,Donor,21,135.0,65.0,34.0,46.0,0.0
+Waterfowl,Donor,22,100.0,63.0,55.0,62.0,0.0
+Waterfowl,Donor,23,107.0,61.0,81.0,31.0,0.0
+Waterfowl,Donor,24,125.0,59.0,56.0,40.0,0.0
+Waterfowl,Donor,25,123.0,48.0,56.0,53.0,0.0
+Waterfowl,Donor,26,113.0,58.0,69.0,40.0,0.0
+Waterfowl,Donor,27,91.0,57.0,72.0,60.0,0.0
+Waterfowl,Donor,28,94.0,43.0,95.0,48.0,0.0
+Waterfowl,Donor,29,106.0,50.0,90.0,34.0,0.0
+Waterfowl,Donor,30,120.0,41.0,72.0,47.0,0.0
+Waterfowl,Donor,31,101.0,54.0,57.0,68.0,0.0
+Waterfowl,Donor,32,95.0,45.0,98.0,42.0,0.0
+Waterfowl,Donor,33,145.0,40.0,56.0,39.0,0.0
+Waterfowl,Donor,34,111.0,40.0,63.0,66.0,0.0
+Waterfowl,Donor,35,95.0,54.0,84.0,47.0,0.0
+Waterfowl,Donor,36,86.0,74.0,78.0,42.0,0.0
+Waterfowl,Donor,37,107.0,82.0,61.0,30.0,0.0
+Waterfowl,Donor,38,122.0,51.0,64.0,43.0,0.0
+Waterfowl,Donor,39,111.0,45.0,76.0,48.0,0.0
+Waterfowl,Acceptor,0,82.0,82.0,64.0,52.0,0.0
+Waterfowl,Acceptor,1,94.0,71.0,70.0,45.0,0.0
+Waterfowl,Acceptor,2,75.0,62.0,83.0,60.0,0.0
+Waterfowl,Acceptor,3,81.0,63.0,87.0,49.0,0.0
+Waterfowl,Acceptor,4,87.0,46.0,94.0,53.0,0.0
+Waterfowl,Acceptor,5,82.0,61.0,65.0,72.0,0.0
+Waterfowl,Acceptor,6,75.0,39.0,82.0,84.0,0.0
+Waterfowl,Acceptor,7,72.0,61.0,78.0,69.0,0.0
+Waterfowl,Acceptor,8,84.0,36.0,70.0,90.0,0.0
+Waterfowl,Acceptor,9,63.0,52.0,106.0,59.0,0.0
+Waterfowl,Acceptor,10,71.0,52.0,102.0,55.0,0.0
+Waterfowl,Acceptor,11,85.0,51.0,97.0,47.0,0.0
+Waterfowl,Acceptor,12,85.0,76.0,67.0,52.0,0.0
+Waterfowl,Acceptor,13,92.0,59.0,77.0,52.0,0.0
+Waterfowl,Acceptor,14,126.0,30.0,61.0,63.0,0.0
+Waterfowl,Acceptor,15,105.0,39.0,81.0,55.0,0.0
+Waterfowl,Acceptor,16,77.0,35.0,98.0,70.0,0.0
+Waterfowl,Acceptor,17,92.0,49.0,86.0,53.0,0.0
+Waterfowl,Acceptor,18,70.0,36.0,93.0,81.0,0.0
+Waterfowl,Acceptor,19,69.0,20.0,130.0,61.0,0.0
+Waterfowl,Acceptor,20,105.0,81.0,64.0,30.0,0.0
+Waterfowl,Acceptor,21,84.0,64.0,70.0,62.0,0.0
+Waterfowl,Acceptor,22,114.0,55.0,59.0,52.0,0.0
+Waterfowl,Acceptor,23,106.0,52.0,75.0,47.0,0.0
+Waterfowl,Acceptor,24,89.0,29.0,95.0,67.0,0.0
+Waterfowl,Acceptor,25,77.0,48.0,82.0,73.0,0.0
+Waterfowl,Acceptor,26,71.0,41.0,88.0,80.0,0.0
+Waterfowl,Acceptor,27,106.0,45.0,70.0,59.0,0.0
+Waterfowl,Acceptor,28,82.0,43.0,86.0,69.0,0.0
+Waterfowl,Acceptor,29,81.0,40.0,92.0,67.0,0.0
+Waterfowl,Acceptor,30,73.0,39.0,97.0,71.0,0.0
+Waterfowl,Acceptor,31,73.0,39.0,102.0,66.0,0.0
+Waterfowl,Acceptor,32,68.0,50.0,104.0,58.0,0.0
+Waterfowl,Acceptor,33,75.0,64.0,92.0,49.0,0.0
+Waterfowl,Acceptor,34,86.0,54.0,89.0,51.0,0.0
+Waterfowl,Acceptor,35,76.0,66.0,80.0,58.0,0.0
+Waterfowl,Acceptor,36,97.0,39.0,75.0,69.0,0.0
+Waterfowl,Acceptor,37,99.0,55.0,65.0,61.0,0.0
+Waterfowl,Acceptor,38,95.0,55.0,59.0,71.0,0.0
+Waterfowl,Acceptor,39,74.0,47.0,89.0,70.0,0.0
+Shorebirds,Donor,0,30.0,12.0,19.0,10.0,0.0
+Shorebirds,Donor,1,23.0,19.0,18.0,11.0,0.0
+Shorebirds,Donor,2,30.0,17.0,11.0,13.0,0.0
+Shorebirds,Donor,3,31.0,15.0,15.0,10.0,0.0
+Shorebirds,Donor,4,32.0,11.0,18.0,10.0,0.0
+Shorebirds,Donor,5,26.0,12.0,20.0,13.0,0.0
+Shorebirds,Donor,6,31.0,14.0,12.0,14.0,0.0
+Shorebirds,Donor,7,30.0,15.0,13.0,13.0,0.0
+Shorebirds,Donor,8,27.0,16.0,18.0,10.0,0.0
+Shorebirds,Donor,9,26.0,20.0,11.0,14.0,0.0
+Shorebirds,Donor,10,38.0,16.0,7.0,10.0,0.0
+Shorebirds,Donor,11,22.0,22.0,10.0,17.0,0.0
+Shorebirds,Donor,12,26.0,13.0,13.0,19.0,0.0
+Shorebirds,Donor,13,20.0,26.0,17.0,8.0,0.0
+Shorebirds,Donor,14,37.0,15.0,10.0,9.0,0.0
+Shorebirds,Donor,15,32.0,7.0,19.0,13.0,0.0
+Shorebirds,Donor,16,27.0,14.0,17.0,13.0,0.0
+Shorebirds,Donor,17,29.0,15.0,13.0,14.0,0.0
+Shorebirds,Donor,18,22.0,13.0,21.0,15.0,0.0
+Shorebirds,Donor,19,18.0,13.0,25.0,15.0,0.0
+Shorebirds,Donor,20,35.0,16.0,10.0,10.0,0.0
+Shorebirds,Donor,21,31.0,18.0,9.0,13.0,0.0
+Shorebirds,Donor,22,36.0,12.0,13.0,10.0,0.0
+Shorebirds,Donor,23,21.0,16.0,15.0,19.0,0.0
+Shorebirds,Donor,24,25.0,17.0,19.0,10.0,0.0
+Shorebirds,Donor,25,28.0,16.0,16.0,11.0,0.0
+Shorebirds,Donor,26,37.0,16.0,9.0,9.0,0.0
+Shorebirds,Donor,27,25.0,19.0,12.0,15.0,0.0
+Shorebirds,Donor,28,26.0,8.0,25.0,12.0,0.0
+Shorebirds,Donor,29,31.0,8.0,23.0,9.0,0.0
+Shorebirds,Donor,30,32.0,6.0,17.0,16.0,0.0
+Shorebirds,Donor,31,24.0,18.0,19.0,10.0,0.0
+Shorebirds,Donor,32,16.0,18.0,27.0,10.0,0.0
+Shorebirds,Donor,33,39.0,12.0,13.0,7.0,0.0
+Shorebirds,Donor,34,32.0,10.0,11.0,18.0,0.0
+Shorebirds,Donor,35,28.0,10.0,21.0,12.0,0.0
+Shorebirds,Donor,36,32.0,12.0,17.0,10.0,0.0
+Shorebirds,Donor,37,35.0,14.0,16.0,6.0,0.0
+Shorebirds,Donor,38,30.0,12.0,11.0,18.0,0.0
+Shorebirds,Donor,39,30.0,10.0,20.0,11.0,0.0
+Shorebirds,Acceptor,0,16.0,14.0,28.0,13.0,0.0
+Shorebirds,Acceptor,1,20.0,11.0,20.0,20.0,0.0
+Shorebirds,Acceptor,2,19.0,14.0,20.0,18.0,0.0
+Shorebirds,Acceptor,3,21.0,14.0,28.0,8.0,0.0
+Shorebirds,Acceptor,4,26.0,8.0,21.0,16.0,0.0
+Shorebirds,Acceptor,5,18.0,13.0,23.0,17.0,0.0
+Shorebirds,Acceptor,6,18.0,13.0,22.0,18.0,0.0
+Shorebirds,Acceptor,7,18.0,15.0,23.0,15.0,0.0
+Shorebirds,Acceptor,8,24.0,12.0,20.0,15.0,0.0
+Shorebirds,Acceptor,9,25.0,8.0,20.0,18.0,0.0
+Shorebirds,Acceptor,10,11.0,19.0,26.0,15.0,0.0
+Shorebirds,Acceptor,11,28.0,16.0,16.0,11.0,0.0
+Shorebirds,Acceptor,12,24.0,19.0,14.0,14.0,0.0
+Shorebirds,Acceptor,13,25.0,16.0,16.0,14.0,0.0
+Shorebirds,Acceptor,14,21.0,14.0,19.0,17.0,0.0
+Shorebirds,Acceptor,15,21.0,10.0,22.0,18.0,0.0
+Shorebirds,Acceptor,16,24.0,8.0,21.0,18.0,0.0
+Shorebirds,Acceptor,17,20.0,10.0,24.0,17.0,0.0
+Shorebirds,Acceptor,18,21.0,12.0,18.0,20.0,0.0
+Shorebirds,Acceptor,19,18.0,12.0,24.0,17.0,0.0
+Shorebirds,Acceptor,20,31.0,19.0,8.0,13.0,0.0
+Shorebirds,Acceptor,21,30.0,11.0,17.0,13.0,0.0
+Shorebirds,Acceptor,22,28.0,17.0,17.0,9.0,0.0
+Shorebirds,Acceptor,23,24.0,13.0,18.0,16.0,0.0
+Shorebirds,Acceptor,24,23.0,10.0,27.0,11.0,0.0
+Shorebirds,Acceptor,25,28.0,8.0,20.0,15.0,0.0
+Shorebirds,Acceptor,26,19.0,10.0,27.0,15.0,0.0
+Shorebirds,Acceptor,27,24.0,15.0,16.0,16.0,0.0
+Shorebirds,Acceptor,28,26.0,15.0,15.0,15.0,0.0
+Shorebirds,Acceptor,29,15.0,16.0,23.0,17.0,0.0
+Shorebirds,Acceptor,30,26.0,12.0,20.0,13.0,0.0
+Shorebirds,Acceptor,31,14.0,18.0,25.0,14.0,0.0
+Shorebirds,Acceptor,32,20.0,19.0,16.0,16.0,0.0
+Shorebirds,Acceptor,33,23.0,17.0,18.0,13.0,0.0
+Shorebirds,Acceptor,34,23.0,17.0,15.0,16.0,0.0
+Shorebirds,Acceptor,35,23.0,17.0,15.0,16.0,0.0
+Shorebirds,Acceptor,36,21.0,12.0,18.0,20.0,0.0
+Shorebirds,Acceptor,37,21.0,15.0,15.0,20.0,0.0
+Shorebirds,Acceptor,38,23.0,13.0,15.0,20.0,0.0
+Shorebirds,Acceptor,39,15.0,11.0,28.0,17.0,0.0
+Owls,Donor,0,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,1,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,2,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,3,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,4,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,5,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,6,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,7,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,8,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,9,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,10,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,11,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,12,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,13,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,14,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,15,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,16,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,17,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,18,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,19,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,20,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,21,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,22,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,23,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,24,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,25,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,26,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,27,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,28,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,29,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,30,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,31,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,32,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,33,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,34,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,35,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,36,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,37,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,38,0.0,0.0,0.0,0.0,0.0
+Owls,Donor,39,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,0,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,1,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,2,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,3,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,4,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,5,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,6,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,7,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,8,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,9,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,10,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,11,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,12,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,13,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,14,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,15,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,16,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,17,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,18,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,19,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,20,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,21,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,22,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,23,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,24,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,25,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,26,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,27,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,28,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,29,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,30,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,31,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,32,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,33,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,34,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,35,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,36,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,37,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,38,0.0,0.0,0.0,0.0,0.0
+Owls,Acceptor,39,0.0,0.0,0.0,0.0,0.0
+Hawks,Donor,0,163.0,75.0,97.0,40.0,0.0
+Hawks,Donor,1,149.0,81.0,71.0,74.0,0.0
+Hawks,Donor,2,147.0,82.0,76.0,70.0,0.0
+Hawks,Donor,3,145.0,71.0,107.0,52.0,0.0
+Hawks,Donor,4,152.0,83.0,88.0,52.0,0.0
+Hawks,Donor,5,155.0,87.0,79.0,54.0,0.0
+Hawks,Donor,6,130.0,85.0,93.0,67.0,0.0
+Hawks,Donor,7,129.0,88.0,94.0,64.0,0.0
+Hawks,Donor,8,137.0,78.0,102.0,58.0,0.0
+Hawks,Donor,9,162.0,85.0,75.0,53.0,0.0
+Hawks,Donor,10,150.0,85.0,74.0,66.0,0.0
+Hawks,Donor,11,147.0,79.0,76.0,73.0,0.0
+Hawks,Donor,12,139.0,77.0,93.0,66.0,0.0
+Hawks,Donor,13,155.0,68.0,92.0,60.0,0.0
+Hawks,Donor,14,149.0,59.0,85.0,82.0,0.0
+Hawks,Donor,15,144.0,92.0,90.0,49.0,0.0
+Hawks,Donor,16,135.0,98.0,77.0,65.0,0.0
+Hawks,Donor,17,164.0,75.0,80.0,56.0,0.0
+Hawks,Donor,18,163.0,52.0,96.0,64.0,0.0
+Hawks,Donor,19,120.0,37.0,100.0,118.0,0.0
+Hawks,Donor,20,142.0,75.0,100.0,58.0,0.0
+Hawks,Donor,21,170.0,74.0,82.0,49.0,0.0
+Hawks,Donor,22,162.0,81.0,66.0,66.0,0.0
+Hawks,Donor,23,153.0,70.0,92.0,60.0,0.0
+Hawks,Donor,24,144.0,63.0,102.0,66.0,0.0
+Hawks,Donor,25,150.0,81.0,93.0,51.0,0.0
+Hawks,Donor,26,138.0,69.0,98.0,70.0,0.0
+Hawks,Donor,27,138.0,65.0,97.0,75.0,0.0
+Hawks,Donor,28,138.0,82.0,95.0,60.0,0.0
+Hawks,Donor,29,144.0,72.0,99.0,60.0,0.0
+Hawks,Donor,30,166.0,73.0,80.0,56.0,0.0
+Hawks,Donor,31,156.0,65.0,84.0,70.0,0.0
+Hawks,Donor,32,125.0,76.0,101.0,73.0,0.0
+Hawks,Donor,33,148.0,83.0,88.0,56.0,0.0
+Hawks,Donor,34,152.0,83.0,81.0,59.0,0.0
+Hawks,Donor,35,139.0,73.0,92.0,71.0,0.0
+Hawks,Donor,36,142.0,66.0,111.0,56.0,0.0
+Hawks,Donor,37,145.0,75.0,77.0,78.0,0.0
+Hawks,Donor,38,170.0,71.0,81.0,53.0,0.0
+Hawks,Donor,39,164.0,51.0,97.0,63.0,0.0
+Hawks,Acceptor,0,107.0,72.0,111.0,85.0,0.0
+Hawks,Acceptor,1,110.0,94.0,90.0,81.0,0.0
+Hawks,Acceptor,2,105.0,86.0,91.0,93.0,0.0
+Hawks,Acceptor,3,117.0,75.0,104.0,79.0,0.0
+Hawks,Acceptor,4,123.0,85.0,95.0,72.0,0.0
+Hawks,Acceptor,5,100.0,76.0,104.0,95.0,0.0
+Hawks,Acceptor,6,94.0,78.0,105.0,98.0,0.0
+Hawks,Acceptor,7,115.0,81.0,99.0,80.0,0.0
+Hawks,Acceptor,8,127.0,74.0,85.0,89.0,0.0
+Hawks,Acceptor,9,91.0,76.0,105.0,103.0,0.0
+Hawks,Acceptor,10,93.0,88.0,102.0,92.0,0.0
+Hawks,Acceptor,11,128.0,58.0,102.0,87.0,0.0
+Hawks,Acceptor,12,105.0,84.0,105.0,81.0,0.0
+Hawks,Acceptor,13,85.0,101.0,100.0,89.0,0.0
+Hawks,Acceptor,14,126.0,66.0,95.0,88.0,0.0
+Hawks,Acceptor,15,119.0,64.0,110.0,82.0,0.0
+Hawks,Acceptor,16,104.0,64.0,107.0,100.0,0.0
+Hawks,Acceptor,17,117.0,74.0,101.0,83.0,0.0
+Hawks,Acceptor,18,111.0,59.0,97.0,108.0,0.0
+Hawks,Acceptor,19,114.0,45.0,105.0,111.0,0.0
+Hawks,Acceptor,20,108.0,80.0,106.0,81.0,0.0
+Hawks,Acceptor,21,96.0,65.0,117.0,97.0,0.0
+Hawks,Acceptor,22,110.0,65.0,106.0,94.0,0.0
+Hawks,Acceptor,23,104.0,88.0,116.0,67.0,0.0
+Hawks,Acceptor,24,127.0,74.0,101.0,73.0,0.0
+Hawks,Acceptor,25,134.0,63.0,97.0,81.0,0.0
+Hawks,Acceptor,26,118.0,55.0,123.0,79.0,0.0
+Hawks,Acceptor,27,102.0,59.0,133.0,81.0,0.0
+Hawks,Acceptor,28,126.0,64.0,107.0,78.0,0.0
+Hawks,Acceptor,29,108.0,66.0,130.0,71.0,0.0
+Hawks,Acceptor,30,136.0,53.0,109.0,77.0,0.0
+Hawks,Acceptor,31,104.0,68.0,123.0,80.0,0.0
+Hawks,Acceptor,32,116.0,61.0,123.0,75.0,0.0
+Hawks,Acceptor,33,118.0,67.0,124.0,66.0,0.0
+Hawks,Acceptor,34,131.0,57.0,113.0,74.0,0.0
+Hawks,Acceptor,35,120.0,61.0,112.0,82.0,0.0
+Hawks,Acceptor,36,115.0,67.0,109.0,84.0,0.0
+Hawks,Acceptor,37,128.0,74.0,86.0,87.0,0.0
+Hawks,Acceptor,38,122.0,56.0,121.0,76.0,0.0
+Hawks,Acceptor,39,116.0,59.0,126.0,74.0,0.0
+Perching Birds,Donor,0,96.0,46.0,65.0,35.0,0.0
+Perching Birds,Donor,1,106.0,41.0,59.0,36.0,0.0
+Perching Birds,Donor,2,107.0,40.0,42.0,53.0,0.0
+Perching Birds,Donor,3,109.0,36.0,51.0,46.0,0.0
+Perching Birds,Donor,4,99.0,50.0,51.0,42.0,0.0
+Perching Birds,Donor,5,80.0,62.0,48.0,52.0,0.0
+Perching Birds,Donor,6,89.0,44.0,66.0,43.0,0.0
+Perching Birds,Donor,7,80.0,59.0,67.0,36.0,0.0
+Perching Birds,Donor,8,103.0,55.0,56.0,28.0,0.0
+Perching Birds,Donor,9,111.0,48.0,42.0,41.0,0.0
+Perching Birds,Donor,10,88.0,50.0,51.0,53.0,0.0
+Perching Birds,Donor,11,101.0,41.0,54.0,46.0,0.0
+Perching Birds,Donor,12,79.0,54.0,60.0,49.0,0.0
+Perching Birds,Donor,13,104.0,40.0,66.0,32.0,0.0
+Perching Birds,Donor,14,90.0,47.0,58.0,47.0,0.0
+Perching Birds,Donor,15,85.0,57.0,50.0,50.0,0.0
+Perching Birds,Donor,16,86.0,60.0,60.0,36.0,0.0
+Perching Birds,Donor,17,92.0,58.0,55.0,37.0,0.0
+Perching Birds,Donor,18,72.0,45.0,60.0,65.0,0.0
+Perching Birds,Donor,19,74.0,22.0,72.0,74.0,0.0
+Perching Birds,Donor,20,96.0,30.0,77.0,39.0,0.0
+Perching Birds,Donor,21,119.0,43.0,46.0,34.0,0.0
+Perching Birds,Donor,22,105.0,52.0,40.0,45.0,0.0
+Perching Birds,Donor,23,95.0,47.0,70.0,30.0,0.0
+Perching Birds,Donor,24,88.0,41.0,68.0,45.0,0.0
+Perching Birds,Donor,25,94.0,57.0,48.0,43.0,0.0
+Perching Birds,Donor,26,112.0,43.0,49.0,38.0,0.0
+Perching Birds,Donor,27,80.0,59.0,51.0,52.0,0.0
+Perching Birds,Donor,28,94.0,48.0,56.0,44.0,0.0
+Perching Birds,Donor,29,101.0,42.0,54.0,45.0,0.0
+Perching Birds,Donor,30,100.0,45.0,61.0,36.0,0.0
+Perching Birds,Donor,31,83.0,57.0,57.0,45.0,0.0
+Perching Birds,Donor,32,102.0,53.0,56.0,31.0,0.0
+Perching Birds,Donor,33,103.0,55.0,50.0,34.0,0.0
+Perching Birds,Donor,34,94.0,45.0,64.0,39.0,0.0
+Perching Birds,Donor,35,86.0,39.0,78.0,39.0,0.0
+Perching Birds,Donor,36,101.0,42.0,61.0,38.0,0.0
+Perching Birds,Donor,37,105.0,59.0,45.0,33.0,0.0
+Perching Birds,Donor,38,100.0,51.0,49.0,42.0,0.0
+Perching Birds,Donor,39,119.0,35.0,51.0,37.0,0.0
+Perching Birds,Acceptor,0,94.0,37.0,48.0,63.0,0.0
+Perching Birds,Acceptor,1,65.0,49.0,71.0,57.0,0.0
+Perching Birds,Acceptor,2,80.0,54.0,62.0,46.0,0.0
+Perching Birds,Acceptor,3,76.0,59.0,59.0,48.0,0.0
+Perching Birds,Acceptor,4,59.0,61.0,60.0,62.0,0.0
+Perching Birds,Acceptor,5,65.0,46.0,84.0,47.0,0.0
+Perching Birds,Acceptor,6,72.0,58.0,61.0,51.0,0.0
+Perching Birds,Acceptor,7,74.0,50.0,53.0,65.0,0.0
+Perching Birds,Acceptor,8,84.0,50.0,65.0,43.0,0.0
+Perching Birds,Acceptor,9,69.0,41.0,69.0,63.0,0.0
+Perching Birds,Acceptor,10,68.0,47.0,65.0,62.0,0.0
+Perching Birds,Acceptor,11,56.0,47.0,82.0,57.0,0.0
+Perching Birds,Acceptor,12,82.0,44.0,61.0,55.0,0.0
+Perching Birds,Acceptor,13,60.0,50.0,64.0,68.0,0.0
+Perching Birds,Acceptor,14,69.0,38.0,77.0,58.0,0.0
+Perching Birds,Acceptor,15,67.0,59.0,62.0,54.0,0.0
+Perching Birds,Acceptor,16,70.0,48.0,60.0,64.0,0.0
+Perching Birds,Acceptor,17,71.0,32.0,83.0,56.0,0.0
+Perching Birds,Acceptor,18,73.0,50.0,72.0,47.0,0.0
+Perching Birds,Acceptor,19,70.0,20.0,75.0,77.0,0.0
+Perching Birds,Acceptor,20,74.0,36.0,91.0,41.0,0.0
+Perching Birds,Acceptor,21,77.0,50.0,55.0,60.0,0.0
+Perching Birds,Acceptor,22,71.0,32.0,72.0,67.0,0.0
+Perching Birds,Acceptor,23,69.0,44.0,75.0,54.0,0.0
+Perching Birds,Acceptor,24,70.0,34.0,81.0,57.0,0.0
+Perching Birds,Acceptor,25,84.0,43.0,70.0,45.0,0.0
+Perching Birds,Acceptor,26,94.0,32.0,79.0,37.0,0.0
+Perching Birds,Acceptor,27,66.0,42.0,88.0,46.0,0.0
+Perching Birds,Acceptor,28,96.0,51.0,50.0,45.0,0.0
+Perching Birds,Acceptor,29,71.0,50.0,74.0,47.0,0.0
+Perching Birds,Acceptor,30,72.0,29.0,76.0,65.0,0.0
+Perching Birds,Acceptor,31,76.0,34.0,81.0,51.0,0.0
+Perching Birds,Acceptor,32,54.0,50.0,80.0,58.0,0.0
+Perching Birds,Acceptor,33,76.0,44.0,59.0,63.0,0.0
+Perching Birds,Acceptor,34,76.0,49.0,68.0,49.0,0.0
+Perching Birds,Acceptor,35,81.0,43.0,66.0,52.0,0.0
+Perching Birds,Acceptor,36,61.0,29.0,77.0,75.0,0.0
+Perching Birds,Acceptor,37,72.0,48.0,80.0,42.0,0.0
+Perching Birds,Acceptor,38,88.0,34.0,70.0,50.0,0.0
+Perching Birds,Acceptor,39,81.0,26.0,83.0,52.0,0.0
+other,Donor,0,1947.0,989.0,1156.0,872.0,0.0
+other,Donor,1,1990.0,952.0,1107.0,908.0,7.0
+other,Donor,2,1903.0,972.0,1236.0,853.0,0.0
+other,Donor,3,1842.0,1040.0,1150.0,932.0,0.0
+other,Donor,4,1969.0,1077.0,1050.0,868.0,0.0
+other,Donor,5,1806.0,1197.0,1147.0,814.0,0.0
+other,Donor,6,1881.0,1119.0,1103.0,861.0,0.0
+other,Donor,7,1809.0,1174.0,1149.0,832.0,0.0
+other,Donor,8,1871.0,1018.0,1215.0,860.0,0.0
+other,Donor,9,2244.0,923.0,1060.0,737.0,0.0
+other,Donor,10,1995.0,1112.0,1049.0,808.0,0.0
+other,Donor,11,2002.0,1091.0,1048.0,823.0,0.0
+other,Donor,12,1919.0,1134.0,1029.0,882.0,0.0
+other,Donor,13,1982.0,854.0,1273.0,855.0,0.0
+other,Donor,14,2000.0,906.0,1233.0,825.0,0.0
+other,Donor,15,1938.0,907.0,1242.0,877.0,0.0
+other,Donor,16,2095.0,1061.0,1147.0,661.0,0.0
+other,Donor,17,2160.0,1089.0,1036.0,679.0,0.0
+other,Donor,18,1902.0,1093.0,872.0,1097.0,0.0
+other,Donor,19,2065.0,760.0,915.0,1224.0,0.0
+other,Donor,20,2194.0,793.0,1320.0,654.0,3.0
+other,Donor,21,2167.0,958.0,1008.0,829.0,2.0
+other,Donor,22,2055.0,1034.0,1058.0,815.0,2.0
+other,Donor,23,2064.0,979.0,1213.0,706.0,2.0
+other,Donor,24,1963.0,779.0,1361.0,859.0,2.0
+other,Donor,25,1945.0,938.0,1273.0,806.0,2.0
+other,Donor,26,2300.0,910.0,1028.0,724.0,2.0
+other,Donor,27,2156.0,897.0,1041.0,868.0,2.0
+other,Donor,28,1858.0,962.0,1207.0,935.0,2.0
+other,Donor,29,1992.0,1019.0,1225.0,725.0,3.0
+other,Donor,30,2203.0,968.0,1007.0,782.0,4.0
+other,Donor,31,1819.0,1263.0,1057.0,821.0,4.0
+other,Donor,32,1810.0,1295.0,1050.0,807.0,2.0
+other,Donor,33,1926.0,1231.0,1101.0,704.0,2.0
+other,Donor,34,2026.0,1012.0,1181.0,743.0,2.0
+other,Donor,35,1867.0,909.0,1411.0,774.0,3.0
+other,Donor,36,1989.0,935.0,1269.0,768.0,3.0
+other,Donor,37,2237.0,868.0,1130.0,725.0,4.0
+other,Donor,38,2159.0,910.0,1202.0,687.0,6.0
+other,Donor,39,2189.0,890.0,1231.0,649.0,5.0
+other,Acceptor,0,1410.0,921.0,1547.0,1085.0,1.0
+other,Acceptor,1,1553.0,1074.0,1382.0,955.0,0.0
+other,Acceptor,2,1621.0,1003.0,1433.0,907.0,0.0
+other,Acceptor,3,1732.0,974.0,1285.0,973.0,0.0
+other,Acceptor,4,1552.0,937.0,1380.0,1095.0,0.0
+other,Acceptor,5,1634.0,828.0,1463.0,1037.0,2.0
+other,Acceptor,6,1547.0,953.0,1512.0,952.0,0.0
+other,Acceptor,7,1687.0,914.0,1433.0,928.0,2.0
+other,Acceptor,8,1590.0,902.0,1457.0,1012.0,3.0
+other,Acceptor,9,1554.0,995.0,1395.0,1017.0,3.0
+other,Acceptor,10,1520.0,953.0,1348.0,1142.0,1.0
+other,Acceptor,11,1658.0,849.0,1518.0,937.0,2.0
+other,Acceptor,12,1738.0,900.0,1379.0,944.0,3.0
+other,Acceptor,13,1420.0,922.0,1460.0,1160.0,2.0
+other,Acceptor,14,1506.0,1056.0,1333.0,1067.0,2.0
+other,Acceptor,15,1559.0,989.0,1406.0,1003.0,7.0
+other,Acceptor,16,1688.0,883.0,1407.0,982.0,4.0
+other,Acceptor,17,1643.0,800.0,1442.0,1078.0,1.0
+other,Acceptor,18,1396.0,1116.0,1203.0,1248.0,1.0
+other,Acceptor,19,1958.0,690.0,973.0,1341.0,2.0
+other,Acceptor,20,1898.0,651.0,1501.0,914.0,0.0
+other,Acceptor,21,1513.0,769.0,1625.0,1057.0,0.0
+other,Acceptor,22,1502.0,755.0,1589.0,1118.0,0.0
+other,Acceptor,23,1471.0,1079.0,1584.0,830.0,0.0
+other,Acceptor,24,1548.0,892.0,1608.0,916.0,0.0
+other,Acceptor,25,1630.0,1059.0,1455.0,820.0,0.0
+other,Acceptor,26,1689.0,976.0,1442.0,857.0,0.0
+other,Acceptor,27,1588.0,932.0,1493.0,951.0,0.0
+other,Acceptor,28,1856.0,1011.0,1235.0,862.0,0.0
+other,Acceptor,29,1669.0,959.0,1324.0,1012.0,0.0
+other,Acceptor,30,1454.0,935.0,1476.0,1099.0,0.0
+other,Acceptor,31,1495.0,1037.0,1398.0,1034.0,0.0
+other,Acceptor,32,1355.0,901.0,1634.0,1074.0,0.0
+other,Acceptor,33,1537.0,923.0,1433.0,1071.0,0.0
+other,Acceptor,34,1494.0,1024.0,1413.0,1033.0,0.0
+other,Acceptor,35,1461.0,941.0,1530.0,1032.0,0.0
+other,Acceptor,36,1482.0,902.0,1338.0,1242.0,0.0
+other,Acceptor,37,1475.0,928.0,1502.0,1059.0,0.0
+other,Acceptor,38,1606.0,816.0,1592.0,950.0,0.0
+other,Acceptor,39,1546.0,732.0,1640.0,1046.0,0.0
+All,Donor,0,40622.0,21617.0,22516.0,16574.0,8.0
+All,Donor,1,39558.0,20336.0,21105.0,20330.0,8.0
+All,Donor,2,38159.0,18980.0,26222.0,17976.0,0.0
+All,Donor,3,36469.0,19536.0,25389.0,19943.0,0.0
+All,Donor,4,40534.0,21905.0,20106.0,18792.0,0.0
+All,Donor,5,35840.0,25900.0,22371.0,17226.0,0.0
+All,Donor,6,37640.0,23727.0,22517.0,17453.0,0.0
+All,Donor,7,38205.0,23884.0,23225.0,16023.0,0.0
+All,Donor,8,36818.0,21559.0,23415.0,19545.0,0.0
+All,Donor,9,44277.0,20777.0,21668.0,14615.0,0.0
+All,Donor,10,39732.0,24688.0,21448.0,15469.0,0.0
+All,Donor,11,41056.0,24299.0,19330.0,16652.0,0.0
+All,Donor,12,40573.0,23669.0,18936.0,18159.0,0.0
+All,Donor,13,41943.0,15487.0,25600.0,18307.0,0.0
+All,Donor,14,39290.0,18520.0,27175.0,16352.0,0.0
+All,Donor,15,37759.0,20216.0,27696.0,15666.0,0.0
+All,Donor,16,43361.0,23191.0,21861.0,12924.0,0.0
+All,Donor,17,45488.0,21544.0,20807.0,13498.0,0.0
+All,Donor,18,39243.0,21279.0,18068.0,22747.0,0.0
+All,Donor,19,40023.0,13348.0,16478.0,31488.0,0.0
+All,Donor,20,46774.0,13449.0,26824.0,14250.0,39.0
+All,Donor,21,44110.0,17382.0,20063.0,19750.0,31.0
+All,Donor,22,40015.0,21167.0,20560.0,19573.0,21.0
+All,Donor,23,42742.0,21116.0,23624.0,13832.0,22.0
+All,Donor,24,42301.0,15184.0,25212.0,18613.0,26.0
+All,Donor,25,39750.0,19249.0,25505.0,16806.0,26.0
+All,Donor,26,46899.0,18627.0,20569.0,15222.0,19.0
+All,Donor,27,45667.0,17264.0,21006.0,17371.0,28.0
+All,Donor,28,35897.0,19334.0,26729.0,19343.0,33.0
+All,Donor,29,39005.0,19240.0,26965.0,16095.0,31.0
+All,Donor,30,46217.0,18618.0,19178.0,17291.0,31.0
+All,Donor,31,38879.0,22910.0,21821.0,17694.0,31.0
+All,Donor,32,34817.0,27796.0,22266.0,16419.0,36.0
+All,Donor,33,40386.0,26591.0,21330.0,12994.0,33.0
+All,Donor,34,40829.0,23150.0,22935.0,14394.0,26.0
+All,Donor,35,40509.0,17932.0,25933.0,16928.0,30.0
+All,Donor,36,40899.0,19109.0,25193.0,16098.0,33.0
+All,Donor,37,46696.0,18766.0,21215.0,14628.0,26.0
+All,Donor,38,46823.0,18128.0,22779.0,13578.0,23.0
+All,Donor,39,45310.0,16727.0,25485.0,13787.0,22.0
+All,Acceptor,0,27892.0,18228.0,33468.0,21727.0,22.0
+All,Acceptor,1,30205.0,21222.0,31620.0,18266.0,24.0
+All,Acceptor,2,32778.0,21741.0,29405.0,17402.0,11.0
+All,Acceptor,3,35365.0,21439.0,24258.0,20249.0,26.0
+All,Acceptor,4,32661.0,18056.0,27490.0,23105.0,25.0
+All,Acceptor,5,34652.0,16030.0,31300.0,19334.0,21.0
+All,Acceptor,6,31899.0,18631.0,33093.0,17683.0,31.0
+All,Acceptor,7,34556.0,17426.0,29764.0,19556.0,35.0
+All,Acceptor,8,31913.0,18730.0,29752.0,20911.0,31.0
+All,Acceptor,9,32116.0,19492.0,27586.0,22111.0,32.0
+All,Acceptor,10,30901.0,18378.0,29300.0,22742.0,16.0
+All,Acceptor,11,32355.0,17992.0,30507.0,20460.0,23.0
+All,Acceptor,12,34399.0,19049.0,28668.0,19196.0,25.0
+All,Acceptor,13,30179.0,19055.0,28515.0,23563.0,25.0
+All,Acceptor,14,31801.0,19892.0,26971.0,22646.0,27.0
+All,Acceptor,15,30439.0,21401.0,29787.0,19674.0,36.0
+All,Acceptor,16,34324.0,17561.0,28420.0,21005.0,27.0
+All,Acceptor,17,34316.0,15589.0,29976.0,21437.0,19.0
+All,Acceptor,18,28077.0,23606.0,22754.0,26860.0,40.0
+All,Acceptor,19,39038.0,12001.0,18119.0,32156.0,23.0
+All,Acceptor,20,39085.0,13245.0,31338.0,17660.0,0.0
+All,Acceptor,21,29979.0,15898.0,31251.0,24200.0,0.0
+All,Acceptor,22,28263.0,15209.0,34784.0,23072.0,0.0
+All,Acceptor,23,29570.0,22686.0,31276.0,17796.0,0.0
+All,Acceptor,24,29894.0,19684.0,33082.0,18668.0,0.0
+All,Acceptor,25,32491.0,22528.0,30174.0,16135.0,0.0
+All,Acceptor,26,34519.0,20922.0,27798.0,18089.0,0.0
+All,Acceptor,27,31353.0,19218.0,29798.0,20959.0,0.0
+All,Acceptor,28,38422.0,21522.0,24414.0,16970.0,0.0
+All,Acceptor,29,33829.0,21043.0,26869.0,19587.0,0.0
+All,Acceptor,30,29952.0,20163.0,29496.0,21717.0,0.0
+All,Acceptor,31,31419.0,20457.0,27066.0,22386.0,0.0
+All,Acceptor,32,26093.0,17824.0,34860.0,22551.0,0.0
+All,Acceptor,33,32189.0,17620.0,30483.0,21036.0,0.0
+All,Acceptor,34,31447.0,20347.0,29551.0,19983.0,0.0
+All,Acceptor,35,28745.0,21245.0,31354.0,19984.0,0.0
+All,Acceptor,36,28265.0,17916.0,27962.0,27185.0,0.0
+All,Acceptor,37,29808.0,17940.0,31180.0,22400.0,0.0
+All,Acceptor,38,32173.0,17139.0,32752.0,19262.0,2.0
+All,Acceptor,39,30916.0,15575.0,33643.0,21175.0,19.0

@@ -161,9 +161,9 @@ ggplot(report4%>%subset(Coverage100==T),
 #plot by rank
 report4%<>%
   dplyr::ungroup()%>%
-  arrange(desc(DVG_abundance_locSelf_random))%>%
+  arrange(dplyr::desc(DVG_abundance_locSelf_random))%>%
   dplyr::mutate(raw_rank=row_number())%>%
-  arrange(desc(DVG_abundance_corRCcorNS_random))%>%
+  arrange(dplyr::desc(DVG_abundance_corRCcorNS_random))%>%
   dplyr::mutate(adj_rank=row_number())
 
 ggplot(report4%>%subset(Coverage100==T),
@@ -1371,7 +1371,7 @@ options(ggplot2.discrete.colour= list(c("red", "blue"),
                                       colors()))
 
 #read in all data for pol segs in d1.1,d1.3&B3.13
-list.files(path="JunctionMotifs",full.names=T)->Motifs
+list.files(path="Juncs_mincount5",full.names=T)->Motifs
 
 motifdata<-tibble(File = Motifs)  %>%
    mutate(Data = lapply(File, read_csv,col_names = T)) %>%
@@ -1563,7 +1563,7 @@ model_6pos = vglm(base ~ pos+
              data = motif_long)
 
 save(model_6pos,
-     file = "mod6_save.RData")
+     file = "mod6_save_mincount5.RData")
 
 coef(summary(model_6pos))
 
