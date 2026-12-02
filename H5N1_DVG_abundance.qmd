@@ -1483,9 +1483,10 @@ as.data.frame(names)->Annotate
 logoList[names]->Cat_Water
 Annotate$xmin<-c(9.5,9.5)
 Annotate$xmax<-c(10.5,10.5)
-Annotate$ymin<-c(-1.9,.3)
-Annotate$ymax<-c(-.14,1.02)
+Annotate$ymin<-c(-2.3,.5)
+Annotate$ymax<-c(-.24,1.21)
 names(Annotate)[1]<-"seq_group"
+set.seed(1234)
 ggseqlogo(Cat_Water,method="custom",ncol=1)+
   geom_hline(yintercept=0)+
   geom_vline(xintercept=10.5)+
@@ -1548,7 +1549,7 @@ factorsMod<-c( " - pos:site"               ,
                " - pos:group",
                " - pos:VirusGenotype")
 #or load back in mod 6
-load("mod6_save.RData")
+load("mod6_save_mincount5.RData")
 model_6pos = vglm(base ~ pos+
                     pos:site+
                     pos:Segment+
@@ -1703,31 +1704,31 @@ library(boot)
 mod_G_means$emmeans%>%as.data.frame()->mod_G_means_e
 mod_G_means_e%>%subset(pos=="POS_-1"&
                          group%in%c("Cats","Waterfowl"))
-#       group    pos     emmean          SE  df  asymp.LCL asymp.UCL
-#1       Cats POS_-1 -2.2465540 0.010476024 Inf -2.2670867 -2.226021
-#12 Waterfowl POS_-1 -0.4344039 0.004845446 Inf -0.4439008 -0.424907
-#> inv.logit(-2.2465540)
-#[1] 0.09564712
-#> inv.logit(-0.4344039)
-#[1] 0.3930752
+#       group    pos     emmean          SE  df  asymp.LCL  asymp.UCL
+#1       Cats POS_-1 -2.3165337 0.013421124 Inf -2.3428387 -2.2902288
+#12 Waterfowl POS_-1 -0.3967397 0.006386214 Inf -0.4092564 -0.3842229
+# > inv.logit(-2.3165337)
+# [1] 0.08976287
+# > inv.logit(-0.3967397)
+# [1] 0.4020959
 
 #Cattle - Landfowl: Turkeys pos -1 A
 mod_A_means$emmeans%>%as.data.frame()->mod_A_means_e
 mod_A_means_e%>%subset(pos=="POS_-1"&
                          group%in%c("Cattle","Landfowl: Turkeys"))
-#              group    pos     emmean          SE  df  asymp.LCL asymp.UCL
-#2            Cattle POS_-1 -0.3010825 0.006241214 Inf -0.3133151  -0.28885
-#6 Landfowl: Turkeys POS_-1 -1.4545835 0.005348961 Inf -1.4650673  -1.44410
-#> inv.logit(-0.3010825)
-#[1] 0.4252929
-#> inv.logit(-1.4545835)
-#[1] 0.1892972
+#              group    pos     emmean          SE  df  asymp.LCL  asymp.UCL
+#2            Cattle POS_-1 -0.2645759 0.008393629 Inf -0.2810271 -0.2481247
+#6 Landfowl: Turkeys POS_-1 -1.5785955 0.007490017 Inf -1.5932757 -1.5639153
+# > inv.logit(-0.2645759)
+# [1] 0.4342392
+# > inv.logit(-1.5785955)
+# [1] 0.1709945
 
 
 
 grid.arrange(top,Contrasts_host_Breakpoint+labs(tag="C"),ncol=1)->BreakPointPlot
 ggsave("BreakPointPlot.png",BreakPointPlot,
-       width=14,height=12)
+       width=18,height=14,units="cm",dpi=300)
 
 ggsave("Fig6_BreakPointPlot.pdf",BreakPointPlot,width=18,height=14,units="cm",device = cairo_pdf,dpi=300)
 
