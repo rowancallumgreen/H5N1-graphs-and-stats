@@ -40,7 +40,7 @@ grid.arrange(figXB+labs(tag="A")+guides(fill='none'),
              
              widths=c(1,1),nrow=1)->subplots
 
-grid.arrange(figXA+labs(tag="C")+guides(fill='none'),
+grid.arrange(figXA+labs(tag="C")+guides(fill='none')+ylab("Proportion of unique DelVGs vs\nunique iSNVs per sample"),
              leg_seg,
              leg_len,
              widths=c(2,1,1),nrow=1)->legends
