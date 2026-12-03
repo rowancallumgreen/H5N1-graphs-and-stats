@@ -22,7 +22,7 @@ library(readr)
 library(tidyr)
 library(slider)
 
-# list.files("/home/rgreen06/DataForSam", pattern="*_Deletions.csv", full.names=TRUE,recursive=T)->AllDels
+# list.files("/home/rgreen06/Deletions_Duplications", pattern="*_Deletions.csv", full.names=TRUE,recursive=T)->AllDels
 # read_csv(AllDels[1])->Seg1
 # Seg1$Segment<-str_split_i(str_split_i(AllDels[1],"_",1),"/",5)
 # for(i in 2:length(AllDels)){

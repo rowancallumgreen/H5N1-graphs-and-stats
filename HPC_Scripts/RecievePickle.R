@@ -55,8 +55,8 @@ length(OriginalSRRs[!OriginalSRRs%in%DeletionSRRs])
 #146 samples lost because only have duplications
 
 Ins%>%head()
-write_csv(Ins,"DataForSam/PB2_Duplications.csv")
-write_csv(pb2R,"DataForSam/PB2_Deletions.csv")
+write_csv(Ins,"Deletions_Duplications/PB2_Duplications.csv")
+write_csv(pb2R,"Deletions_Duplications/PB2_Deletions.csv")
 segments<-c("pb2","pb1","pa","ha","na","ns","mp","np")
 for(SEG in segments[-1]){
   read_csv(paste0('rowsums_',SEG,'.txt'),col_names = F)->DVGtotalReadCounts
@@ -95,8 +95,8 @@ for(SEG in segments[-1]){
   print(nrow(subset(pb2R,length==0)))
   pb2R%>%subset(length<1)->Ins#Insertions
   pb2R%<>%subset(length>0)
-  write_csv(Ins,paste0('DataForSam/',toupper(SEG),'_Duplications.csv'))
-  write_csv(pb2R,paste0('DataForSam/',toupper(SEG),'_Deletions.csv'))
+  write_csv(Ins,paste0('Deletions_Duplications/',toupper(SEG),'_Duplications.csv'))
+  write_csv(pb2R,paste0('Deletions_Duplications/',toupper(SEG),'_Deletions.csv'))
 }
 
 #Checking this is correct with a random sample
@@ -112,7 +112,7 @@ for(SEG in segments[-1]){
 # Consensus_SRR31347641_PA_cns_threshold_0.75_quality_20	58	2063	Deletion	22	+/-	1955	471	TGTCGAGCTTGCGGAAAAAG|CAATGAAAGAATATGGGGAA	CGATCTTGGGGGGCTATATG|AAGCAATTGAGGAGTGCCTG
 # Consensus_SRR31347641_PA_cns_threshold_0.75_quality_20	215	1923	Deletion	43	+/-	849	916	GGCGATTCAAATGCATTATT|GAAACACCGATTTGAGATAA	AAAGTATGCAGAACATTGCT|AGCAAAGTCTGTGTTCAACA
 
-read_csv('DataForSam/PA_Deletions.csv')->PADels
+read_csv('Deletions_Duplications/PA_Deletions.csv')->PADels
 PADels%>%subset(SRR=="SRR31347641")->samp
 subset(samp,x==107)
 #Bed quotes 62	141
@@ -127,9 +127,9 @@ subset(samp,x==107)
 # 55 SRR31347641_ViReMa_comb_Recombination_Results.bed
 c()->SRR31347641_nrow
 for(SEG in toupper(segments)){
-  read_csv(paste0('DataForSam/',toupper(SEG),'_Duplications.csv'))->In_temp
+  read_csv(paste0('Deletions_Duplications/',toupper(SEG),'_Duplications.csv'))->In_temp
   c(SRR31347641_nrow,nrow(subset(In_temp,SRR=="SRR31347641")))->SRR31347641_nrow
-  #read_csv(paste0('DataForSam/',toupper(SEG),'_Deletions.csv'))->Del_temp
+  #read_csv(paste0('Deletions_Duplications/',toupper(SEG),'_Deletions.csv'))->Del_temp
   #c(SRR31347641_nrow,nrow(subset(Del_temp,SRR=="SRR31347641")))->SRR31347641_nrow
   
 }
