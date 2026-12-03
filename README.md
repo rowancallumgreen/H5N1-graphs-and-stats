@@ -68,9 +68,9 @@ Input:
 
 ### Batch_template_H5_linkage.R
 
-Purpose:
+Purpose: Take ViReMa output with ReadEntry option turned on and transform it into workable csv files.
 
-Location:
+Location: HPC_Scripts/
 
 Input: Data/IntraBED_ReadEntry_3Nov25/
 
@@ -176,7 +176,7 @@ Output:
 
 ### H5N1_figures_identity.qmd
 
-Purpose:
+Purpose: Take figure data saved by H5N1_DVG_identity.qmd and output into final manuscript figure 2 & associated sup figs.
 
 Location:
 
