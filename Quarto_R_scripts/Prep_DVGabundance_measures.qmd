@@ -148,5 +148,5 @@ AllCoverageSum%>%
   dplyr::rename(Run=SRR)%>%
   merge(AllDVGnessMethods,.,by="Run")->AllDVGnessMethods
 
-write_csv(AllDVGnessMethods,"FluDVG_Dataset_Report_22Sept25_HostGroups_4DVGmethods.csv")
+write_csv(AllDVGnessMethods,"../Data/FluDVG_Dataset_Report_22Sept25_HostGroups_4DVGmethods.csv")
 ```

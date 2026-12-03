@@ -93,7 +93,7 @@ nrow(report3%>%
        subset((!grepl('Broad',`Center Name`))&
                    is_retracted==F))->OriginalTotal
 
-read_csv("H5N1_base_reference.csv",na=c(""))->RefLengths
+read_csv("../Data/H5N1_base_reference.csv",na=c(""))->RefLengths
 RefLengths%<>%arrange(Length)
 #Filtering for coverage > 100x
 report3%<>%mutate(Coverage100=MeanDepth_HA>100&
@@ -129,7 +129,7 @@ nrow(report4)->FilteredTotal
 paste("Filtering for 100x coverage in all 8 segments reduces us from",OriginalTotal,"to",FilteredTotal,"samples. Retaining",signif(100*FilteredTotal/OriginalTotal,3),"% of the original dataset")->StatsForPaper
 
 write.table(report4$Run,
-            "100_depth_SRAs.txt",
+            "../Data/100_depth_SRAs.txt",
             col.names=F,row.names=F,quote=F)
 
 
@@ -180,7 +180,7 @@ ggplot(report4%>%subset(Coverage100==T),
   theme(axis.title.y = element_text(color="#3969AC",face='bold')) ->p3.2
 
 grid.arrange(p3,p3.2,ncol=2)->metrics
-ggsave("Supp_DelVG_abundance_metrics.png",metrics,width=22,height=9,units="in")
+ggsave("../Output_Figs_etc/Supp_DelVG_abundance_metrics.png",metrics,width=22,height=9,units="in")
 
 
 #For modelling we need host group, virus genptype, DVG abundance (DVGness) 
@@ -200,9 +200,9 @@ test_logit_null <- betareg(DVGness ~ 1+Instrument,
 ```{r}
 #| label: plasmid figure or table
 
-read_delim("Alnaji2019_plasmid/SRR8748891_ViReMa_1_fuzz0_50freqGit_18Jun2026/SRR8748891_ViReMa_1.coverage-stats.txt")->cov_1_plasmid
+read_delim("../Data/Alnaji2019_plasmid/SRR8748891_ViReMa_1_fuzz0_50freqGit_18Jun2026/SRR8748891_ViReMa_1.coverage-stats.txt")->cov_1_plasmid
 
-read_delim("Alnaji2019_plasmid/SRR8748891_ViReMa_2_fuzz0_50freqGit_18Jun2026/SRR8748891_ViReMa_2.coverage-stats.txt")->cov_2_plasmid
+read_delim("../Data/Alnaji2019_plasmid/SRR8748891_ViReMa_2_fuzz0_50freqGit_18Jun2026/SRR8748891_ViReMa_2.coverage-stats.txt")->cov_2_plasmid
 
 cov_1_plasmid%<>%arrange(`#rname`)
 cov_2_plasmid%<>%arrange(`#rname`)
@@ -212,13 +212,14 @@ cov_1_plasmid$meandepth+cov_2_plasmid$meandepth #All segments sequenced to >10,0
 #total N reads mapping to recomb events
 #max N reads per unique event
 
-list.files(path="Alnaji2019_plasmid/BEDFiles",full.names=T)->Plasmid
+list.files(path="../Data/Alnaji2019_plasmid/BEDFiles",full.names=T)->Plasmid
 
 Plasmiddata<-tibble(File = Plasmid)  %>%
   mutate(Data = lapply(File, read_delim,col_names = F,skip=1)) %>%
-  unnest(Data)
+  unnest(Data) %>%
+  mutate(File=gsub("../Data/","",File))
 
-read_csv("../Wadsworth-DVGs/ReferenceNames.csv",na="")->RefNames
+read_csv("../Data/ReferenceNames.csv",na="")->RefNames
 
 Plasmiddata%<>%merge(RefNames,by.x="X1",by.y="ReferenceName")
 
@@ -244,18 +245,19 @@ DelDupSummary%>%
   xlab("5' breakpoint")+
   ylab("3' breakpoint")->plasmidDD
   
-  ggsave("Plasmid_Del_Dup.png",plasmidDD,width=6,height=4,units="in")
+ggsave("../Output_Figs_etc/Plasmid_Del_Dup.png",plasmidDD,width=6,height=4,units="in")
 
 #Nothing found with >2 reads therefore all would have been excluded 
 #no clear polymerase dominance with most deletion events and reads in HA (17/24) followed by PB2 (15/20) and all other segments having <6 events and <8 reads total
 DelDupSummary%>%dplyr::ungroup()%>%dplyr::group_by(Type,Segment)%>%dplyr::summarise(nevents=n(),nreads=sum(totalRC))->summary_deldup
 
 #Add in copybacks and fusions
-list.files(path="Alnaji2019_plasmid/BEDPEFiles",full.names=T)->Plasmid2
+list.files(path="../Data/Alnaji2019_plasmid/BEDPEFiles",full.names=T)->Plasmid2
 
 Plasmiddata2<-tibble(File = Plasmid2)  %>%
   mutate(Data = lapply(File, read_delim,col_names = F,skip=1)) %>%
-  unnest(Data)
+  unnest(Data) %>%
+  mutate(File=gsub("../Data/","",File))
 
 Plasmiddata2%<>%merge(RefNames,by.x="X1",by.y="ReferenceName")
 
@@ -343,7 +345,7 @@ Plasmiddata2%>%dplyr::group_by(X7,Segment,X2,X3,X9,Segment2,X5,X6,X10)%>%
   mutate(Orientation_Start=paste0("'",Orientation_Start),
          Orientation_End=paste0("'",Orientation_End))%>%
   plyr::rbind.fill(DelDupSummary%>%dplyr::rename(readCount=totalRC))%>%
-  write_csv("TableS1_alnaji_plasmid_control.csv")
+  write_csv("../Data/TableS1_alnaji_plasmid_control.csv")
 
 
 ```
@@ -356,7 +358,7 @@ Plasmiddata2%>%dplyr::group_by(X7,Segment,X2,X3,X9,Segment2,X5,X6,X10)%>%
 #module load gcc/9.4.0
 #module load git/2.42.0
 #
-#git clone --no-checkout https://rowancallumgreen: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@github.com/andrewrouth/FluDVG.git
+#git clone --no-checkout https://rowancallumgreen:TOKEN@github.com/andrewrouth/FluDVG.git
 #cd FluDVG
 #git sparse-checkout init --cone
 #git sparse-checkout set H5N1_FinalAnalysisFiles_Sept25/Final_Mapping_Stats
@@ -451,8 +453,8 @@ median(maxDF$DVG_abundance)->CI_tab_3a$median[j]
   bootstrapCI.median[2]->CI_tab_3a$median_upper[j]
 }
 
-write_csv(CI_tab_3a,"PropOver10_3_50_and_median_DelVG_abundance.csv")  
-read_csv("PropOver10_3_50_and_median_DelVG_abundance.csv")  ->CI_tab_3a
+write_csv(CI_tab_3a,"../Data/PropOver10_3_50_and_median_DelVG_abundance.csv")  
+read_csv("../Data/PropOver10_3_50_and_median_DelVG_abundance.csv")  ->CI_tab_3a
 #AllDVGnessMethods_max.copack%>%
 #  dplyr::filter(DVG_abundance>10)%>%
 #  dplyr::group_by(Method)%>%
@@ -554,8 +556,8 @@ for(j in 1:nrow(text.1)){
   bootstrapCI.90[2]->text.1$upper_CI[j]
   
 }
-write_csv(text.1,"DVG_abundances_by_group.csv")
-read_csv("DVG_abundances_by_group.csv")->text.1
+write_csv(text.1,"../Data/DVG_abundances_by_group.csv")
+read_csv("../Data/DVG_abundances_by_group.csv")->text.1
 #For main text check if the propDVG>10% varies by more than 10 fold
 text.1%>%dplyr::select(Method,Facet,max,value)%>%
   pivot_wider(names_from=Method,values_from=value)%>%
@@ -603,7 +605,7 @@ ggplot(report3.allmeth.plot,
   geom_text(data=text.1%>%subset(Method=="DVG_abundance_locSelf_random"),
             x=84,y=92,aes(label=paste("N =",max)),
             col='black',size=3)->fig3sub_sup
-ggsave("DVG_abundance_groups_over_30.png",fig3sub_sup,
+ggsave("../Output_Figs_etc/DVG_abundance_groups_over_30.png",fig3sub_sup,
        width=12,height=8,units='in')  
 
 #Plot each host group with DVG abundance by segment
@@ -736,8 +738,8 @@ grid.arrange(fig3_row1,
              heights=c(1,1))->print3
 
 #ggsave("Fig3_MultMethods.png",print3,units='in',width=28,height=14)
-ggsave("Fig3_MultMethods.pdf",print3,width=18,height=12.5,units="cm",device = cairo_pdf,dpi=300)
-ggsave("Fig3_MultMethods.png",print3,width=18,height=12.5,units="cm",dpi=300)
+ggsave("../Output_Figs_etc/Fig3_MultMethods.pdf",print3,width=18,height=12.5,units="cm",device = cairo_pdf,dpi=300)
+ggsave("../Output_Figs_etc/Fig3_MultMethods.png",print3,width=18,height=12.5,units="cm",dpi=300)
 
 #+                  
 #  plot_layout(design = c(area(1, 1, 1, 1),
@@ -782,7 +784,7 @@ test_logit2.2 <- betareg(DVGness ~ (VirusGenotype)*(HostGroup),
                       data = Virus2_nosingles,link="logit")
 
 (cooks.distance(test_logit2.2)>1)%>%table()#No problems
-png("H5N1_diagnosticplots_corRCcorNSGlobal.png", width = 10, height = 6, units = 'in', res = 300) 
+png("../Output_Figs_etc/H5N1_diagnosticplots_corRCcorNSGlobal.png", width = 10, height = 6, units = 'in', res = 300) 
 par(mfrow=c(2,3))
 plot(test_logit2.2,which=c(1:4,6))
 dev.off()
@@ -926,9 +928,9 @@ grid.arrange(model_fA+labs(tag="A"),ContrastVirus+labs(tag="B"),ContrastHost+lab
        heights=c(1,0.6,0.8))->modelFigure
 
 #This is the published beta regression figure
-ggsave("H5_betafigure_rotate_NS.pdf",modelFigure,width=18,height=22,units="cm",device = cairo_pdf,dpi=300)
+ggsave("../Output_Figs_etc/H5_betafigure_rotate_NS.pdf",modelFigure,width=18,height=22,units="cm",device = cairo_pdf,dpi=300)
 
-ggsave("H5_betafigure_rotate_NS.png",modelFigure,width=15.5,height=19)
+ggsave("../Output_Figs_etc/H5_betafigure_rotate_NS.png",modelFigure,width=15.5,height=19)
 
 
 
@@ -972,7 +974,7 @@ test_logit2.2.locSelf <- betareg(DVGness ~ (VirusGenotype)*(HostGroup),
 
 broom::glance(test_logit2.2.locSelf)
 
-png("H5N1_diagnosticplots_RawLocal.png", width = 10, height = 6, units = 'in', res = 300) 
+png("../Output_Figs_etc/H5N1_diagnosticplots_RawLocal.png", width = 10, height = 6, units = 'in', res = 300) 
 par(mfrow=c(2,3))
 plot(test_logit2.2.locSelf,which=c(1:4,6))
 dev.off()
@@ -1087,7 +1089,7 @@ emmeans_2models+
     ggplotGrob(barplot_models), 
     xmin = 12, xmax = 63, ymin = -30, ymax = -2
   )->inlay_cherry
-ggsave("H5_betafigure_cherry3.png",inlay_cherry,width=15.5,height=7)
+ggsave("../Output_Figs_etc/H5_betafigure_cherry3.png",inlay_cherry,width=15.5,height=7)
 #%>%
 #  ggplot(aes(estimate_OG,estimate_NS))+
 #  geom_vline(xintercept=0,lty=2)+
@@ -1105,8 +1107,8 @@ grid.arrange(model_fA+labs(tag="A"),ContrastHost+labs(tag="B"),ContrastVirus+lab
        heights=c(.6,0.8,0.7,.7))->modelFigure4
 
 #This is the published beta regression figure
-ggsave("Fig4_BetaRegression.pdf",modelFigure4,width=18,height=30,units="cm",device = cairo_pdf,dpi=300)
-ggsave("Fig4_BetaRegression.png",modelFigure4,width=18,height=30,units="cm",dpi=600)
+ggsave("../Output_Figs_etc/Fig4_BetaRegression.pdf",modelFigure4,width=18,height=30,units="cm",device = cairo_pdf,dpi=300)
+ggsave("../Output_Figs_etc/Fig4_BetaRegression.png",modelFigure4,width=18,height=30,units="cm",dpi=600)
 ```
 
 ```{r}
@@ -1131,7 +1133,7 @@ ggplot(Virus2_nosingles,aes(DVGness*100))+geom_histogram(binwidth = 3)+
   geom_line(data=d.beta.df,aes(y=dxbeta_normalised),col='red')+
   ylab("Count")+xlab("DVG Abundance (%)")->fit_to_data
 
-ggsave("Beta_fit.png",fit_to_data,units="in",width=22,height=12)
+ggsave("../Output_Figs_etc/Beta_fit.png",fit_to_data,units="in",width=22,height=12)
 ```
 
 ```{r}
@@ -1207,7 +1209,7 @@ ha = rowAnnotation(
 library(circlize)
 col_fun = colorRamp2(c(0,0.5, 1), c( "white",'orange',"red"))
 
-png(file="Figure5_Heatmap2.png",width=9,height=4.5,units="in",res=1200)
+png(file="../Output_Figs_etc/Figure5_Heatmap2.png",width=9,height=4.5,units="in",res=1200)
 #pushViewport(viewport(gp = gpar(fontfamily = "Arial")))
 set.seed(123)
 ht1 = Heatmap(DominantDVG.matrix, 
@@ -1253,7 +1255,7 @@ sum$coefficients%>%as.data.frame()%>%signif(3)%>%write_clip()
 sum$standard.errors%>%as.data.frame()%>%signif(3)%>%write_clip()
 
       #Plot multinomial model
-png("AllEffectsMultinomial.png",width = 20, height = 10,units="in",res=1200)
+png("../Output_Figs_etc/AllEffectsMultinomial.png",width = 20, height = 10,units="in",res=1200)
 plot(allEffects(mod_mn.1), main = list(label = "Predicted Probabilities by Host and Virus Genotype", cex =1), ylab = list(label="Probability",cex=1) , xlab = "")
 dev.off()
 
@@ -1337,7 +1339,7 @@ ggplot(CoverageEstimates,aes(Length,MeanDepth))+
   guides(color = guide_legend(override.aes = list(size = 3,shape=19) ) )+
   geom_smooth(method="lm",col='blue',
               data=CoverageEstimates%>%subset(substr(Segment,1,1)!="P"))->covLength
-ggsave("covLength.png",covLength,units="cm",width=15,height=10)
+ggsave("../Output_Figs_etc/covLength.png",covLength,units="cm",width=15,height=10)
 
 ```
 
@@ -1371,7 +1373,7 @@ options(ggplot2.discrete.colour= list(c("red", "blue"),
                                       colors()))
 
 #read in all data for pol segs in d1.1,d1.3&B3.13
-list.files(path="Juncs_mincount5",full.names=T)->Motifs
+list.files(path="../Data/Juncs_mincount5",full.names=T)->Motifs
 
 motifdata<-tibble(File = Motifs)  %>%
    mutate(Data = lapply(File, read_csv,col_names = T)) %>%
@@ -1406,7 +1408,7 @@ motif_all%>%
 
 motif_all_long%<>%mutate(pos=paste0("POS_",position))
 
-readDNAStringSet("sequence.fasta")%>%as.data.frame()%>%
+readDNAStringSet("../Data/sequence.fasta")%>%as.data.frame()%>%
   rownames_to_column("Name")->ref
 ref$Segment<-c("PB2","PB1","PA","HA","NP","NA","MP","NS")
 ref%<>%mutate(length=nchar(x))
@@ -1549,7 +1551,7 @@ factorsMod<-c( " - pos:site"               ,
                " - pos:group",
                " - pos:VirusGenotype")
 #or load back in mod 6
-load("mod6_save_mincount5.RData")
+#load("../Output_Figs_etc/mod6_save_mincount5.RData")
 library(VGAM)
 model_6pos = vglm(base ~ pos+
                     pos:site+
@@ -1565,38 +1567,38 @@ model_6pos = vglm(base ~ pos+
              data = motif_long)
 
 save(model_6pos,
-     file = "mod6_save_mincount5.RData")
+     file = "../Output_Figs_etc/mod6_save_mincount5.RData")
 
-# coef(summary(model_6pos))
-# 
-# nagelkerke(model_6pos)$Pseudo.R.squared.for.model.vs.null[1,1]->McFadden
-# "None"->factor
-# NA->N_levels
-# AIC(model_6pos)->AICs
-# for(i in factorsMod){
-#   phrase<-paste0( ". ~ . ",i)
-#   update(model_6pos, 
-#          formula. = 
-#            phrase)->model_temp
-#   c(McFadden,
-#     nagelkerke(model_temp)$Pseudo.R.squared.for.model.vs.null[1,1])->McFadden
-#   c(i,"None")->factor
-#   c(AICs,AIC(model_temp))->AICs
-# }
-# c("None",factorsMod)->FC
-# cbind(FC,McFadden,AICs)%>%as.data.frame()->dd
-# dd$EffectRemoved<-c("Full Model","- 5' vs 3' x position",
-#                     "- Segment x position","- Virus Genotype - Virus Genotype x position",
-#                     "- Host - Host x position","- Segment - Segment x position",
-#                     "- 5' vs 3' - 5' vs 3' x position",
-#                     "- Host x position","- Virus Genotype x position")
-# dd$EffectRemoved%<>%as.factor()
-# dd$McFadden%<>%as.numeric()
-# dd%<>%mutate(EffectRemoved=fct_reorder(EffectRemoved,McFadden))
-# ggplot(dd,aes(McFadden,EffectRemoved))+geom_point(size=3)+
-#   xlab("Pseudo Rsquared (McFadden)")+
-#   ylab("Effect Removed")->ModelEffects
-# ggsave("VGAM_Breakpoint_Model.png",ModelEffects,units="in",width=12,height=6)
+coef(summary(model_6pos))
+
+nagelkerke(model_6pos)$Pseudo.R.squared.for.model.vs.null[1,1]->McFadden
+"None"->factor
+NA->N_levels
+AIC(model_6pos)->AICs
+for(i in factorsMod){
+  phrase<-paste0( ". ~ . ",i)
+  update(model_6pos,
+         formula. =
+           phrase)->model_temp
+  c(McFadden,
+    nagelkerke(model_temp)$Pseudo.R.squared.for.model.vs.null[1,1])->McFadden
+  c(i,"None")->factor
+  c(AICs,AIC(model_temp))->AICs
+}
+c("None",factorsMod)->FC
+cbind(FC,McFadden,AICs)%>%as.data.frame()->dd
+dd$EffectRemoved<-c("Full Model","- 5' vs 3' x position",
+                    "- Segment x position","- Virus Genotype - Virus Genotype x position",
+                    "- Host - Host x position","- Segment - Segment x position",
+                    "- 5' vs 3' - 5' vs 3' x position",
+                    "- Host x position","- Virus Genotype x position")
+dd$EffectRemoved%<>%as.factor()
+dd$McFadden%<>%as.numeric()
+dd%<>%mutate(EffectRemoved=fct_reorder(EffectRemoved,McFadden))
+ggplot(dd,aes(McFadden,EffectRemoved))+geom_point(size=3)+
+  xlab("Pseudo Rsquared (McFadden)")+
+  ylab("Effect Removed")->ModelEffects
+ggsave("../Output_Figs_etc/VGAM_Breakpoint_Model.png",ModelEffects,units="in",width=12,height=6)
 
 ##########
 #Binomial models for host v host comparisons
@@ -1728,10 +1730,10 @@ mod_A_means_e%>%subset(pos=="POS_-1"&
 
 
 grid.arrange(top,Contrasts_host_Breakpoint+labs(tag="C"),ncol=1)->BreakPointPlot
-ggsave("BreakPointPlot.png",BreakPointPlot,
+ggsave("../Output_Figs_etc/BreakPointPlot.png",BreakPointPlot,
        width=18,height=14,units="cm",dpi=300)
 
-ggsave("Fig6_BreakPointPlot.pdf",BreakPointPlot,width=18,height=14,units="cm",device = cairo_pdf,dpi=300)
+ggsave("../Output_Figs_etc/Fig6_BreakPointPlot.pdf",BreakPointPlot,width=18,height=14,units="cm",device = cairo_pdf,dpi=300)
 
 #total N events 
 motif_all%>%subset(position==-1&site=="5p")%>%dplyr::summarise(totalEvents=sum(total_events))

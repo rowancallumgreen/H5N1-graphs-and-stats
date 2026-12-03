@@ -30,7 +30,13 @@ Purpose: To run DVGness_MP_template.R on HPC
 
 Location: HPC_Scripts/
 
-Input: Data/StartIndex.txt Data/EndIndex.txt HPC_Scripts/DVGness_MP_template.R
+Input:
+
+- Data/StartIndex.txt
+
+- Data/EndIndex.txt
+
+- HPC_Scripts/DVGness_MP_template.R
 
 ### DVGness_MP_template.R
 
@@ -40,7 +46,11 @@ Location: HPC_Scripts/
 
 Input: Data/Deletions_Duplications/
 
-Output: Data/Ndeleted/ Data/Avg_Ndeleted/
+Output:
+
+- Data/Ndeleted/
+
+- Data/Avg_Ndeleted/
 
 ### Prep_DVGabundance_measures.qmd
 
@@ -48,7 +58,17 @@ Purpose: Calculate DVG abundance measure on a per segment scale. Preps raw and a
 
 Location: Quarto_R_scripts/
 
-Input: Data/Avg_Ndeleted/Avg_Ndeleted_all.csv Data/FluDVG_Dataset_Report_22Sept25_HostGroups.tsv Data/H5N1_base_reference.csv Data/100_depth_SRAs.txt Data/FluDVG_CoverageStats.txt
+Input:
+
+- Data/Avg_Ndeleted/Avg_Ndeleted_all.csv
+
+- Data/FluDVG_Dataset_Report_22Sept25_HostGroups.tsv
+
+- Data/H5N1_base_reference.csv
+
+- Data/100_depth_SRAs.txt
+
+- Data/FluDVG_CoverageStats.txt
 
 Output: Data/FluDVG_Dataset_Report_22Sept25_HostGroups_4DVGmethods.csv
 
@@ -58,7 +78,49 @@ Purpose: Produce figures and supplementary related to DVG abundance including be
 
 Location: Quarto_R_scripts/
 
-Input: Data/FluDVG_Dataset_Report_22Sept25_HostGroups_4DVGmethods.csv Data/H5N1_base_reference.csv
+Input:
+
+- Data/FluDVG_Dataset_Report_22Sept25_HostGroups_4DVGmethods.csv
+
+- Data/H5N1_base_reference.csv
+
+- Data/Alnaji2019_plasmid/SRR8748891_ViReMa_1_fuzz0_50freqGit_18Jun2026/SRR8748891_ViReMa_1.coverage-stats.txt
+
+- Alnaji2019_plasmid/SRR8748891_ViReMa_2_fuzz0_50freqGit_18Jun2026/SRR8748891_ViReMa_2.coverage-stats.txt
+
+- Alnaji2019_plasmid/BEDFiles/
+
+- Data/Juncs_mincount5
+
+- Data/sequence.fasta
+
+Output:
+
+- Data/100_depth_SRAs.txt
+
+- Output_Figs_etc/Supp_DelVG_abundance_metrics.png
+
+- Data/TableS1_alnaji_plasmid_control.csv
+
+- Output_Figs_etc/VGAM_Breakpoint_Model.png
+
+- Output_Figs_etc/Fig6_BreakPointPlot.pdf
+
+- Output_Figs_etc/DVG_abundance_groups_over_30.png
+
+- Output_Figs_etc/Fig3_MultMethods.pdf
+
+- Output_Figs_etc/Fig4_BetaRegression.pdf
+
+- Output_Figs_etc/covLength.png
+
+### H5N1_DVG_identity.qmd
+
+Purpose: Make figures related to individual DVG identity including filtering based on linkage (\>1 recombination event carried on 1 read pair). Main output is figure 2. This script can be run locally with a set of smaller files or on an HPC with the full files contained in Data/ReadData/.
+
+Location: Quarto_R_scripts/
+
+Input:
 
 Output:
 
