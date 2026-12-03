@@ -1540,32 +1540,33 @@ grid.arrange(FullMotifPlot+labs(tag="A"),
              ncol=2)->top
 
 #VGAM model
-# factorsMod<-c( " - pos:site"               ,
-#                 " - pos:Segment"           ,
-#                 " - pos:VirusGenotype - VirusGenotype"     ,
-#                 " - pos:group - group"             ,
-#                 " - pos:Segment - Segment" ,
-#                 " - pos:site - site",
-#                " - pos:group",
-#                " - pos:VirusGenotype")
-# #or load back in mod 6
-# load("mod6_save_mincount5.RData")
-# model_6pos = vglm(base ~ pos+
-#                     pos:site+
-#                     pos:Segment+
-#                     pos:VirusGenotype+
-#                     pos:group+
-#                     Segment+
-#                     site+
-#                     VirusGenotype+
-#                     group,
-#              family=multinomial(refLevel="A"),
-#              weights = count,
-#              data = motif_long)
-# 
-# save(model_6pos,
-#      file = "mod6_save_mincount5.RData")
-# 
+factorsMod<-c( " - pos:site"               ,
+                " - pos:Segment"           ,
+                " - pos:VirusGenotype - VirusGenotype"     ,
+                " - pos:group - group"             ,
+                " - pos:Segment - Segment" ,
+                " - pos:site - site",
+               " - pos:group",
+               " - pos:VirusGenotype")
+#or load back in mod 6
+load("mod6_save_mincount5.RData")
+library(VGAM)
+model_6pos = vglm(base ~ pos+
+                    pos:site+
+                    pos:Segment+
+                    pos:VirusGenotype+
+                    pos:group+
+                    Segment+
+                    site+
+                    VirusGenotype+
+                    group,
+             family=multinomial(refLevel="A"),
+             weights = count,
+             data = motif_long)
+
+save(model_6pos,
+     file = "mod6_save_mincount5.RData")
+
 # coef(summary(model_6pos))
 # 
 # nagelkerke(model_6pos)$Pseudo.R.squared.for.model.vs.null[1,1]->McFadden
