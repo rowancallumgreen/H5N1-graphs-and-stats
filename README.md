@@ -52,6 +52,30 @@ Output:
 
 - Data/Avg_Ndeleted/
 
+### H5N1_linkageBatchJob.sh
+
+Purpose: Run Batch_template_H5_linkage.R on HPC
+
+Location: HPC_Scripts/
+
+Input:
+
+- Data/H5_batch_starts.txt
+
+- Data/H5_batch_ends.txt
+
+- HPC_Scripts/Batch_template_H5_linkage.R
+
+### Batch_template_H5_linkage.R
+
+Purpose:
+
+Location:
+
+Input: Data/IntraBED_ReadEntry_3Nov25/
+
+Output: Data/ReadData/H5N1_read_data\_\*.csv
+
 ### Prep_DVGabundance_measures.qmd
 
 Purpose: Calculate DVG abundance measure on a per segment scale. Preps raw and adjusted metrics used in paper as well as extra metrics not used in the final manuscript.
@@ -114,6 +138,16 @@ Output:
 
 - Output_Figs_etc/covLength.png
 
+### H5N1CmdQuarto.sh
+
+Purpose:
+
+Location:
+
+Input:
+
+Output:
+
 ### H5N1_DVG_identity.qmd
 
 Purpose: Make figures related to individual DVG identity including filtering based on linkage (\>1 recombination event carried on 1 read pair). Main output is figure 2. This script can be run locally with a set of smaller files or on an HPC with the full files contained in Data/ReadData/.
@@ -122,9 +156,25 @@ Location: Quarto_R_scripts/
 
 Input:
 
+- file.csv (concatenate all files in Data/ReadData/ to reproduce this file or use the small pilot file Data/file_250k.csv)
+
+- Data/FluDVG_Dataset_Report_22Sept25_HostGroups.tsv
+
+- Data/H5N1_base_reference.csv
+
+- Data/SNP_counts/
+
+- Data/100_depth_SRAs.txt
+
 Output:
 
-### Template
+- Output_Figs_etc/H5N1_DVG_identity_output/PaperText.csv
+
+- Output_Figs_etc/H5N1_DVG_identity_output/VariantQuantiles_DelVG_SNP.csv
+
+- Output_Figs_etc/H5N1_DVG_identity_output/Figures_H5N1_Identity.RData
+
+### H5N1_figures_identity.qmd
 
 Purpose:
 
