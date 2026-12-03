@@ -42,6 +42,26 @@ Input: Data/Deletions_Duplications/
 
 Output: Data/Ndeleted/ Data/Avg_Ndeleted/
 
+### Prep_DVGabundance_measures.qmd
+
+Purpose: Calculate DVG abundance measure on a per segment scale. Preps raw and adjusted metrics used in paper as well as extra metrics not used in the final manuscript.
+
+Location: Quarto_R_scripts/
+
+Input: Data/Avg_Ndeleted/Avg_Ndeleted_all.csv Data/FluDVG_Dataset_Report_22Sept25_HostGroups.tsv Data/H5N1_base_reference.csv Data/100_depth_SRAs.txt Data/FluDVG_CoverageStats.txt
+
+Output: Data/FluDVG_Dataset_Report_22Sept25_HostGroups_4DVGmethods.csv
+
+### H5N1_DVG_abundance.qmd
+
+Purpose: Produce figures and supplementary related to DVG abundance including beta regression model.
+
+Location: Quarto_R_scripts/
+
+Input: Data/FluDVG_Dataset_Report_22Sept25_HostGroups_4DVGmethods.csv Data/H5N1_base_reference.csv
+
+Output:
+
 ### Template
 
 Purpose:

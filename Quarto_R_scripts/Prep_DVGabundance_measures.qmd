@@ -56,16 +56,16 @@ c("#dd4124", "#ed8b00", "#edd746", "#003552", "#0f85a0", "#a4d0f4", "#61599d", "
 rev(Colours4)->Colours
 
 #Ndel1 is made by the script DVGness_MP_template.R stored in /scratch/st-aleeks02-1/Rowan/H5LinkageFolder/DVGness_MP on UBC ARC Sockeye
-read_csv("Avg_Ndeleted_all.csv",na=c(""))->Ndel1 #For every segment in every sample this is the max Ndel (only includes the 10844 samples in which any DVGs were detected) -- anything missing needs adding as 0s
+read_csv("../Data/Avg_Ndeleted/Avg_Ndeleted_all.csv",na=c(""))->Ndel1 #For every segment in every sample this is the max Ndel (only includes the 10844 samples in which any DVGs were detected) -- anything missing needs adding as 0s
 
-read_delim("FluDVG_Dataset_Report_22Sept25_HostGroups.tsv")->report2
+read_delim("../Data/FluDVG_Dataset_Report_22Sept25_HostGroups.tsv")->report2
 #The above will be updated and the version with additional columns used for H5N1_DVG_abundance.qmd
 
-read_csv("H5N1_base_reference.csv",na=c(""))->SegLengths
-read_delim("FinalMappingStats/FluDVG_CoverageStats.txt",na=c(""))->AllCoverage
+read_csv("../Data/H5N1_base_reference.csv",na=c(""))->SegLengths
+read_delim("../Data/FluDVG_CoverageStats.txt",na=c(""))->AllCoverage
 #SRR29740466 has NA for NA depth
 
-read_csv("100_depth_SRAs.txt",col_names = F)->filt_100_depth_SRAs
+read_csv("../Data/100_depth_SRAs.txt",col_names = F)->filt_100_depth_SRAs
 #checked: everything retained in this filter has a mean read length >40 :) 
 ```
 
