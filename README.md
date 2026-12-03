@@ -2,7 +2,7 @@
 
 This project includes all R code created by Rowan Green for the H5N1 DVG prevalence / host signature project.
 
-## Files
+## Scripts
 
 ### PICKLEREAD.ipynb
 
