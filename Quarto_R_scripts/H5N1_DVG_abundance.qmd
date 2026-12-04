@@ -1416,6 +1416,30 @@ ref%<>%mutate(prop_A=str_count(x,"A")/length,
               prop_C=str_count(x,"C")/length,
               prop_T=str_count(x,"T")/length,
               prop_G=str_count(x,"G")/length)
+
+#Plot the nucleotide content rolling across each pol segment
+ref$x[1]%>%str_split_1("")%>%as.data.frame()%>%mutate(segment="PB2")%>%
+  dplyr::mutate(pos=row_number())->PB2
+ref$x[2]%>%str_split_1("")%>%as.data.frame()%>%mutate(segment="PB1")%>%
+  dplyr::mutate(pos=row_number())->PB1
+ref$x[3]%>%str_split_1("")%>%as.data.frame()%>%mutate(segment="PA")%>%
+  dplyr::mutate(pos=row_number())->PA
+
+rbind(PB2,PB1,PA)->PolSeqs
+
+library(slider)
+
+names(PolSeqs)[1]<-"Base"
+
+PolSeqs%>%
+  dplyr::ungroup()%>%
+  dplyr::group_by(segment)%>%
+  dplyr::mutate(
+    mean_T_content=slide_dbl(.x = as.numeric(Base=="T"), .f = mean, .before = (125),.after=(125), .complete = TRUE)
+  )->T_content_roll
+
+ggplot(T_content_roll,aes(pos,mean_T_content))+geom_line(aes(col=segment))+scale_colour_brewer(palette="Set1")
+
 ref%<>%pivot_longer(cols=starts_with("prop_"),names_to="Base",values_to="propExp")
 
 motifdata%>%subset(!group%in%c("All","other"))->motif_group
